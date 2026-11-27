@@ -8,10 +8,21 @@ description: >
   write the first manager handoff. Use when the user asks to "set up a manager"
   for a project, or opens a session titled `<prefix>manager-setup`. Works with
   git and a handoff folder only (no .projio, notio or projio needed).
+compatibility: >
+  Claude Code. Needs git and Python 3.9+ (the project-manager helpers). Remote
+  Control, the sidebar and starting the manager's session need the Claude
+  desktop app; without it the user pastes the kickoff.
 metadata:
   short-description: Set up the project-manager adapter, board and first kickoff in any project
   tags: [manager, orchestration, setup, adapter]
   portable: true
+  tooling:
+    mcp:
+      - server: projio
+        optional: true
+        tools:
+          - note_resolve
+          - note_create
 ---
 
 # manager-setup
@@ -23,6 +34,10 @@ repeat its rules.
 
 The session is titled `<prefix>manager-setup`; when the prefix is not known
 yet, title it once step 1 settles it.
+
+Session tools: the desktop-app steps here (`set_session_title`,
+`set_remote_control`, the sidebar, `show_pane`, `start_session`) fall back as
+the core's Check your tools says; the setup itself needs only git and Python.
 
 Templates are in this skill's folder (the base directory Claude Code shows on
 load; `.claude/skills/manager-setup/` after `projio sync` or a copy):
@@ -52,7 +67,8 @@ every `{{…}}` placeholder; a placeholder with nothing to say becomes a short
      there are several, e.g. a shared and a personal one).
    - **push rules**: push only when the user asks (default), or a standing
      approval the user states now (record it dated in the adapter).
-   Then title the session `<prefix>manager-setup`.
+   Then title the session `<prefix>manager-setup` (without
+   `set_session_title`, ask the user to rename it).
 
 2. **Detect the layout and survey, read-only.**
    - Layout: **projio** when `.projio/` exists (config `.projio/manager.yml`,
@@ -121,9 +137,10 @@ every `{{…}}` placeholder; a placeholder with nothing to say becomes a short
    enabled=true)`; the app may show an approval card) and say so in one line,
    unless the user said otherwise; file itself in the sidebar section
    `managers` where the client has one (the core's Start) and say so in one
-   line; at a laptop it runs in the desktop app (the core's Session
+   line (without Remote Control, it tells the user once that the phone cannot
+   reach it); at a laptop it runs in the desktop app (the core's Session
    home); read the first manager handoff (step 7) by
-   path (or `note_resolve` in projio), load the `<prefix>manager` skill, run a
+   path (or `projio:note_resolve` in projio), load the `<prefix>manager` skill, run a
    round, stay open as observer and dispatcher, the push rule. Write Delegate's **Recommended now** block
    (`MGR`: start the standing manager) and fill What's up and Sync (names
    only, never a session id: the core's Messaging).
@@ -146,10 +163,11 @@ every `{{…}}` placeholder; a placeholder with nothing to say becomes a short
    another session wrote. Then set the handoff's `git_commit`, commit it.
    No push unless the user's push rule says so.
 
-9. **Report**: the board path (open it with `show_pane`), the kickoff code to
+9. **Report**: the board path (open it with `show_pane`, or give the path), the kickoff code to
    start, and anything left for the user. Where the client has
    `start_session`, offer to start the `MGR` kickoff on the user's go (the
-   core's Levels, Dispatcher); otherwise the user pastes it.
+   core's Levels, Dispatcher); otherwise the user pastes it and tells the
+   manager the new session's id.
 
 ## Packaging (for projects without projio)
 

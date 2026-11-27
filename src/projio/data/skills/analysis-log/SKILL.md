@@ -12,10 +12,19 @@ description: >
   "update the analysis doc", at the end of an exploration, or at session wrap
   for a thread that advanced. The reader is analysis-orientation. Works with
   git and the docs folder only (no .projio, notio or projio needed).
+compatibility: >
+  Needs git.
 metadata:
   short-description: Result notes and analysis-thread state docs (RECORD, SEED, UPDATE)
   tags: [analysis, threads, results, hypotheses, research]
   portable: true
+  tooling:
+    mcp:
+      - server: projio
+        optional: true
+        tools:
+          - note_create
+          - note_search
 ---
 
 # analysis-log: result notes and the thread state doc
@@ -34,7 +43,7 @@ reader half is the `analysis-orientation` skill; read its "The model" section if
 ## Where things are
 
 - **Analysis dir:** `layout.analysis` in `.projio/config.yml`, else `docs/analysis/`.
-- **Notes:** notio when the project has it (`note_create`, `note_search` MCP tools, or the `notio` CLI); otherwise
+- **Notes:** notio when the project has it (`projio:note_create`, `projio:note_search` MCP tools, or the `notio` CLI); otherwise
   plain files under `docs/log/<type>/` (`analysis.log_dir` in `.projio/config.yml` overrides `docs/log`).
 - **Templates** in this skill's folder (`.claude/skills/analysis-log/templates/` after `projio sync` or a copy):
   `state-doc.md` (a thread's `index.md`), `analysis-index.md` (`docs/analysis/index.md`), `hypotheses.md` (the
@@ -101,7 +110,7 @@ Record only stable, repeatable findings. A mid-loop hunch stays in chat or an id
 
 1. **Find the runs.** The run id(s) of the outputs the finding rests on, from the project's provenance records when
    it keeps them. No run record → cite the commit of the producing code and say so.
-2. **Write the note.** With notio: `note_create(note_type="result", title=…, frontmatter=…, body=…)`. Without:
+2. **Write the note.** With notio: `projio:note_create(note_type="result", title=…, frontmatter=…, body=…)`. Without:
    copy `templates/result-note.md` to `docs/log/result/result-<user>-<stamp>.md` (stamp from
    `date +%Y%m%d-%H%M%S-%6N`, user from `git config user.name`, lowercase). Frontmatter:
    ```yaml
@@ -128,7 +137,7 @@ Record only stable, repeatable findings. A mid-loop hunch stays in chat or an id
    and the thread's code and output paths.
 2. **Project scaffold, if missing:** when the analysis dir has no `index.md` or `hypotheses.md`, create them from
    `templates/analysis-index.md` and `templates/hypotheses.md`. Never overwrite existing ones.
-3. **Assemble the record:** notes in the series (latest result and handoff first; `note_search(series=<key>)` with
+3. **Assemble the record:** notes in the series (latest result and handoff first; `projio:note_search(series=<key>)` with
    notio, else `grep -rlE "^series:.*\b<key>\b" docs/log`), `git log` on the thread's paths, output figures and
    tables, agent memory (cache only).
 4. **Write `docs/analysis/<key>/index.md`** from `templates/state-doc.md` with stable IDs, labels and pointers, and set

@@ -138,3 +138,32 @@ def test_export_refuses_inside_projio():
 
     with pytest.raises(ValueError):
         export_marketplace(ROOT / "build" / "plugins", root=ROOT)
+
+
+# --- compatibility (Agent Skills spec: optional, 1-500 chars, only where a skill has requirements)
+
+def test_compatibility_follows_the_spec_and_survives_sync_and_export(tmp_path):
+    from projio import sync as sync_mod
+    from projio.marketplace import export_marketplace
+
+    tagged = {}
+    for path in _shipped():
+        meta, _ = _frontmatter(path / "SKILL.md")
+        if "compatibility" in meta:
+            assert isinstance(meta["compatibility"], str)
+            assert 1 <= len(meta["compatibility"].strip()) <= 500, path.name
+            tagged[path.name] = meta["compatibility"]
+    # the manager skills lean on desktop-app session tools: they must say so
+    assert "desktop app" in tagged["project-manager"] and "desktop app" in tagged["manager-setup"]
+
+    # projio sync: the synced copy keeps the frontmatter as it is
+    src = SKILLS / "project-manager" / "SKILL.md"
+    files = sync_mod._skill_source_files(src.parent)
+    synced = sync_mod._render_skill(ROOT, src, files)["SKILL.md"].decode()
+    assert yaml.safe_load(synced.split("---\n")[1])["compatibility"] == tagged["project-manager"]
+
+    # projio skills export: the exported skills keep it
+    export_marketplace(tmp_path / "out", root=ROOT)
+    for name, value in tagged.items():
+        out = tmp_path / "out" / "plugins" / "projio-workflow" / "skills" / name / "SKILL.md"
+        assert _frontmatter(out)[0]["compatibility"] == value

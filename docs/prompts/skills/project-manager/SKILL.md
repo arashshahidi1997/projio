@@ -9,6 +9,11 @@ description: >
   (named in the manager config, `.projio/manager.yml` or `.claude/manager.yml`),
   which says what the units of work are; `manager-setup` creates both. Also
   defines the three-line report work sessions send the manager at wrap.
+compatibility: >
+  Claude Code. Starting, naming and messaging sessions, Remote Control and the
+  sidebar need the Claude desktop app; each such step names a fallback. The
+  board, handoffs and helpers (round.py, incoming.py, procs.py) need only git
+  and Python 3.9+.
 metadata:
   short-description: Manager core - incoming notes, session states, board, handoffs, decisions, core updates, restart
   tags: [manager, orchestration, sessions, handoff, workflow]
@@ -22,7 +27,9 @@ metadata:
           - note_read
           - note_update
           - note_create
+          - note_latest
           - git_status
+          - skill_read
 ---
 
 # project-manager: the core
@@ -51,6 +58,24 @@ This file is the core. The project's **adapter** fills in the rest:
 Read the adapter skill before the first round. A project without a manager
 yet gets one from the `manager-setup` skill.
 
+## Check your tools
+
+Before the first round, check which session tools this client has (load a
+deferred one with `ToolSearch` before calling it missing). The Claude desktop
+app has them all; a plain CLI or another agent host may not. Without one, the
+step that uses it degrades like this:
+
+- no `start_session`: put the kickoff on the board for the user to paste into
+  a new session, and record the session id the user reports.
+- no `set_session_title`: ask the user to rename the session.
+- no `SendMessage` (or the send fails): file a note in the target's handoff or
+  inbox folder (Messaging, fallback).
+- no Remote Control (`set_remote_control`): tell the user once that the phone
+  cannot reach this manager.
+- no `list_sessions`, sidebar tools or `show_pane`: use `ListAgents` and round
+  step 2, skip the sidebar, and give the user the board's path.
+- no `AskUserQuestion`: ask the same questions as a numbered list in chat.
+
 ## projio or not
 
 Most of this file works in any git project. Where it names projio, use the
@@ -59,12 +84,12 @@ generic equivalent:
 | projio | any other project |
 |---|---|
 | config `.projio/manager.yml` | `.claude/manager.yml` |
-| `note_resolve(note_id=…)` to load a handoff | read the handoff file by its path |
-| handoff as a notio note (`note_create` of type handoff) | a file in `handoffs.dir` named `handoff-YYYYMMDD-HHMMSS-<slug>.md`, from `manager-setup/templates/handoff.md` |
+| `projio:note_resolve(note_id=…)` to load a handoff | read the handoff file by its path |
+| handoff as a notio note (`projio:note_create` of type handoff) | a file in `handoffs.dir` named `handoff-YYYYMMDD-HHMMSS-<slug>.md`, from `manager-setup/templates/handoff.md` |
 | incoming notes in `docs/log/issue`, `docs/log/idea` | `incoming.dirs`, often none: then skip round step 1 |
 | `projio sync` installs this skill into `.claude/skills/` | copy this skill's folder (and `manager-setup`) into `.claude/skills/` |
 | `projio init` / `projio sync` create the file inbox and gitignore it | create the `files_inbox` folder and add it to `.gitignore` |
-| `skill_read("project-manager")` | read this file |
+| `projio:skill_read("project-manager")` | read this file |
 | work sessions wrap with `session-wrap` | the session commits by path, writes a handoff from the template and sends the three-line report (below) |
 
 The helpers are Python 3.9+ stdlib only (PyYAML is used when present) and
@@ -87,7 +112,8 @@ import nothing from projio.
    show an approval card) and tell the user in one line that it is on. Skip
    only if the user said otherwise. This is for the manager's own session
    only: work sessions and other sessions change Remote Control only when the
-   user asks.
+   user asks. Without the tool: tell the user once that the phone cannot
+   reach this manager, and that other managers reach it only on this machine.
 2. **File into `managers`.** Where the client has a sidebar (the desktop
    app's `list_sections` and `move_sessions`), manager sessions live in a
    custom section named `managers`: find it with `list_sections` (create it
@@ -138,7 +164,9 @@ gitignored board.
 3. **Sessions:** `ListAgents`, plus the client's session list where there
    is one (`list_sessions` in the desktop app; `list_sessions` with
    `linked: true` for the ones this manager started): `ListAgents` can miss
-   running sessions. Give every session a state, and run the collision guard.
+   running sessions. Without `list_sessions`, `ListAgents` and the handoffs
+   and commits of step 2 are the list. Give every session a state, and run
+   the collision guard.
 4. **The adapter's readers** for the project's own units of work.
 5. **Update the board** (see Board): run `round.py board`, write the round's
    kickoffs, decisions, session states and waits into it, and open it in the
@@ -261,7 +289,9 @@ python3 .claude/skills/project-manager/round.py kickoff done|retire <CODE>
   `kickoff start <CODE> --session <id>` with the id from the result. `start`
   runs the guard again; `--force` only when the user says so. The guard
   checks once before and once after `start_session`, enough for one manager
-  per project.
+  per project. Without `start_session`: after `kickoff check`, the user
+  pastes the body of `kickoff show <CODE>` into a new session, and
+  `kickoff start <CODE> --session <id>` records the id the user reports.
 - When a session reports done (and Verify a report passes), `kickoff done
   <CODE>`; a dropped or merged kickoff gets `kickoff retire <CODE>`.
 - `session_id` in the file is a record for this manager, not an address
@@ -312,9 +342,10 @@ Default to observer plus dispatcher.
 
 - **Observer:** knows what runs and what finished. Reads handoffs and commits;
   subscribes to idle notices with `SendMessage(to=<session>,
-  notify_when_idle=true)` and no message. Never poll.
+  notify_when_idle=true)` and no message. Never poll. Without `SendMessage`,
+  read round step 2 when the user returns.
 - **Dispatcher:** plans the lineup and writes kickoff prompts. Each kickoff names the unit and item, the handoff to load by
-  `note_resolve(note_id=…)` (never `note_latest`, which races) or, without
+  `projio:note_resolve(note_id=…)` (never `projio:note_latest`, which races) or, without
   projio, by its path, the done-when,
   the `Verify:` line (Verify a report), and how to report back: "report to
   `<prefix>manager` by name", never a session id (Messaging). Its first
@@ -354,8 +385,9 @@ Default to observer plus dispatcher.
   a time (Collision guard). With kickoff files, `kickoff check <CODE>` comes
   before `start_session` and `kickoff start <CODE> --session <id>` after it
   (Board, Kickoffs as data). Where the tool is missing (the CLI, another
-  client), the fallback stays: the user pastes the kickoff into a new
-  session, or opens it from a launch link.
+  client), the user pastes the kickoff from the board into a new session, or
+  opens it from a launch link, and tells the manager the new session's id,
+  which it records (`kickoff start`, or the board's Sessions table).
 - **Driver:** sends next-step instructions, only to a background batch session,
   never to one the user is steering.
 
@@ -472,7 +504,8 @@ messages between machines.
 - **Retired managers.** A session titled `<prefix>manager · retired <date>`
   that still gets a message replies `retired · resend to <prefix>manager`,
   forwards the message once to `<prefix>manager`, and does not act on it.
-- **Fallback, only when an end has Remote Control off or the send fails:**
+- **Fallback, only when an end has Remote Control off, the client has no
+  `SendMessage`, or the send fails:**
   file a note in the target project titled `[from <project>] …`. For a
   laptop-homed project it queues on the server until the laptop's manager
   runs `worklog voice deliver`; in a generic project without worklog, write
@@ -595,7 +628,7 @@ write a manager handoff and ask the user to start a new manager:
 - sections: How to resume · What finished (with the board's `Closed:`
   kickoffs, if it uses kickoff files) · Decisions the user made (don't
   re-ask) · Open, for the next manager · Kickoff snippet;
-- the kickoff loads the handoff by `note_resolve(note_id="<id>")` (without
+- the kickoff loads the handoff by `projio:note_resolve(note_id="<id>")` (without
   projio: by its path), titles the
   session `<prefix>manager`, and runs the adapter skill.
 
@@ -605,7 +638,8 @@ The handoff of the name, so messages keep reaching the manager:
    `<prefix>manager · retired YYYY-MM-DD` (`set_session_title(session_id=
    "self", …)`) and turns its own Remote Control off
    (`set_remote_control(session_id="self", enabled=false)`). Until then the
-   exact name stays unique.
+   exact name stays unique. Without `set_session_title`, ask the user to
+   rename it.
 2. **The new manager** takes the name `<prefix>manager` in its home client
    (Session home), runs Start, and sends one line to worklog-manager (or the
    cross-project manager in scope): `moved · <prefix>manager · <machine>`.

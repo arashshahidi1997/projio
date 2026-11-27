@@ -11,10 +11,18 @@ description: >
   stale it is. Use at session start, for "where does <analysis> stand", "get me
   up to speed", "what should I work on next". Writing is analysis-log's job.
   Works with git and the docs folder only (no .projio, notio or projio needed).
+compatibility: >
+  Needs git; the optional threads.py helper needs Python 3.9+.
 metadata:
   short-description: Where an analysis thread stands, and the open questions across threads (read-only)
   tags: [analysis, threads, orientation, hypotheses, research]
   portable: true
+  tooling:
+    mcp:
+      - server: projio
+        optional: true
+        tools:
+          - note_search
 ---
 
 # analysis-orientation
@@ -84,7 +92,7 @@ watermark date, open O items, newer uncited notes, commits since the watermark. 
    - **Stale** → say so first, report the recorded state as of the watermark, then the deltas. Offer
      `analysis-log` UPDATE for the thread.
 3. **No doc → reconstruct and report coverage, not confidence.** Walk the record: notes in the series (latest result
-   and handoff first; notio's `note_search(series=<key>)` when available, else the files), `git log` on the thread's
+   and handoff first; notio's `projio:note_search(series=<key>)` when available, else the files), `git log` on the thread's
    paths, outputs and figures, then memory (cache). Report:
    ```
    RECONSTRUCTED STATUS — <thread>   (no state doc)

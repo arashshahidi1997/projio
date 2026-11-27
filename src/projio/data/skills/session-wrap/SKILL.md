@@ -7,6 +7,9 @@ description: >
   ready-to-paste kickoff prompt, and update cross-session memory so the next
   fresh agent resumes in one paste. Use when finishing a work session or when the
   user says "wrap up / prepare for next session / commit and hand off".
+compatibility: >
+  Needs git (DataLad only in DataLad datasets). The report to a manager uses
+  Claude Code's SendMessage; without it a note in the manager's handoff folder.
 metadata:
   short-description: Clean session boundary, commit, handoff note, kickoff prompt
   tags: [session, handoff, commit, workflow]
@@ -25,6 +28,10 @@ metadata:
           - note_latest
           - project_context
           - ecosystem_status
+          - runtime_conventions
+          - site_build
+          - datalad_save
+          - pipeio_run
 ---
 
 # session-wrap — clean session boundary + handoff
@@ -48,22 +55,22 @@ generic equivalent:
 
 | projio | any other project |
 |---|---|
-| `project_context()`, `ecosystem_status()` | read the README and the build files |
-| `git_status()`, `datalad_status()` | `git status --short`; `datalad status` only if `datalad` is installed and the repo is a dataset |
-| `runtime_conventions()`, `site_build()` | the project's own test and docs commands (README, Makefile, `pixi.toml`, `package.json`) |
-| `note_types()` + `note_create(...)` handoff | a file in the manager config's handoff folder (`.claude/manager.yml`), else `docs/log/handoff/`, named `handoff-YYYYMMDD-HHMMSS-<slug>.md`, from `manager-setup/templates/handoff.md` when that skill is installed |
-| `note_resolve(note_id=…)` in the kickoff | the handoff file's path |
+| `projio:project_context()`, `projio:ecosystem_status()` | read the README and the build files |
+| `projio:git_status()`, `projio:datalad_status()` | `git status --short`; `datalad status` only if `datalad` is installed and the repo is a dataset |
+| `projio:runtime_conventions()`, `projio:site_build()` | the project's own test and docs commands (README, Makefile, `pixi.toml`, `package.json`) |
+| `projio:note_types()` + `projio:note_create(...)` handoff | a file in the manager config's handoff folder (`.claude/manager.yml`), else `docs/log/handoff/`, named `handoff-YYYYMMDD-HHMMSS-<slug>.md`, from `manager-setup/templates/handoff.md` when that skill is installed |
+| `projio:note_resolve(note_id=…)` in the kickoff | the handoff file's path |
 | manager config `.projio/manager.yml` | `.claude/manager.yml` |
 
 ## 0. Read the ground truth first
 
 ```
-project_context()        # project kind, enabled packages, code tiers, config paths
-git_status()             # branch + dirty/untracked paths (projio MCP, repo-rooted)
-datalad_status()         # is this a datalad dataset? any subdatasets? (empty/err → plain git)
+projio:project_context()        # project kind, enabled packages, code tiers, config paths
+projio:git_status()             # branch + dirty/untracked paths (projio MCP, repo-rooted)
+projio:datalad_status()         # is this a datalad dataset? any subdatasets? (empty/err → plain git)
 ```
 
-`datalad_status` tells you which world you are in. If it reports a dataset with
+`projio:datalad_status` tells you which world you are in. If it reports a dataset with
 subdatasets, treat `derivatives/*` (or other subdatasets) as **data that lives in
 its own dataset, not the parent git**. If it is a plain git repo, there is no
 parent `datalad save` and no subdataset data to keep out of your commits.
@@ -77,7 +84,7 @@ dirty or untracked path into one of:
 - **This session's derivative / data outputs** (parquet, NWB, figures, large
   binaries under `derivatives/*` or a data dir) → if they live in a datalad
   subdataset, they do NOT belong in the parent git; leave them, or
-  `datalad_save(dataset=<subdataset path>)` **inside that subdataset** only if the
+  `projio:datalad_save(dataset=<subdataset path>)` **inside that subdataset** only if the
   user wants them persisted. Never `git add` a subdataset's data into the parent.
   In a plain repo, do not blob large regenerated outputs into git history either.
 - **Owner / other-session WIP** (`.projio/` internals, a `*.lock` you did not
@@ -90,19 +97,19 @@ another session's file, say so loudly in the handoff.
 ## 2. Verify (capture the state the handoff will quote)
 
 Run only the gates relevant to what changed. Use the project's own runner:
-`runtime_conventions()` returns it (`runner`, and `pixi.run` / `project_commands`
+`projio:runtime_conventions()` returns it (`runner`, and `pixi.run` / `project_commands`
 for the exact form); do not assume an env manager:
 
 - **Python edits** (`code/utils`, `code/lib`, pipeline scripts) → run the test
   suite or the targeted module, plus a fast `python -m py_compile <edited files>`
   syntax gate.
 - **Config / Snakefile edits** → `yaml.safe_load` the config, and where cheap a
-  `pipeio_run(flow=…, dryrun=True)` (never invoke `snakemake` by hand; `pipeio_run`
+  `projio:pipeio_run(flow=…, dryrun=True)` (never invoke `snakemake` by hand; `projio:pipeio_run`
   resolves the runner from the project config).
 - **Algorithm / detector edits** → a quick equivalence or smoke check on
   synthetic or one real input, with actual numbers to quote (not "ran without
   error").
-- **Docs / mkdocs / bib / notebooks touched** → build the site (`site_build()`, or the site command `runtime_conventions()`
+- **Docs / mkdocs / bib / notebooks touched** → build the site (`projio:site_build()`, or the site command `projio:runtime_conventions()`
   lists) so it is healthy; never leave or push a broken site.
 
 Record pass counts, dry-run OK, and key numbers. Note any long background runs
@@ -122,7 +129,7 @@ still in flight (the poll command and how to check).
   manager session runs (step 6), pushing is its job: say "committed, push left
   to the manager". If you do push and docs changed, build the site first (CI
   often copies the built site from the working tree).
-- Datalad projects: persist derivative data via `datalad_save` inside the
+- Datalad projects: persist derivative data via `projio:datalad_save` inside the
   subdataset only if asked; the parent commit should reference code/docs, not
   regenerated outputs.
 
@@ -131,7 +138,7 @@ still in flight (the poll command and how to check).
 Discover the right note type first — do not assume one exists:
 
 ```
-note_types()             # which note types does THIS project define?
+projio:note_types()             # which note types does THIS project define?
 ```
 
 Prefer a dedicated **handoff** type if the project has one. Otherwise fall back to
@@ -139,13 +146,13 @@ the closest available (`agent-interaction`, `result`, or a flat file under the l
 dir). Create it:
 
 ```
-note_create(note_type="<handoff|agent-interaction|...>", title=…, owner=…,
+projio:note_create(note_type="<handoff|agent-interaction|...>", title=…, owner=…,
             frontmatter='{"branch":…, "status":"hold|mergeable"}', body=…)
 ```
 
-`note_create` returns the note's path/id — **capture it**. The kickoff prompt must
+`projio:note_create` returns the note's path/id — **capture it**. The kickoff prompt must
 point at THIS note by id, not "the latest": other sessions can post concurrently,
-so `note_latest(...)` is racy. Required sections in the body:
+so `projio:note_latest(...)` is racy. Required sections in the body:
 
 - **How to resume** — branch, and whether a restart is needed for new MCPs/tools.
 - **What shipped this session** — commit list (newest first) + the verify state.
@@ -156,8 +163,8 @@ so `note_latest(...)` is racy. Required sections in the body:
 - **New tooling/capabilities** (skills, MCP tools, config entries) + restart needs.
 - **Prioritized next steps.**
 - **A minimal kickoff snippet** — one or two lines: read this note by its specific
-  path/id (`note_read` / `note_resolve(note_id="<this note's timestamp>")`, NOT
-  `note_latest`) + "continue from Prioritized next steps" + the branch. Do NOT
+  path/id (`projio:note_read` / `projio:note_resolve(note_id="<this note's timestamp>")`, NOT
+  `projio:note_latest`) + "continue from Prioritized next steps" + the branch. Do NOT
   restate the note's content in the snippet; the note carries the detail, the
   snippet is just a pointer.
 
@@ -198,7 +205,7 @@ commits every round. It is a report, not a request for approval (the
 
 ## 7. Report
 
-State: the commits made, the handoff note path (from `note_create`), that memory
+State: the commits made, the handoff note path (from `projio:note_create`), that memory
 was updated, and any background runs left polling. **End by surfacing the minimal
 kickoff snippet itself** (the literal one or two lines pointing at this handoff's
 path/id) in a copy-paste block, so the user drops it straight into a fresh
@@ -210,7 +217,7 @@ session itself on the user's go where the client has `start_session`.
 
 - **NEVER `git add -A` / `git add .`** — explicit paths only.
 - **Never `git add` subdataset data into the parent** — datalad projects only.
-- **Point the kickoff at this note by id**, never `note_latest` (racy).
+- **Point the kickoff at this note by id**, never `projio:note_latest` (racy).
 - **Do not push** unless asked; if you push with docs changes, build the site
   first.
 - **Do not touch owner / other-session WIP** — classify it and leave it.
