@@ -257,14 +257,16 @@ complete" comment. Not reused: profiles (projio has no runs), `freeze` (no execu
 
 ## 5. Session plan
 
+The first kickoff is coded QHOME on the manager board (QSITE was taken by the study-project Quarto framework kickoff). The user decided 2026-11-27: Quarto now for the reader-facing site; the Quarto site is the front door during the overlap; projio carries the workshop look (projio name and logo); the worklog parts of the handbook wait for HBOOK.
+
 Unit `projio-site` for all of them. Each kickoff opens with `projio-orient` and this spec.
 
 | Code | Item | Files | Depends |
 |---|---|---|---|
-| QSITE | Quarto skeleton for the reader-facing site: `docs/_quarto.yml` with render allowlist, brand and theme from the workshop (source note), Home rewritten from section 2.1 rank 1 with the entropy pair and `overview-context`, the visuals sync script and manifest (section 3) with the first five visuals, CI building both sites, `pixi` task for preview. Retire questio/presentio pages from the nav. | `docs/_quarto.yml`, `docs/_brand.yml`, `docs/theme.scss`, `docs/index.qmd`, `docs/assets/workshop/`, `scripts/workshop_visuals.py`, `.github/workflows/docs.yml`, `pixi.toml` | this spec approved; framework choice in section 4 confirmed |
-| WFLOW | The workflow, Get started, Working with an agent (2.1 ranks 2, 3, 7) and the rest of the 2.2 visuals placed on their pages; port the tutorials/how-to/explanation pages to Quarto syntax, adapting text per 2.1 ranks 4–6 and 8. | `docs/workflow.qmd`, `docs/get-started.qmd`, `docs/explanation/*`, `docs/tutorials/*`, `docs/how-to/*`, manifest | QSITE |
-| HBOOK | Handbook triage: drop the September-workshop framing and day mapping, remove chapter 80 and the worklog parts of 70 from the public site, fold workshop visuals into 00–50, decide which drafts are complete enough to publish (the rest leave the render list). | `docs/handbook/**` | QSITE (can run beside WFLOW: no shared files) |
-| VIZP | Visual briefs V1–V7 drafted with `viz-draft` and queued to the studio; review deliveries; place them. | `docs/assets/viz/**`, the pages they land on | QSITE for placement; drafting can start now |
+| QHOME | Quarto skeleton for the reader-facing site: `docs/_quarto.yml` with render allowlist, brand and theme from the workshop (source note), Home rewritten from section 2.1 rank 1 with the entropy pair and `overview-context`, the visuals sync script and manifest (section 3) with the first five visuals, CI building both sites, `pixi` task for preview. Retire questio/presentio pages from the nav. | `docs/_quarto.yml`, `docs/_brand.yml`, `docs/theme.scss`, `docs/index.qmd`, `docs/assets/workshop/`, `scripts/workshop_visuals.py`, `.github/workflows/docs.yml`, `pixi.toml` | this spec approved; framework choice in section 4 confirmed |
+| WFLOW | The workflow, Get started, Working with an agent (2.1 ranks 2, 3, 7) and the rest of the 2.2 visuals placed on their pages; port the tutorials/how-to/explanation pages to Quarto syntax, adapting text per 2.1 ranks 4–6 and 8. | `docs/workflow.qmd`, `docs/get-started.qmd`, `docs/explanation/*`, `docs/tutorials/*`, `docs/how-to/*`, manifest | QHOME |
+| HBOOK | Handbook triage: drop the September-workshop framing and day mapping, remove chapter 80 and the worklog parts of 70 from the public site, fold workshop visuals into 00–50, decide which drafts are complete enough to publish (the rest leave the render list). | `docs/handbook/**` | QHOME (can run beside WFLOW: no shared files) |
+| VIZP | Visual briefs V1–V7 drafted with `viz-draft` and queued to the studio; review deliveries; place them. | `docs/assets/viz/**`, the pages they land on | QHOME for placement; drafting can start now |
 
 Also for `agw-manager` (workshop repo, not done here): fill `shared/visuals/catalog.yml` (status, tags) and add
 `license:`/`credit:` per visual; add a projio row to the cheat sheet's "Where to go next"; consider the shared public
