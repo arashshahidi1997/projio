@@ -1,6 +1,6 @@
 # Skills over MCP: serve projio's skills through the MCP skills extension
 
-**Status:** Proposed, decisions D1 to D6 open for the user
+**Status:** Approved 2026-11-27. The user decided: D1 yes; D2 (b) serve the six portable skills as well; D3 (a) opt-in per project (`skills.serve: mcp`, default `files`); D4 (a) deprecated and questio never served; D5 lab entry stays tool-only; D6 bump and serve in one release.
 **Date:** 2026-11-27
 **Session:** `projio-core · SMCP · spec skills over MCP` (spec only, nothing implemented)
 
