@@ -1,14 +1,6 @@
-# Reactive cells
-
-!!! note "Sources & anchors"
-    - **Stack component:** Marimo
-    - **Canonical artifact:** `pixecog/code/pipelines/preprocess_ieeg/notebooks/explore/interactive_signal_explorer.py`
-    - **Workshop session:** Day-2 AM session 1 (Marimo authoring)
-    - **Outline:** [`_outline.md`](../_outline.md) §B
-
-## Frame
-
-File-as-`.py`; reactive DAG; no hidden state; diff-friendly.
+---
+title: "Reactive cells"
+---
 
 ## The notebook format problem
 
@@ -33,6 +25,8 @@ fires, when an upstream value propagates — marimo re-runs all and only the
 downstream cells. You cannot run cells out of order because there is no
 "order" to violate: execution order is determined by the dependency graph,
 not by the sequence in which cells appear in the file.
+
+{{< include ../../assets/workshop/concept-marimo-reactive/_concept-marimo-reactive-web.md >}}
 
 ## The file
 
@@ -74,7 +68,7 @@ app = marimo.App(width="full")
 with app.setup:
     from pathlib import Path
     import numpy as np
-    PROJECT_ROOT = Path("/storage2/arash/projects/pixecog")
+    PROJECT_ROOT = Path.cwd()  # marimo is launched from the project root
     subjects = sorted(
         p.name for p in (PROJECT_ROOT / "raw").iterdir()
         if p.is_dir() and p.name.startswith("sub-") and p.name != "sub-test"
@@ -117,9 +111,9 @@ exactly which function body changed. A new dependency shows as a new function
 argument. The DataLad `datalad diff` and `git log` views remain legible; the
 change history of the notebook is the change history of the analysis.
 
-## Why Marimo over Jupyter for this workshop
+## Why Marimo over Jupyter
 
-The workshop teaches Marimo for three concrete reasons grounded in the stack:
+This handbook uses Marimo for three concrete reasons grounded in the stack:
 
 1. **Pipeline integration**: marimo notebooks run as scripts and are invoked
    by pipeio's `pipeio_nb_exec(flow, name)` without a Jupyter kernel. The same
@@ -132,9 +126,9 @@ The workshop teaches Marimo for three concrete reasons grounded in the stack:
    notebook produces. Neither tool has a Jupyter equivalent in the projio stack.
 
 3. **Site publishing**: marimo notebooks export to self-contained HTML/WASM
-   bundles via `marimo export html-wasm`, enabling handbook explorables that
-   run in any browser without a server. That capability is what makes
-   [chapter E1–E5](handbook-explorables.md) possible.
+   bundles via `marimo export html-wasm`, which run in any browser without a
+   server. (No page on this site uses one yet; see
+   [Honest gaps](../99-honest-gaps.qmd).)
 
 Jupyter remains the right tool when the ecosystem demands it (existing
 workflows, packages that import `IPython`-specific display objects, published

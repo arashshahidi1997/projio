@@ -1,0 +1,150 @@
+---
+title: "Quarto for the site"
+description: "A project's documentation site as a Quarto website rooted at docs/: what goes in _quarto.yml, how pages get in, and what stays out of the build."
+---
+
+## One tool for the site and the deliverables
+
+A research project publishes two kinds of things. The **site** is evergreen:
+the overview, the analysis threads, the notes and the pipeline pages, read by
+navigation and search and changed as the work moves. The **deliverables** are
+handed over once: a report, a slide deck, a manuscript. Quarto renders both
+from the same kind of source (Markdown with YAML front matter), with the same
+citation and figure handling, so a page can move from one to the other
+without being rewritten. That is why Quarto is the default site for a projio
+study project, and why this handbook and projio's own front page are Quarto
+websites.
+
+Earlier projects in the stack use MkDocs with the Material theme for the
+site. MkDocs is deprecated for new study projects: it keeps working where a
+project already has a `mkdocs.yml`, and no new features are added to it. The
+[next chapter](quarto-for-deliverables.qmd) covers the deliverables side.
+
+## The layout
+
+A study project roots its Quarto website at `docs/`:
+
+```
+docs/
+  _quarto.yml        # site config, owned by you
+  index.md           # home page
+  analysis/          # analysis threads: one state page per question
+  log/               # notes (ideas, results, decisions, handoffs)
+  pipelines/         # one page per pipeline flow
+  deliverables/      # reports and decks
+  assets/            # images and other files pages refer to
+_site/               # build output, gitignored
+```
+
+Rooting the site at `docs/` keeps page URLs free of a `docs/` prefix and
+keeps `code/`, `raw/` and `derivatives/` out of the render. Files and folders
+whose names start with `_` are not rendered, which is how configuration and
+partial files (for example `_quarto.yml`, or a visual included into a page)
+stay out of the page list.
+
+## `_quarto.yml`
+
+The site configuration is one file. A minimal one for a study project:
+
+```yaml
+project:
+  type: website
+  output-dir: ../_site
+
+website:
+  title: "my-study"
+  navbar:
+    left:
+      - href: index.md
+        text: Home
+      - analysis/index.md
+      - log/index.md
+
+format:
+  html:
+    toc: true
+    from: markdown+wikilinks_title_after_pipe
+```
+
+`from: markdown+wikilinks_title_after_pipe` lets notes keep linking to each
+other with `[[note-id]]` and `[[note-id|text]]`, the form notio writes.
+Citations come from the bibliography that biblio compiles
+(`.projio/render/compiled.bib`), with the CSL style named in
+`.projio/render.yml`, so the site and the PDF deliverables cite from the same
+file.
+
+## Publish only what is complete
+
+By default Quarto renders every `.qmd` and `.md` file in the project. A
+`render:` list in `_quarto.yml` turns that into an allowlist:
+
+```yaml
+project:
+  type: website
+  render:
+    - index.qmd
+    - handbook/index.qmd
+    - handbook/10-bids/strict-raw-root.qmd
+```
+
+A page enters the list when it is complete enough for a stranger to read,
+and drafts stay in the repository, versioned and linked from notes, without
+appearing on the public site. projio's own site works this way: its
+`docs/_quarto.yml` lists each page explicitly, and this handbook's chapters
+were added to the list one by one as they were reviewed.
+
+## Writing pages
+
+Most Markdown carries over unchanged. The differences that matter in
+practice:
+
+- **Callouts** replace MkDocs admonitions. `!!! note "Title"` with an
+  indented body becomes a fenced block:
+
+  ```markdown
+  ::: {.callout-note}
+  ## Title
+  Body text.
+  :::
+  ```
+
+- **Links** point at source files (`../10-bids/strict-raw-root.qmd`), and
+  Quarto rewrites them to the rendered page. A link to a file outside the
+  render list is reported at build time, which catches links to drafts.
+
+- **Includes** pull one file into another with
+  `{{{< include _part.md >}}}`. This handbook uses them to place the course's
+  visuals: each visual is a self-contained HTML block in a partial file, and
+  the chapter includes it where the picture replaces a paragraph.
+
+- **Notebooks** (`.ipynb`) render as pages without being executed, which
+  replaces the `mkdocs-jupyter` plugin.
+
+## Building and previewing
+
+```bash
+quarto render docs                       # build the site into _site/
+quarto preview docs --no-browser         # live preview while you write
+```
+
+In a pixi-managed project, put Quarto in a pixi environment and run both
+through `pixi run`, so the version is pinned by the lock file and continuous
+integration uses the same one. The build should run from a cold clone with
+no database, kernel or agent: anything computed (figures, bibliography,
+pipeline pages) is produced upstream by its own tool and only placed on the
+page here.
+
+## What projio adds, and what is still planned
+
+projio's role is to keep the generated parts of the site in step with the
+project: the compiled bibliography, pipeline pages from pipeio, and note
+indexes from notio. The study-project defaults (a Quarto `_quarto.yml` from
+`projio init`, a generated sidebar fragment from `projio sync`, and
+`site_build` and `site_serve` running Quarto) are specified and not yet
+released; until then a project writes its `_quarto.yml` by hand as above.
+
+## Further reading
+
+- **[Quarto websites](https://quarto.org/docs/websites/)**: `_quarto.yml`, navigation, search and the `render:` list.
+- **[Quarto callouts](https://quarto.org/docs/authoring/callouts.html)** and **[includes](https://quarto.org/docs/authoring/includes.html)**: the two syntax changes most pages need.
+- **[Publishing to GitHub Pages](https://quarto.org/docs/publishing/github-pages.html)**: building the site in continuous integration.

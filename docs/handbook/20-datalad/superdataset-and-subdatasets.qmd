@@ -1,15 +1,6 @@
-# Superdataset and subdatasets
-
-**Status:** draft
-
-!!! note "Sources & anchors"
-    - **Stack component:** DataLad
-    - **Canonical artifact:** `gecog/.gitmodules` (survey component 2)
-    - **Workshop session:** Day-1 AM session 2 (DataLad)
-    - **Outline:** [`_outline.md`](../_outline.md) §B
-    - **Port source:** `teaching/NeuroPySeminar/docs/slides/bootcamp-ii/tutorial-plan.md (step 1)` (NeuroPySeminar — needs refresh for current stack)
-
-## Frame
+---
+title: "Superdataset and subdatasets"
+---
 
 DataLad builds on git by adding content-addressed storage for large files and a
 nesting model for repositories. Understanding this two-layer design — git for
@@ -38,6 +29,8 @@ them. This *thin clone* behavior is why DataLad is practical for
 hundreds-of-gigabytes datasets — you fetch exactly what the next step needs,
 nothing more.
 
+{{< include ../../assets/workshop/concept-datalad/_concept-datalad-web.md >}}
+
 ## Datasets, superdatasets, and subdatasets
 
 The second idea DataLad adds is **nested repositories**. A *dataset* is a
@@ -52,6 +45,8 @@ commit* of each subdataset is current. That commit SHA is the lock: changing it
 is an explicit action (`datalad update code/lib/cogpy` + `datalad save`) that
 produces a new superdataset commit. You do not get inadvertent upstream changes
 from a library someone else updated.
+
+{{< include ../../assets/workshop/overview-datalad/_overview-datalad-web.md >}}
 
 ## Reading `gecog/.gitmodules`
 
@@ -130,9 +125,9 @@ an auditable form — only the subdataset graph can.
 
 The honest gap: this convention is socially enforced, not automatic. msol has
 three Snakemake flows and zero derivative subdatasets registered in
-`.gitmodules`. The workshop and handbook should teach the convention as a
+`.gitmodules`. This handbook teaches the convention as a
 deliberate choice the user makes at flow-creation time, not as something projio
-enforces. See [honest gaps](../99-honest-gaps.md) for the fuller treatment.
+enforces. See [honest gaps](../99-honest-gaps.qmd) for the fuller treatment.
 
 ## When to create a new subdataset
 

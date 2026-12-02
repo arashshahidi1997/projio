@@ -1,17 +1,6 @@
-# Strict raw root
-
-**Status:** draft
-
-!!! note "Sources & anchors"
-    - **Stack component:** BIDS
-    - **Canonical artifact:** `pixecog/raw/` (survey component 1)
-    - **Workshop session:** Day-1 AM session 1 (BIDS)
-    - **Outline:** [`_outline.md`](../_outline.md) §B
-    - **Port source:** `teaching/NeuroPySeminar/docs/slides/bootcamp-ii/tutorial-plan.md (steps 3, 5)` (NeuroPySeminar — needs refresh for current stack)
-
-## Frame
-
-`participants.tsv` + `dataset_description.json` + `sub-XX/`; the directory layout *is* the API.
+---
+title: "Strict raw root"
+---
 
 ## The thesis
 
@@ -24,6 +13,8 @@ the configuration. Two separate pipelines, two separate authors, two separate
 computing clusters — all navigate the same `raw/` tree identically. The power
 is not in any individual file; it is in the agreement on where every file
 lives.
+
+{{< include ../../assets/workshop/concept-bids-r2/_concept-bids-web.md >}}
 
 ## The minimal valid BIDS root
 
@@ -109,15 +100,14 @@ these. Across the three study projects (pixecog, gecog, msol), no CI hook or
 DataLad save hook currently runs `bids-validator`. The convention is the
 guide; enforcement is social.
 
-The workshop demonstrates `bids-validator` as a sanity check — `bids-validator
-raw/` from the dataset root — without implying it must pass clean before every
-pipeline run. A partial pass is normal at active development time.
+Use `bids-validator` as a sanity check (`bids-validator raw/` from the
+dataset root) without requiring it to pass clean before every pipeline run. A partial pass is normal at active development time.
 
 Derivative directories are a sharper case: pixecog's `derivatives/preprocess_ieeg/`
 has no `dataset_description.json` at its root, so it is not BIDS-valid as a
 derivative dataset. That is a deliberate tradeoff, discussed in
-[Derivatives and manifest](derivatives-and-manifest.md) and catalogued in
-[Honest gaps](../99-honest-gaps.md) §1.
+[Derivatives and manifest](derivatives-and-manifest.qmd) and catalogued in
+[Honest gaps](../99-honest-gaps.qmd) §1.
 
 ## Further reading
 

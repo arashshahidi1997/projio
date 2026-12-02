@@ -1,10 +1,6 @@
-# Config-driven pipelines
-
-!!! note "Sources & anchors"
-    - **Stack component:** Snakemake
-    - **Canonical artifact:** `pixecog/code/pipelines/lfp_extrema/Snakefile` + `pixecog/code/pipelines/lfp_extrema/config.yml`
-    - **Workshop session:** Day-1 PM session 2 (advanced rule chain)
-    - **Outline:** [`_outline.md`](../_outline.md) §B
+---
+title: "Config-driven pipelines"
+---
 
 ## The configuration file is a pipeline parameter
 
@@ -20,6 +16,11 @@ difference between a hardcoded analysis and a reusable pipeline. A pipeline
 where the subject list, the filter cutoff, the BIDS root, and the detection
 parameters are all in `config.yml` can be redeployed on a new dataset by
 writing a new config. The analysis code is untouched.
+
+Inside a rule, the config values arrive at the script alongside the file
+paths and the values taken from the file name.
+
+{{< include ../../assets/workshop/concept-rule-script/_concept-rule-script-web.md >}}
 
 ## The `lfp_extrema` pipeline as the canonical example
 
@@ -154,10 +155,6 @@ or preprocessing choices across subjects — this is the right unit of
 abstraction. The researcher defines the sweep in config, verifies the
 expected DAG with `snakemake --dryrun`, and runs.
 
-<!-- TODO: E2 — DAG explorable: render pixecog/code/pipelines/lfp_extrema/Snakefile
-as interactive DAG; toggle config detection entries → DAG re-fans-out.
-See _outline.md §F #E2. -->
-
 ## Config as the cross-flow contract input
 
 The config file also points to upstream manifests — the structured outputs
@@ -177,8 +174,8 @@ what is possible.
 
 This two-level design — config as the *intent*, manifest as the
 *actuality* — is the cross-flow contract that replaces ad-hoc path
-construction. See [`60-projio/20-pipeio.md`](../60-projio/20-pipeio.md)
-for how pipeio's `BidsPaths` formalises this contract at the tool level.
+construction. pipeio's `BidsPaths` adapter formalizes this contract at the tool level;
+see [Derivatives and manifest](../10-bids/derivatives-and-manifest.qmd).
 
 ## Further reading
 

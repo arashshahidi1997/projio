@@ -1,16 +1,6 @@
-# BIDS beyond electrophysiology
-
-**Status:** draft
-
-!!! note "Sources & anchors"
-    - **Stack component:** BIDS
-    - **Canonical artifact:** `msol/raw/` (survey component 1, msol row)
-    - **Workshop session:** Day-1 AM session 1 sidebar
-    - **Outline:** [`_outline.md`](../_outline.md) §B
-
-## Frame
-
-BIDS for video / behavior; what generalizes, what doesn't.
+---
+title: "BIDS beyond electrophysiology"
+---
 
 ## The question this chapter answers
 
@@ -118,7 +108,7 @@ same and only the validator interpretation will change.
 
 The source dataset relationship is also worth noting. msol's `raw/` was
 produced by a bidsification script (`code/scripts/bidsify/convert.py`) from a
-separate source dataset (`ds-msol` at `file:///storage2/arash/data/ds-msol`).
+separate source dataset (`ds-msol`).
 The `dataset_description.json` records this in `SourceDatasets` and
 `GeneratedBy`. This is the correct pattern for any dataset where the raw
 acquisition files are not directly BIDS-formatted: maintain the archive

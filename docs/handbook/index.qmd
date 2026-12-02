@@ -1,0 +1,65 @@
+---
+title: "Handbook"
+description: "The open-science research stack (BIDS, DataLad, Snakemake, Marimo, Quarto) taught as one whole, from real study projects."
+---
+
+This handbook teaches the open-science research stack as one coherent whole:
+**BIDS** for data layout, **DataLad** for versioning, **Snakemake** for
+execution, **Marimo** for notebooks and **Quarto** for publication. Each
+chapter is built around a real file from a real study project rather than a
+toy example, and says plainly where the practice falls short of the
+convention.
+
+The stack is what projio is built on. projio adds the layer that knows about
+the stack (one MCP server and a set of skills that let you or an agent query
+and act on a project); its own documentation covers that layer. You can use
+everything in this handbook without projio.
+
+## Chapters
+
+**Frame**
+
+- [Why this stack](00-frame/why-this-stack.qmd): the layers, and the seam between them that none covers.
+- [Single-author fragility](00-frame/single-author-fragility.qmd): why a handbook, and the honest scope of this one.
+
+**BIDS: the data convention**
+
+- [Strict raw root](10-bids/strict-raw-root.qmd): the directory layout is the API.
+- [Derivatives and manifest](10-bids/derivatives-and-manifest.qmd): one derivative root per flow, and the contract between flows.
+- [BIDS beyond electrophysiology](10-bids/bids-beyond-electrophysiology.qmd): video and behavior; what generalizes and what does not.
+
+**DataLad: the version layer**
+
+- [Superdataset and subdatasets](20-datalad/superdataset-and-subdatasets.qmd): git for names, git-annex for bytes, datasets for composition.
+- [Siblings and RIA stores](20-datalad/siblings-and-ria.qmd): where content and history are pushed.
+- [Code as subdataset](20-datalad/code-as-subdataset.qmd): pinning the library version to the result.
+
+**Snakemake: the execution layer**
+
+- [Rules and the DAG](30-snakemake/rules-and-the-dag.qmd): ask for the result; Snakemake works backwards.
+- [Snakebids and wildcards](30-snakemake/snakebids-wildcards.qmd): one rule for every subject and session.
+- [Config-driven pipelines](30-snakemake/config-driven-pipelines.qmd): the config is the experimental design.
+- [Three idioms](30-snakemake/three-idioms.qmd): the styles in use, and which to choose.
+
+**Marimo: the notebook layer**
+
+- [Reactive cells](40-marimo/reactive-cells.qmd): no hidden state, diff-friendly files.
+- [Analysis notebooks](40-marimo/analysis-notebooks.qmd): where notebooks live in a pipeline, and pairing with an agent.
+
+**Quarto: the publication layer**
+
+- [Quarto for the site](50-publication/quarto-for-the-site.qmd): a project's documentation as a Quarto website.
+- [Quarto for deliverables](50-publication/quarto-for-deliverables.qmd): reports and slides that point to their sources.
+
+**Honesty**
+
+- [Honest gaps](99-honest-gaps.qmd): where the conventions are carried by people rather than tools.
+
+## About this handbook
+
+The chapters are versioned with projio's repository, so a chapter can lag
+behind the tools it describes. Chapters
+on the projio subsystems and on working with an agent are being revised and
+are not published yet. Several visuals come from the
+[Agentic Research Workflow course](https://arashshahidi1997.github.io/agentic-workshop/course/),
+which teaches the same habits hands-on.

@@ -28,6 +28,8 @@ exclude_docs: |
   /*.qmd
   /assets/home.css
   /assets/workshop/
+  # The handbook is on the Quarto site; its unpublished drafts stay out of both.
+  /handbook/
 
 plugins:
   - search
@@ -55,7 +57,6 @@ extra_javascript:
 
 nav:
   - Home: index.md
-  - Handbook: '!include ./docs/handbook/mkdocs.yml'
   - Tutorials:
       - tutorials/index.md
       - Quickstart: tutorials/quickstart.md

@@ -1,0 +1,99 @@
+---
+title: "Honest gaps"
+description: "Where the conventions in this handbook are carried by people rather than enforced by tools, and what would close each gap."
+---
+
+## Why this page exists
+
+Every chapter in this handbook teaches a convention from a canonical artifact
+in a real study project (pixecog, gecog, msol, and the cogpy library). This
+page lists the places where that picture is less tidy than the chapters make
+it look: conventions enforced socially rather than mechanically, idioms that
+coexist instead of converging, and features that exist only as plans. Each
+gap is stated once, followed by what the handbook does about it and what
+would close it.
+
+## 1. Derivative roots aren't BIDS-valid
+
+Across pixecog and gecog every flow produces a `derivatives/<flow>/` tree
+that *looks* BIDS-shaped (`sub-XX/` folders, modality-typed files, consistent
+wildcard ordering) but has no `dataset_description.json` of its own. A strict
+BIDS validator treating one of those roots as its own dataset would reject
+it.
+
+**What the handbook does.** [Derivatives and manifest](10-bids/derivatives-and-manifest.qmd)
+teaches `manifest.yml` as a projio convention layered on BIDS, not as BIDS
+itself. **What would close it:** pipeio emitting a
+`dataset_description.json` next to each manifest, which would make every
+derivative root both BIDS-valid and pipeio-queryable.
+
+## 2. Subdataset-per-derivative is socially enforced
+
+DataLad does not require a study to register every derivative as its own
+subdataset. pixecog and gecog follow the convention (25 and 9 `.gitmodules`
+entries, every flow's `derivatives/<flow>/` registered). msol is the
+counterexample: DataLad-initialized, with one subdataset (`code/lib/ratcave`)
+and everything else ordinary in-repo content. Nothing in the stack flagged
+the difference.
+
+**What the handbook does.** [Code as subdataset](20-datalad/code-as-subdataset.qmd)
+and [Superdataset and subdatasets](20-datalad/superdataset-and-subdatasets.qmd)
+present the subdataset as a deliberate choice made once a flow's outputs
+stabilize, not as automatic projio behavior. **What would close it:** a
+prompt at flow creation (`pipeio_flow_new`) that offers to register the
+derivative as a subdataset.
+
+## 3. Three Snakemake idioms coexist
+
+cogpy runs snakebids alone (`generate_inputs()` plus custom path helpers, no
+BidsPaths, no manifest). pixecog and gecog run snakebids with BidsPaths, the
+style that takes part in pipeio's cross-flow contracts. msol runs plain
+Snakemake with `glob_wildcards()` on flat paths. Three working styles in one
+ecosystem.
+
+**What the handbook does.** [Three idioms](30-snakemake/three-idioms.qmd)
+names snakebids with BidsPaths as the default and labels the other two:
+snakebids alone as the predecessor that new flows should not use, plain
+Snakemake as the low-ceremony choice for non-BIDS or one-shot pipelines.
+**What would close it:** a documented migration of cogpy's preprocess
+workflow to the default.
+
+## 4. No interactive explorables yet
+
+Marimo notebooks can be exported with `marimo export html-wasm` into pages
+that run Python in the browser with no server. The stack has no example of
+one: every Marimo file in the study projects is an analysis notebook tied to
+a pipeline. [Reactive cells](40-marimo/reactive-cells.qmd) mentions the
+export as a capability, and this handbook does not yet use it.
+
+**What would close it:** a first small explorable (for example, a pipeline
+DAG that re-fans out as you toggle config entries) built for the
+[Snakemake chapters](30-snakemake/config-driven-pipelines.qmd).
+
+## 5. Every project in the stack has one author
+
+The study projects this handbook draws on, and projio itself, are all
+single-author. [Single-author fragility](00-frame/single-author-fragility.qmd)
+names this as the motivation for the handbook rather than a footnote: the
+handbook is the documentation and examples part of what lets a tool outlive
+its author, and the
+[Agentic Research Workflow course](https://arashshahidi1997.github.io/agentic-workshop/course/)
+is the start of a community. The study projects cannot represent multi-author
+practice until someone else works in them.
+
+## Reading the list
+
+Use this page forward, to calibrate a chapter: when
+[Code as subdataset](20-datalad/code-as-subdataset.qmd) recommends a
+subdataset per derivative, gap 2 already names the project that does not.
+Or use it backward, as a list of work: a derivative
+`dataset_description.json` emitter (gap 1), a subdataset prompt at flow
+creation (gap 2), a migration off snakebids alone (gap 3), a first explorable
+(gap 4), and a second author (gap 5). The first four are convention or
+tooling work. The fifth is what the handbook itself is for.
+
+## Further reading
+
+- **[BIDS specification](https://bids-specification.readthedocs.io/)**: the authoritative source for the derivative requirements in gap 1.
+- **[The Turing Way](https://the-turing-way.netlify.app/)**: community checklist of common gaps in reproducible research practice.
+- **[goodresearch.dev](https://goodresearch.dev)**: the companion handbook against which these gaps were calibrated.

@@ -1,10 +1,6 @@
-# Three idioms
-
-!!! note "Sources & anchors"
-    - **Stack component:** Snakemake
-    - **Canonical artifact:** survey component 3 §Honest gap (three idioms table)
-    - **Workshop session:** Day-1 PM closing
-    - **Outline:** [`_outline.md`](../_outline.md) §B
+---
+title: "Three idioms"
+---
 
 ## The three styles in the cohort
 
@@ -29,7 +25,7 @@ flow knowing the upstream path scheme explicitly.
 This style predates the pipeio convention. It is the **predecessor**.
 New flows should not use it.
 
-## Idiom 2: snakebids + BidsPaths (workshop default)
+## Idiom 2: snakebids + BidsPaths (the default)
 
 pixecog and gecog call `generate_inputs()` with a declarative `pybids_inputs`
 section in `config.yml`, then bind the result to `BidsPaths`:
@@ -45,8 +41,8 @@ manifest through their own `BidsPaths` without hard-coding upstream paths.
 pipeio's `pipeio_target_paths(flow, group, member)` MCP tool resolves
 paths from the same registry, so agents and humans use the same API.
 
-This is the style all four active study projects have converged on. It is
-the **workshop default** and the starting point for any new flow registered
+This is the style the BIDS study projects have converged on. It is
+the **default** and the starting point for any new flow registered
 via `pipeio_flow_new`.
 
 ## Idiom 3: plain snakemake
@@ -65,8 +61,8 @@ ceremonial.
 
 This is the **minimal-ceremony variant** — appropriate for small,
 self-contained workflows that do not need cross-flow contracts or pipeio
-registry integration. The workshop introduces it as a contrast that
-motivates why BidsPaths exists.
+registry integration. It is also a useful contrast that motivates
+why BidsPaths exists.
 
 ## Which to use
 
@@ -84,7 +80,7 @@ motivates why BidsPaths exists.
 cogpy is currently mid-migration off the snakebids-alone style. The
 preprocess Snakefile has not been updated to the snakebids + BidsPaths
 pattern because cogpy is a library repo, not a study project; the migration
-is planned but not blocking. See [`99-honest-gaps.md`](../99-honest-gaps.md)
+is planned but not blocking. See [`99-honest-gaps.md`](../99-honest-gaps.qmd)
 for the broader context of why three idioms coexist and what would resolve
 the divergence.
 

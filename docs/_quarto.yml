@@ -25,6 +25,25 @@ project:
     # A page moved from MkDocs is added here, and to the navbar below, once it is
     # ported and reviewed; it then leaves mkdocs.yml's nav in the same change.
     - index.qmd
+    # Handbook (HBOOK): published chapters only; drafts stay in docs/handbook/ as .md.
+    - handbook/index.qmd
+    - handbook/00-frame/why-this-stack.qmd
+    - handbook/00-frame/single-author-fragility.qmd
+    - handbook/10-bids/strict-raw-root.qmd
+    - handbook/10-bids/derivatives-and-manifest.qmd
+    - handbook/10-bids/bids-beyond-electrophysiology.qmd
+    - handbook/20-datalad/superdataset-and-subdatasets.qmd
+    - handbook/20-datalad/siblings-and-ria.qmd
+    - handbook/20-datalad/code-as-subdataset.qmd
+    - handbook/30-snakemake/rules-and-the-dag.qmd
+    - handbook/30-snakemake/snakebids-wildcards.qmd
+    - handbook/30-snakemake/config-driven-pipelines.qmd
+    - handbook/30-snakemake/three-idioms.qmd
+    - handbook/40-marimo/reactive-cells.qmd
+    - handbook/40-marimo/analysis-notebooks.qmd
+    - handbook/50-publication/quarto-for-the-site.qmd
+    - handbook/50-publication/quarto-for-deliverables.qmd
+    - handbook/99-honest-gaps.qmd
 
 website:
   title: "projio"
@@ -56,8 +75,8 @@ website:
             href: /dev/explanation/
           - text: "Reference"
             href: /dev/reference/
-          - text: "Handbook (draft)"
-            href: /dev/handbook/
+          - text: "Handbook"
+            href: handbook/index.qmd
       - text: "Developers"
         menu:
           - text: "Specs"
@@ -74,6 +93,42 @@ website:
         aria-label: "projio on GitHub"
       - text: "PyPI"
         href: https://pypi.org/project/projio/
+
+  sidebar:
+    - id: handbook
+      title: "Handbook"
+      style: docked
+      contents:
+        - handbook/index.qmd
+        - section: "Frame"
+          contents:
+            - handbook/00-frame/why-this-stack.qmd
+            - handbook/00-frame/single-author-fragility.qmd
+        - section: "BIDS"
+          contents:
+            - handbook/10-bids/strict-raw-root.qmd
+            - handbook/10-bids/derivatives-and-manifest.qmd
+            - handbook/10-bids/bids-beyond-electrophysiology.qmd
+        - section: "DataLad"
+          contents:
+            - handbook/20-datalad/superdataset-and-subdatasets.qmd
+            - handbook/20-datalad/siblings-and-ria.qmd
+            - handbook/20-datalad/code-as-subdataset.qmd
+        - section: "Snakemake"
+          contents:
+            - handbook/30-snakemake/rules-and-the-dag.qmd
+            - handbook/30-snakemake/snakebids-wildcards.qmd
+            - handbook/30-snakemake/config-driven-pipelines.qmd
+            - handbook/30-snakemake/three-idioms.qmd
+        - section: "Marimo"
+          contents:
+            - handbook/40-marimo/reactive-cells.qmd
+            - handbook/40-marimo/analysis-notebooks.qmd
+        - section: "Quarto"
+          contents:
+            - handbook/50-publication/quarto-for-the-site.qmd
+            - handbook/50-publication/quarto-for-deliverables.qmd
+        - handbook/99-honest-gaps.qmd
 
 format:
   html:

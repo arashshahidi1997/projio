@@ -39,7 +39,7 @@ Ship rough-but-complete drafts.
 - Existing chapter 70-agentic for vocabulary continuity: [`docs/handbook/70-agentic/`](../../handbook/70-agentic/) (especially `captures-tasks-queues.md` — extends from chained dispatch to hierarchies + live dialogue)
 - Existing chapter 80-orchestration for the worklog dispatch baseline: [`docs/handbook/80-orchestration/`](../../handbook/80-orchestration/)
 - Stack-axis survey: [`docs/log/result/result-arash-20260508-stack-axis-survey.md`](../result/result-arash-20260508-stack-axis-survey.md) §"Captures → tasks pattern"
-- 99-honest-gaps: [`docs/handbook/99-honest-gaps.md`](../../handbook/99-honest-gaps.md) — forward-link single-author fragility argument
+- 99-honest-gaps: [`docs/handbook/99-honest-gaps.qmd`](../../handbook/99-honest-gaps.qmd) — forward-link single-author fragility argument
 
 ## Sub-chapters to draft
 

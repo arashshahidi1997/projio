@@ -1,14 +1,6 @@
-# Code as subdataset
-
-**Status:** draft
-
-!!! note "Sources & anchors"
-    - **Stack component:** DataLad
-    - **Canonical artifact:** `pixecog/.gitmodules` `code/lib/{cogpy,labbox,labpy}` rows
-    - **Workshop session:** Day-1 AM session 2 (DataLad)
-    - **Outline:** [`_outline.md`](../_outline.md) §B
-
-## Frame
+---
+title: "Code as subdataset"
+---
 
 Mounting a compute library as a subdataset instead of installing it as a package
 ties the code version to the data version in a single git commit. This chapter
@@ -114,7 +106,7 @@ subdataset registration to the user. The honest gap is noted in the survey
 and a project can be DataLad-initialized while most of its code dependencies
 are plain `pip install`s. msol is the example — DataLad initialized, but
 `code/lib/ratcave` is the only subdataset, mounted from an external GitHub
-remote rather than a shared RIA alias. See [honest gaps](../99-honest-gaps.md).
+remote rather than a shared RIA alias. See [honest gaps](../99-honest-gaps.qmd).
 
 ## Symmetry with derivatives
 
@@ -124,7 +116,7 @@ publish it, inspect it across runs, reuse it in downstream flows — it belongs
 in its own subdataset with the same pinning logic. The `derivatives/<flow>/`
 convention in gecog and pixecog is the data-side mirror of the `code/lib/`
 convention. Both are described further in
-[superdataset and subdatasets](superdataset-and-subdatasets.md).
+[superdataset and subdatasets](superdataset-and-subdatasets.qmd).
 
 ## Further reading
 

@@ -1,14 +1,6 @@
-# Analysis notebooks
-
-!!! note "Sources & anchors"
-    - **Stack component:** Marimo
-    - **Canonical artifact:** `pixecog/code/pipelines/preprocess_ieeg/notebooks/` + `notebook.yml`
-    - **Workshop session:** Day-2 AM session 1 (Marimo authoring)
-    - **Outline:** [`_outline.md`](../_outline.md) §B
-
-## Frame
-
-`notebooks/{explore,demo}/` layout; `nb_watch`; `nb_snapshot`.
+---
+title: "Analysis notebooks"
+---
 
 ## The notebook layout
 
@@ -119,6 +111,8 @@ watches the live session in the browser, and neither party has to restart a
 kernel or re-run cells manually. The reactive DAG handles propagation
 automatically.
 
+{{< include ../../assets/workshop/concept-marimo-pair/_concept-marimo-pair-web.md >}}
+
 ## Capturing outputs with nb_snapshot
 
 The agent cannot see a marimo session directly. `pipeio_nb_snapshot` bridges
@@ -182,7 +176,7 @@ existing projects that predated the scaffold may need to add it manually.
 
 ## Pairing: HoloViews + xarray
 
-The exploration stack recommended to workshop students is: **xarray** for
+A good exploration stack is: **xarray** for
 multidimensional data, **HoloViews** (via `hvplot`) for declarative plotting,
 and **Marimo** as the reactive shell that ties them together. Each piece
 addresses a distinct pain point; the trio collapses what would otherwise be
@@ -259,11 +253,11 @@ part of analysis development.
 
 ### Honest scope
 
-HoloViews is a workshop recommendation, not part of projio's enforced stack.
+HoloViews is a recommendation, not part of projio's enforced stack.
 Projects can use any plotting library; the codio catalog already lists bokeh,
 panel, and holoviews as external mirrors in `cogpy`. For **static publication
 figures** — panels that will appear in a manuscript or a composed figio figure —
-fall back to matplotlib and the [figio + manuscript pipeline](../60-projio/40-figio-and-manuscript.md).
+fall back to matplotlib.
 HoloViews is optimized for interactive exploration; matplotlib is optimized for
 precise layout control and vector export. Use each where it fits.
 

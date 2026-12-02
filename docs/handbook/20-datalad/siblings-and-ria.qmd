@@ -1,14 +1,6 @@
-# Siblings and RIA stores
-
-**Status:** draft
-
-!!! note "Sources & anchors"
-    - **Stack component:** DataLad
-    - **Canonical artifact:** survey component 2 §Convergent patterns RIA layout
-    - **Workshop session:** Day-1 AM session 2 (DataLad)
-    - **Outline:** [`_outline.md`](../_outline.md) §B
-
-## Frame
+---
+title: "Siblings and RIA stores"
+---
 
 A DataLad dataset can push to and pull from multiple named remotes — siblings
 — each playing a different role: a RIA store for content, GitHub for metadata
@@ -106,30 +98,20 @@ backup and sharing strategy.
 
 ## Preview-first sibling helpers in projio
 
-projio's `src/projio/helpers/` provides thin wrappers for provisioning GitHub,
-GitLab, and RIA siblings. All helpers follow a **preview-first contract**: they
-print the command they would run and require `--yes` to actually execute. This
-prevents mistakes before they register a sibling at the wrong path or with
-wrong permissions.
+projio wraps sibling creation in one command per kind of remote:
+`projio sibling github`, `projio sibling gitlab` and `projio sibling ria`.
+Each follows a **preview-first contract**: it prints the DataLad commands it
+would run and executes them only with `--yes`. That catches a sibling about
+to be registered at the wrong path, or with the wrong publish dependency,
+before anything changes. The `projio-remotes` skill walks an agent (or a
+person) through the whole sequence: check credentials, create the RIA store
+sibling for annexed content, create the GitHub or GitLab sibling for the
+history, wire the publish dependency so annexed files land in the store, then
+save and push.
 
-The MCP tool `datalad_siblings()` (exposed as `mcp__projio__datalad_siblings`)
-returns the current sibling list for a dataset. Because DataLad commands must
-run in the `labpy` conda environment (where git-annex lives), projio's tools
-wrap the invocation rather than calling DataLad bare. The memory entry
-`feedback_datalad_conda_wrap.md` captures this convention: bare `conda datalad`
-without `conda run` fails silently.
-
-## Permissions sync
-
-`permissions_sync()` in projio reconciles `.claude/settings.json` tool
-permissions for a project's known siblings and subdatasets. This is separate
-from DataLad's own access control: DataLad controls who can push to a sibling;
-projio controls which MCP tools and Bash patterns the agent is allowed to
-execute. The overlap is in sibling management — adding a new sibling should
-also update the agent's allow-list so `datalad push --to <new-sibling>` is
-pre-approved in the project's `.claude/settings.json`. The honest state:
-permissions sync is a helper tool, not a guarantee; the user must review and
-commit the resulting settings changes.
+DataLad itself is expected on `PATH`, for example from a `pixi global` or
+`uv tool` install that also provides git-annex. The MCP tool
+`datalad_siblings()` lists a dataset's current siblings for an agent.
 
 ## Further reading
 

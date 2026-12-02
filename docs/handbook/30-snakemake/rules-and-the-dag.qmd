@@ -1,11 +1,6 @@
-# Rules and the DAG
-
-!!! note "Sources & anchors"
-    - **Stack component:** Snakemake
-    - **Canonical artifact:** `cogpy/src/cogpy/workflows/preprocess/Snakefile`
-    - **Workshop session:** Day-1 PM session 1 (Snakemake basics)
-    - **Outline:** [`_outline.md`](../_outline.md) §B
-    - **Port source:** `teaching/NeuroPySeminar/docs/slides/bootcamp-ii/tutorial-plan.md (step 5: shell + single-file rule)` (NeuroPySeminar — needs refresh for current stack)
+---
+title: "Rules and the DAG"
+---
 
 ## What a rule is
 
@@ -44,6 +39,8 @@ backwards from the requested output, finds `raw_zarr`, resolves its inputs,
 and schedules the job. That backward resolution — starting from targets and
 walking the dependency graph — is the defining property of Snakemake and
 the source of its analytical leverage.
+
+{{< include ../../assets/workshop/concept-snakemake-dag/_concept-snakemake-dag-web.md >}}
 
 ## The DAG
 
@@ -140,10 +137,11 @@ staleness model breaks down when outputs are not files (e.g., database
 writes). For the study projects in this cohort — local datasets, SSH
 clusters, conda/pixi environments — none of these are binding constraints.
 
-The workshop runs Snakemake through the project's package manager:
-`pixi run snakemake --cores 4` in pixi-managed projects (msol, pixecog);
-`conda run -n cogpy snakemake --cores 4` in conda-managed ones. This
-ensures the correct Python environment without polluting the system PATH.
+Run Snakemake through the project's package manager:
+`pixi run snakemake --cores 4` in a pixi-managed project, or a bare
+`snakemake --cores 4` when it is installed globally (for example with
+`uv tool` or `pixi global`). The project's lock file then decides which
+Python and which packages the rules run with.
 
 ## Further reading
 

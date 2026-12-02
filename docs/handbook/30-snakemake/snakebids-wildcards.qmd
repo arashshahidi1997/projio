@@ -1,11 +1,6 @@
-# Snakebids and wildcards
-
-!!! note "Sources & anchors"
-    - **Stack component:** Snakemake
-    - **Canonical artifact:** `cogpy/src/cogpy/workflows/preprocess/Snakefile`; `pixecog/code/pipelines/lfp_extrema/config.yml` (for `generate_inputs()` shape)
-    - **Workshop session:** Day-1 PM session 1 (Snakemake basics)
-    - **Outline:** [`_outline.md`](../_outline.md) §B
-    - **Port source:** `teaching/NeuroPySeminar/docs/slides/bootcamp-ii/tutorial-plan.md (step 5: multifile + snakebids)` (NeuroPySeminar — needs refresh for current stack)
+---
+title: "Snakebids and wildcards"
+---
 
 ## The problem wildcards solve
 
@@ -58,6 +53,8 @@ Every distinct `(sub, session, modality, task)` tuple in the target list
 becomes one independent job. The rule body — the script call — is identical
 across all tuples.
 
+{{< include ../../assets/workshop/concept-wildcards/_concept-wildcards-web.md >}}
+
 ## The four-step chain end-to-end
 
 The full cogpy preprocess chain is:
@@ -81,8 +78,8 @@ expansion.
 ## `generate_inputs()` — BIDS-aware wildcard generation
 
 The cogpy Snakefile uses a custom path scheme that predates the current
-BIDS-integrated pattern. The current workshop default — used in pixecog and
-gecog — replaces custom path helpers with `snakebids.generate_inputs()`,
+BIDS-integrated pattern. The current default, used in pixecog and
+gecog, replaces custom path helpers with `snakebids.generate_inputs()`,
 which reads a BIDS directory and returns a dictionary of wildcard tables
 keyed by modality.
 
@@ -141,10 +138,9 @@ values each matched file carries. Rules can then use `inputs["ecephys"]`
 to get the expanded input list, and a `bids()` call to construct the
 output path in BIDS format.
 
-The workshop will run `generate_inputs()` on a small BIDS dataset (6
-subjects, 2 sessions each) and print the resulting wildcard table, making
-the mapping from directory structure to wildcard table explicit before
-writing any rules.
+A good first exercise is to run `generate_inputs()` on a small BIDS dataset
+and print the resulting wildcard table, which makes the mapping from
+directory structure to wildcards explicit before you write any rules.
 
 ## `expand()` for aggregation
 

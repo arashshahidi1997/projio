@@ -1,0 +1,78 @@
+---
+title: "Single-author fragility"
+description: "Research software tied to one person is fragile; documentation, examples and a community are how it survives."
+---
+
+## The precedent
+
+Many strong interactive research tools are tied to a single creator, a niche
+lab, or volunteer-maintained academic software. That produces brilliant work
+and fragile infrastructure. Quantomatic is the example worth remembering: a
+string-diagram rewriting tool that shaped diagrammatic reasoning in quantum
+computing, still cited and studied, and effectively no longer maintained. The
+category-theory community moved on to Catlab, Globular and homotopy.io, and
+the tool that mattered historically became historical. Research software can
+become important before it becomes stable.
+
+## Direct application
+
+projio is in exactly that risk class today. It has one author, and it has
+made architectural choices (an MCP-first agent interface, a partition of
+project knowledge into subsystems, skills as the unit of agent workflow)
+that other people would have to *understand* before they could maintain
+them. The handbook does not pretend otherwise. Moving from "the tool I use
+every day" to "a tool other people can depend on" is the step single-author
+projects most often fail to take.
+
+The healthy end of the ecosystem shows what helps. Jupyter, JuliaDynamics,
+FEniCSx, Dedalus and SnapPy all combine code with documentation a stranger
+can follow, examples a stranger can run, and a community that can take over
+a chapter, a module, or a whole subsystem. A code repository produces none
+of the three on its own.
+
+## What this handbook is, structurally
+
+This handbook is the documentation and examples part of that strategy. It is
+published next to projio's own documentation so the chapters sit near the
+artifacts they describe, and every chapter is built around real files from
+real study projects rather than toy examples. The
+[Agentic Research Workflow course](https://arashshahidi1997.github.io/agentic-workshop/course/),
+which teaches the same habits in a room with a running example, is the seed
+of the community part.
+
+## Honest limits
+
+A handbook that is part of a survival strategy has to be honest about scope.
+Three limits are worth stating up front.
+
+- **The system is not stable yet.** Subsystem APIs change. Notebook layouts
+  change. The MCP tool set changes. The handbook is versioned with the
+  repository for this reason; a chapter that was right six months ago may be
+  wrong today.
+
+- **Not every projio subsystem is in daily use.** The figure and code-catalog
+  subsystems (figio and codio) exist but have little real use across the
+  study projects this handbook draws on, and are being evaluated before more
+  work goes into them. The handbook does not teach them.
+
+- **The agentic layer presupposes Claude Code.** The architecture is
+  MCP-first and therefore portable in principle, but every tested workflow
+  assumes Claude Code with the projio MCP server and its skills. That bias is
+  acknowledged here rather than hidden.
+
+The full list of gaps the handbook knows about, and what would close each,
+is in [Honest gaps](../99-honest-gaps.qmd).
+
+## The reading
+
+If the handbook succeeds, three things follow. A stranger can stand up the
+stack from this site alone. A reader can open another project's `.projio/`
+folder and know what it does. And the study projects the handbook draws on
+stop being the only projects that work this way. Writing the handbook
+guarantees none of that, but none of it can happen without it.
+
+## Further reading
+
+- **[The Turing Way](https://the-turing-way.netlify.app/)**: patterns for moving from solo to collaborative research practice; bus factor and FAIR principles.
+- **[goodresearch.dev](https://goodresearch.dev)** (Patrick Mineault): sustainability and continuity alongside the solo-author workflow.
+- **[ml-engineering](https://github.com/stas00/ml-engineering)** (Stas Bekman): a large single-author effort that grew into a community resource.

@@ -1,36 +1,33 @@
-# Quarto for deliverables
+---
+title: "Quarto for deliverables"
+---
 
-!!! note "Sources & anchors"
-    - **Stack component:** Quarto/MkDocs
-    - **Canonical artifact:** `projio/.projio/render/quarto.yml` + one `docs/deliverables/reports/*.qmd`
-    - **Workshop session:** Day-2 PM session 1 (publication frameworks)
-    - **Outline:** [`_outline.md`](../_outline.md) §B
+## What a deliverable needs
 
-## Frame
+The [site](quarto-for-the-site.qmd) is browsed and keeps changing.
+A *deliverable* is handed to someone once: a progress report, a handout, a
+set of slides, a manuscript. Three things set it apart, and Quarto covers all
+three from the same kind of source the site uses.
 
-`.qmd` reports; `.projio/render/quarto.yml`; per-deliverable rendering.
+The first is **multiple formats from one source**. A single `.qmd` file can
+render to a standalone HTML page, a PDF via LaTeX or Typst, and a reveal.js
+slide deck.
 
-## What Quarto solves that MkDocs does not
+The second is **execution**. A `.qmd` file can contain Python (or R) code
+cells that run during the render; their outputs (figures, tables, printed
+values) are captured inline. A report that re-runs an analysis and embeds the
+current results at build time needs this; a site page that only places
+figures made upstream does not.
 
-MkDocs builds a docs site. Quarto builds *deliverables* — the things you
-hand to someone once, whether that means a progress report, a workshop
-handout, or a set of slides. The decisive difference is not cosmetic.
-Quarto can render a single `.qmd` source file to multiple output formats
-simultaneously: a standalone HTML page, a PDF via LaTeX, a revealjs slide
-deck, and an interactive executable notebook are all legal outputs from
-the same source. MkDocs can do none of those.
+The third is **typesetting**. The PDF route produces cross-reference
+numbering, bibliography formatting and figure captions at the standard a
+submission needs.
 
-The second difference is execution. A `.qmd` file can contain Python (or R)
-code cells that are run during the render; their outputs — figures, tables,
-printed values — are captured inline. MkDocs never runs code; it only
-processes already-static Markdown. For a report that needs to re-run an
-analysis and embed the results at build time, Quarto is the only option in
-this stack.
+A report should point to its sources rather than copy them: every render
+pulls in the current figures, numbers and citations from the files that hold
+them.
 
-The third difference is typographic. Quarto's LaTeX route produces
-publication-quality PDFs with proper cross-reference numbering, bibliography
-formatting, and figure captions. A MkDocs `print:` output is passable for
-internal notes; it is not a submission-ready manuscript.
+{{< include ../../assets/workshop/concept-quarto-r3/_concept-quarto-r3-web.md >}}
 
 ## `.qmd` file structure
 
@@ -39,10 +36,10 @@ declares the output format (or formats) and any rendering options. Executable
 Python cells are annotated as `python` code fences with `{python}` as the
 language tag. A minimal report looks like:
 
-```qmd
+````qmd
 ---
 title: "LFP extrema: pilot analysis"
-author: "Arash Shahidi"
+author: "Your Name"
 date: "2026-04-15"
 format:
   html:
@@ -58,12 +55,12 @@ csl: .projio/render/csl/apa.csl
 
 This report summarizes the pilot run of the `lfp_extrema` flow on subject 01.
 
-```{python}
+```{{python}}
 import pandas as pd
 results = pd.read_csv("derivatives/lfp_extrema/sub-01/results.csv")
 results.describe()
 ```
-```
+````
 
 The `embed-resources: true` flag for HTML output bakes all assets
 (images, CSS, JavaScript) into a single self-contained file. Without it,
@@ -72,7 +69,7 @@ inconvenient for sharing. The PDF output needs no such flag; LaTeX handles
 asset embedding natively.
 
 The `bibliography` and `csl` keys point to `.projio/render/compiled.bib`
-and a CSL style file — the same files used by the MkDocs bibtex plugin.
+and a CSL style file — the same files the project's site uses.
 This is intentional: one bibliography source serves both the site and
 the deliverables.
 
@@ -102,29 +99,25 @@ enough across minor versions (especially around the revealjs and Typst
 backends) that a silent version mismatch produces wrong output without a
 clear error message. The version guard surfaces the problem at build time.
 
-## The multi-output decision for the workshop
+## One source, several formats
 
-The workshop itself — the 4-day course package that this handbook
-accompanies — is the most direct application of Quarto's multi-output
-capability. A single `.qmd` handout can render to:
+A handout is the most direct use of multi-format output. One `.qmd` file can
+render to:
 
-- **HTML** for the course website (readable before, during, and after the
-  session),
-- **revealjs slides** for the instructor's projected view, and
-- **PDF** for participants who prefer a printed reference.
+- **HTML** for a website, readable before, during and after a session,
+- **reveal.js slides** for the projected view, and
+- **PDF** for readers who want a printed reference.
 
-This is not hypothetical. The `docs/deliverables/presentations/projio-5min/slides.qmd`
-file demonstrates the pattern: YAML frontmatter declares `format: revealjs`
-with `embed-resources: true`, and the file renders to a fully self-contained
-slide deck with no external dependencies. A workshop handout using `format:
-html` + `format: revealjs` + `format: pdf` in the same frontmatter block
-produces all three from one source.
+The `docs/deliverables/presentations/projio-5min/slides.qmd` deck in the
+projio repository shows the slide case: its front matter declares
+`format: revealjs` with `embed-resources: true`, and it renders to one
+self-contained file. Listing `html`, `revealjs` and `pdf` under `format:` in
+the same front matter produces all three from one source.
 
-The practical constraint is that multi-output rendering takes longer and
-requires all output backends to be installed (Quarto + TeX for PDF). For
-iteration during writing, rendering only HTML (`quarto render handout.qmd
---to html`) is faster and sufficient. The full multi-output render is run
-as a final build step, not during drafting.
+Multi-format rendering takes longer and needs every backend installed (TeX
+or Typst for PDF). While writing, render only HTML
+(`quarto render handout.qmd --to html`); run the full render as the final
+step.
 
 ## What projio contributes
 
@@ -154,11 +147,9 @@ Quarto is appropriate when:
 - or **LaTeX-quality typesetting** — cross-reference numbering, theorem
   environments, proper figure captions — is needed.
 
-When none of those apply — the content is evergreen documentation that lives
-on the site alongside the codebase — MkDocs is faster and requires fewer
-dependencies. The two tools are complements, not competitors. See
-[Two surfaces, one cross-link protocol](two-surfaces-one-cross-link-protocol.md)
-for how the handoff between surfaces is managed.
+When none of those apply, the content belongs on the
+[site](quarto-for-the-site.qmd) instead: same syntax, same bibliography, no
+separate output to hand over.
 
 ## Further reading
 
