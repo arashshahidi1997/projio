@@ -1,6 +1,6 @@
 site_name: projio
 site_description: Project knowledge orchestrator and MCP server for research repositories
-site_url: https://arashshahidi1997.github.io/projio/
+site_url: https://arashshahidi1997.github.io/projio/dev/   # under /dev/; the Quarto site (docs/_quarto.yml) is the front door
 repo_url: https://github.com/arashshahidi1997/projio
 repo_name: arashshahidi1997/projio
 
@@ -18,6 +18,16 @@ extra:
     - icon: fontawesome/brands/python
       link: https://pypi.org/project/projio/
       name: PyPI
+
+# Files of the Quarto site (docs/_quarto.yml) that share docs/; MkDocs skips them.
+exclude_docs: |
+  /_site/
+  /_quarto.yml
+  /_brand.yml
+  /theme.scss
+  /*.qmd
+  /assets/home.css
+  /assets/workshop/
 
 plugins:
   - search
@@ -57,10 +67,8 @@ nav:
       - Shared Code Library: tutorials/shared-codelib.md
       - Agent Orchestration: tutorials/agent-orchestration.md
       - Grand Routine: tutorials/grand-routine.md
-      - Research Orchestration (Questio): tutorials/questio-setup.md
       - Site & Docs Workflow: tutorials/site-workflow.md
       - Marimo Reactive Notebooks: tutorials/marimo-notebooks.md
-      - Presentio Deck Iteration: tutorials/presentio-deck.md
   - How-To Guides:
       - how-to/index.md
       - Initialize A Workspace: how-to/init.md
@@ -70,7 +78,6 @@ nav:
       - Run Tasks (CLI And Pixi): how-to/task-running.md
       - Set Up A Dev Environment: how-to/dev-environment.md
       - Build A Quarto Report: how-to/build-a-report.md
-      - Presentio Cross-Project Imports: how-to/presentio-cross-project.md
       - Use Skills Without projio: how-to/skills-without-projio.md
   - Explanation:
       - explanation/index.md
@@ -81,8 +88,6 @@ nav:
       - Package Integration: explanation/package-integration.md
       - Search Before Creation: explanation/search-before-creation.md
       - Agent Safety & Permissions: explanation/agent-safety.md
-      - Research Orchestration (Questio): explanation/questio.md
-      - Presentio (Decks as Artifacts): explanation/presentio.md
   - Reference:
       - reference/index.md
       - CLI: reference/cli.md

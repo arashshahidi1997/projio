@@ -1,5 +1,11 @@
 name: docs
 
+# Two site configs share docs/ during the overlap (docs/specs/projio-site-from-workshop.md):
+#   - Quarto (docs/_quarto.yml): the reader-facing front door, at the site root;
+#   - MkDocs (mkdocs.yml): the pages not yet moved, plus specs, log, pipelines and
+#     deliverables, under /dev/.
+# Both are built here and published as one GitHub Pages artifact.
+
 on:
   push:
     branches: [master]
@@ -19,6 +25,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      # Quarto site -> docs/_site/
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: 1.9.38   # the version pixi's `site` env resolves; bump both together
+      - name: Build Quarto site
+        run: quarto render docs
+
+      # MkDocs part -> site/, then placed under /dev/
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -26,13 +41,18 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install '.[docs]'
-      - name: Build docs
-        run: mkdocs build --strict
+      - name: Build MkDocs part
+        run: mkdocs build --strict -d site
+      - name: Assemble the published tree
+        run: |
+          test -f docs/_site/index.html
+          test ! -e docs/_site/dev
+          cp -r site docs/_site/dev
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: docs/_site
 
   deploy:
     if: github.ref == 'refs/heads/master'

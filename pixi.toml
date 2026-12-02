@@ -34,8 +34,19 @@ twine = "*"
 datalad = "*"
 git-annex = "*"
 
+# Quarto for the reader-facing site (docs/_quarto.yml). Its own small env: no
+# Python packages, so previewing the site does not need the editable installs.
+[feature.site.dependencies]
+quarto = ">=1.9,<1.10"
+
+[feature.site.tasks]
+site-build   = "quarto render docs"
+# Extra args pass through, e.g. `pixi run -e site site-preview --port 8000`.
+site-preview = "quarto preview docs --no-browser"
+
 [environments]
 default = { features = [], solve-group = "default" }
+site    = { features = ["site"], no-default-feature = true }
 dev     = { features = ["dev"], solve-group = "default" }
 full    = { features = ["dev", "datalad"], solve-group = "default" }
 
@@ -43,6 +54,8 @@ full    = { features = ["dev", "datalad"], solve-group = "default" }
 # Runtime-env tasks: work in the default environment.
 docs       = "python -m mkdocs build --strict"
 docs-serve = "python -m mkdocs serve"
+# The MkDocs part of the site, placed under /dev/ of the Quarto build (as in CI).
+docs-dev   = "python -m mkdocs build --strict -d site && rm -rf docs/_site/dev && mkdir -p docs/_site && cp -r site docs/_site/dev"
 mcp        = "python -m projio.mcp.server"
 
 [feature.dev.tasks]
