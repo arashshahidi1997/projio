@@ -1979,9 +1979,15 @@ def git_status_tool():
 
 
 def main() -> None:
-    """Run the MCP server over stdio, with the tool set ``PROJIO_MCP_TOOLS`` selects (default: all)."""
+    """Run the MCP server over stdio, with the tool set ``PROJIO_MCP_TOOLS`` selects (default: all).
+
+    With ``skills.serve: mcp`` in the project config, the project's skills are
+    served too (``skills_provider``), unless ``PROJIO_MCP_TOOLS`` leaves ``skills`` out.
+    """
+    from .skills_provider import apply_skills
     from .toolset import apply_tool_filter
     apply_tool_filter(server)
+    apply_skills(server)
     server.run()
 
 

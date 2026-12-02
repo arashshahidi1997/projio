@@ -1,6 +1,6 @@
 # Skills over MCP: serve projio's skills through the MCP skills extension
 
-**Status:** Approved 2026-11-27. The user decided: D1 yes; D2 (b) serve the six portable skills as well; D3 (a) opt-in per project (`skills.serve: mcp`, default `files`); D4 (a) deprecated and questio never served; D5 lab entry stays tool-only; D6 bump and serve in one release.
+**Status:** Approved 2026-11-27; steps 2 to 4 implemented 2026-12-02 (SKSRV), step 5 blocked on the org gate (see Implementation and step 5). The user decided: D1 yes; D2 (b) serve the six portable skills as well; D3 (a) opt-in per project (`skills.serve: mcp`, default `files`); D4 (a) deprecated and questio never served; D5 lab entry stays tool-only; D6 bump and serve in one release.
 **Date:** 2026-11-27
 **Session:** `projio-core · SMCP · spec skills over MCP` (spec only, nothing implemented)
 
@@ -222,6 +222,41 @@ here depends on it.
 
 > **D6 (user): order.** Bump now and serve skills in the same release (recommended, both are small), or bump
 > now and wait with serving until the beta settles.
+
+## Implementation and step 5 (SKSRV, 2026-12-02)
+
+Steps 2 to 4 are implemented: `fastmcp>=4.2,<5` in projio and notio, `projio.mcp.skills_provider` (a
+`fastmcp.skills.provider.SkillCatalogProvider` over the three roots; the 4.2 `server.providers.skills`
+provider used in the trial is deprecated and removed in 4.3), behind `skills.serve: mcp` and
+`PROJIO_MCP_TOOLS`, `projio sync` skipping served skills, the shorter `agent_instructions` list and
+`projio skills usage` counting `projio:<name>`. Config: docs/reference/configuration.md (`skills.serve`).
+
+Step 5, checked 2026-12-02 on a scratch project (`skills.serve: mcp`, the server from a fastmcp 4.2.6
+venv via `--mcp-config`, a local `.claude/skills/session-wrap` beside the served one, the projio-workflow
+plugin enabled), Claude Code 2.1.332, Haiku 5.5:
+
+| Check | Seen |
+|-------|------|
+| Server side, stdio with a FastMCP client | capabilities declare `extensions: {"io.modelcontextprotocol/skills": {}}`; `skills/list` returns 27 skills (no project skills in the scratch project); `skill://<name>/SKILL.md` reads |
+| `claude -p` (stream-json init) | no `projio:*` in `skills` or `slash_commands`; a `Skill` call with `projio:always-complete` returns `Unknown skill`. Expected: the Claude Code docs say MCP skills are not supported in `claude -p`, cloud sessions, remote-control server mode, GitHub Actions or the Agent SDK |
+| Interactive terminal session | `/mcp` shows the server connected, "180 tools · 69 resources" and no skills; typing `/projio:` completes only `projio-workflow:*` (prefix match), `/session-wr` shows the local copy and `projio-workflow:session-wrap`, no `projio:session-wrap` |
+| Why | the account is on a Team plan. The docs: on Team or Enterprise, MCP skills are off "until your organization turns them on"; for servers other than connectors an admin sets `disableDirectMcpSkills: false` in managed settings. A session-only `--settings '{"disableDirectMcpSkills": false}'` did not turn them on (managed settings only, as documented) |
+
+So the three Claude Code behaviors stay **unverified** on this account: naming (`projio:<name>`), the deny
+rule (`Skill(mcp__projio__*)`) and collisions with a local or plugin skill of the same name. What the docs
+say (read 2026-12-02, partly as a summary): names are `<server>:<skill>` (`/docs:pdf`); permission rules
+use `Skill(mcp__<server>__*)` to block a server's skills, `Skill(<server>:<skill>)` for one, and an
+allow rule only in user or managed settings and not for `.mcp.json` servers; deny rules do not block
+resource reads (deny `ReadMcpResourceTool` for that); each server shows up to 100 skills; ignored
+frontmatter is `allowed-tools`, `disallowed-tools`, `hooks`, `model`, `effort`, `context`, `agent`,
+`background`, `shell`, `paths` and `metadata`, and `!` commands, `@` references and `${CLAUDE_PROJECT_DIR}`
+do not work. Collisions are not documented for MCP skills.
+
+To finish step 5: the org admin turns on MCP skills (`disableDirectMcpSkills: false` in managed
+settings), or the check runs under a Pro or Max login; then repeat the interactive check above and add
+`"deny": ["Skill(mcp__projio__*)"]` in the scratch project's `.claude/settings.local.json` for the deny
+rule. Until then, `skills.serve: mcp` on this account makes `projio sync` drop the `.claude/skills/`
+copies while Claude Code shows no served skills: keep projects on `files`. No default flips.
 
 ## Open
 

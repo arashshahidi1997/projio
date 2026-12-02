@@ -163,6 +163,56 @@ skills:
 Turning the questio skills off does not stop sync from generating questio's
 pages; use `questio.enabled: false` for that.
 
+#### Serving skills over MCP (`skills.serve`, beta)
+
+```yaml
+skills:
+  serve: mcp        # files (default) | mcp
+```
+
+`files` (the default) delivers skills as before: `projio sync` copies each one
+into `.claude/skills/<name>/`.
+
+`mcp` makes projio's MCP server serve the skills through the MCP skills
+extension (SEP-2640). Claude Code 2.1.331 or later lists them as
+`projio:<name>` (for example `/projio:session-wrap`), and `projio sync` stops
+copying them, so each skill has one delivery. The server is restarted to pick
+up the change (restart Claude Code or reconnect the server with `/mcp`). The
+FastMCP behind the server must be 4.2 or later (projio pins it).
+
+- Served: the same skills `skill_read` finds (project `.projio/skills/` first,
+  then skills of installed packages such as biblio, then projio's own), minus
+  `skills.disabled`. Deprecated skills and the questio skills are never served;
+  sync keeps copying them unless they are disabled.
+- A second projio server entry in `.mcp.json` with `PROJIO_MCP_TOOLS` set
+  (the shared-lab entry) serves no skills unless its list names `skills`.
+  `PROJIO_MCP_TOOLS=-skills` turns serving off for any entry.
+- Claude Code shows MCP skills only in interactive sessions (not `claude -p`),
+  and on a Team or Enterprise plan only after the organization turns them on
+  (`disableDirectMcpSkills: false` in managed settings). Where they are off,
+  `mcp` leaves the agent with no copy of the served skills: keep `files`.
+- Clients without the skills extension (Codex, older Claude Code) do not see
+  served skills; `skill_read(name)` still reads any of them.
+- `projio skills usage` counts `projio:<name>` under `<name>` and marks it `served`.
+
+**The portable six twice.** The server also serves the six portable skills
+(`always-complete`, `analysis-log`, `analysis-orientation`, `manager-setup`,
+`project-manager`, `session-wrap`). A project that also has the
+`projio-workflow` plugin enabled then sees each of them twice, as
+`projio-workflow:<name>` and as `projio:<name>`. To keep only the plugin's
+copy, disable them for projio:
+
+```yaml
+skills:
+  serve: mcp
+  disabled: [always-complete, analysis-log, analysis-orientation,
+             manager-setup, project-manager, session-wrap]
+```
+
+To keep only the served copy instead, disable the plugin for the project
+(`"projio-workflow@projio": false` under `enabledPlugins` in
+`.claude/settings.json`).
+
 ## Helper config
 
 The `helpers.sibling` section provides defaults for `projio sibling` commands. Values here are used when CLI flags are not provided.

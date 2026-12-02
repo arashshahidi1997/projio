@@ -266,6 +266,14 @@ def _parse_skill_md(skill_md: Path, root: Path | None) -> dict[str, Any] | None:
     return {"name": name, "description": short or desc, "full_description": desc, "path": path}
 
 
+def _one_line(text: str, limit: int = 160) -> str:
+    """The first sentence of *text*, at most *limit* characters."""
+    text = " ".join(str(text or "").split())
+    m = re.match(r"(.+?[.!?])(?:\s+[A-Z(]|$)", text)
+    first = m.group(1) if m else text
+    return first if len(first) <= limit else first[: limit - 1].rstrip() + "…"
+
+
 def _discover_skills(root: Path, layout: Layout | None = None) -> list[dict[str, Any]]:
     """Scan project skills directory and projio ecosystem skills for SKILL.md files."""
     if layout is None:
@@ -749,7 +757,17 @@ def agent_instructions() -> JsonDict:
     disabled = disabled_skills(root)
     skills = [s for s in skills if not is_disabled(s["name"], disabled)]
     if skills:
-        payload["skills"] = skills
+        # name plus one line; skill_read(name) has the rest (docs/specs/skills-over-mcp.md §3)
+        payload["skills"] = [{"name": s["name"], "description": _one_line(s.get("description", ""))}
+                             for s in skills]
+        from .skills_provider import SERVE_MCP, serve_mode
+        note = ("Read a skill with skill_read(name). Clients with the MCP skills extension "
+                "(Claude Code 2.1.331+) also list projio's skills natively")
+        if serve_mode(root) == SERVE_MCP:
+            note += " as projio:<name>; this project serves them over MCP (skills.serve: mcp)."
+        else:
+            note += " when the project sets skills.serve: mcp; here they are copied to .claude/skills/."
+        payload["skills_note"] = note
 
     # Discover workflow prompts
     workflow_prompts = _discover_workflow_prompts(root, layout)

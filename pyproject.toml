@@ -26,7 +26,7 @@ classifiers = [
 ]
 dependencies = [
     "pyyaml>=6",
-    "fastmcp>=2.0,<4",
+    "fastmcp>=4.2,<5",
 ]
 
 [project.urls]
@@ -37,13 +37,13 @@ Issues = "https://github.com/arashshahidi1997/projio/issues"
 
 [project.optional-dependencies]
 indexio = ["indexio>=0.1.2"]
-biblio  = ["biblio-tools>=0.4.1"]
+biblio  = ["biblio-tools>=0.5"]
 notio   = ["notio>=0.2.0"]
 codio   = ["codio-tools>=0.2.0"]
 pipeio  = ["pipeio>=0.2.0", "papermill>=2.4"]
 figio   = ["figio-tools>=0.1.0"]
 pandoc  = ["pypandoc-binary>=1.13"]
-all     = ["indexio>=0.1.2", "biblio-tools>=0.4.1", "notio>=0.2.0", "codio-tools>=0.2.0", "pipeio>=0.2.0", "papermill>=2.4", "figio-tools>=0.1.0"]
+all     = ["indexio>=0.1.2", "biblio-tools>=0.5", "notio>=0.2.0", "codio-tools>=0.2.0", "pipeio>=0.2.0", "papermill>=2.4", "figio-tools>=0.1.0"]
 docs    = ["mkdocs>=1.6", "mkdocs-material>=9.5", "mkdocs-monorepo-plugin>=1.1", "mkdocs-ezlinks-plugin>=0.1.14", "mkdocs-bibtex>=2.16"]
 dev     = ["pytest", "twine", "build", "mkdocs>=1.6", "mkdocs-material>=9.5", "mkdocs-monorepo-plugin>=1.1", "mkdocs-ezlinks-plugin>=0.1.14", "mkdocs-bibtex>=2.16"]
 

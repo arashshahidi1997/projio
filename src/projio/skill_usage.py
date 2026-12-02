@@ -12,6 +12,12 @@ A forked or resumed session is a new file that repeats the earlier records with
 their original ``uuid`` and tool-use ``id``, and starts with the same first
 prompt. So each event is counted once by its id, and files that share a first
 prompt count as one session. The report is read-only.
+
+A skill served by projio's MCP server (``skills.serve: mcp``) is invoked as
+``<server>:<name>`` (``projio:session-wrap``); it is counted under its local
+name when ``<server>`` is a projio server of this project's ``.mcp.json`` (or
+``projio``), and its status is ``served``. Plugin prefixes
+(``projio-workflow:session-wrap``) are a different delivery and stay apart.
 """
 from __future__ import annotations
 
@@ -85,8 +91,29 @@ def _first_prompt(path: Path) -> str | None:
     return None
 
 
+def mcp_server_names(root: Path) -> set[str]:
+    """Names under which this project's ``.mcp.json`` runs projio's MCP server (always ``projio``)."""
+    names = {"projio"}
+    try:
+        data = json.loads((Path(root) / ".mcp.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return names
+    servers = data.get("mcpServers") if isinstance(data, dict) else None
+    for name, entry in (servers or {}).items():
+        if isinstance(entry, dict) and "projio.mcp.server" in " ".join(
+                [str(entry.get("command", "")), *map(str, entry.get("args") or [])]):
+            names.add(str(name))
+    return names
+
+
+def local_name(name: str, servers: set[str]) -> str:
+    """``projio:session-wrap`` -> ``session-wrap`` when ``projio`` is in *servers*; else *name*."""
+    prefix, sep, rest = name.partition(":")
+    return rest if sep and rest and prefix in servers else name
+
+
 def known_skills(root: Path) -> dict[str, str]:
-    """Skill name -> status (``synced``, ``disabled`` or ``own``) for this project."""
+    """Skill name -> status (``synced``, ``served``, ``disabled`` or ``own``) for this project."""
     from .skills import disabled_skills, is_disabled
 
     names: dict[str, str] = {}
@@ -103,8 +130,15 @@ def known_skills(root: Path) -> dict[str, str]:
         else:
             os.environ["PROJIO_ROOT"] = old
     disabled = disabled_skills(root)
+    try:
+        from projio.mcp.skills_provider import SERVE_MCP, serve_mode, served_skills
+        served = set(served_skills(root)) if serve_mode(root) == SERVE_MCP else set()
+    except Exception:
+        served = set()
     for s in discovered:
-        names[s["name"]] = "disabled" if is_disabled(s["name"], disabled) else "synced"
+        name = s["name"]
+        names[name] = ("disabled" if is_disabled(name, disabled)
+                       else "served" if name in served else "synced")
     skills_dir = root / ".claude" / "skills"
     if skills_dir.is_dir():
         for d in skills_dir.iterdir():
@@ -119,6 +153,7 @@ def skill_usage(root: str | Path, *, since: datetime | None = None,
     root = Path(root).expanduser().resolve()
     tdir = Path(transcripts) if transcripts else transcripts_dir(root)
     known = known_skills(root)
+    servers = mcp_server_names(root)
     result: dict[str, Any] = {"transcripts": str(tdir), "since": since.isoformat() if since else None,
                               "sessions": 0, "skills": []}
     if not tdir.is_dir():
@@ -152,13 +187,13 @@ def skill_usage(root: str | Path, *, since: datetime | None = None,
                         key = b.get("id") or f"{rec.get('uuid')}:{name}"
                         if name and key not in seen:
                             seen.add(key)
-                            calls.append(("call", str(name), session, ts))
+                            calls.append(("call", local_name(str(name), servers), session, ts))
                 elif rec.get("type") == "user" and not rec.get("isMeta"):
                     m = _COMMAND_RE.search(_text(content))
                     key = rec.get("uuid") or ""
                     if m and key not in seen:
                         seen.add(key)
-                        calls.append(("slash", m.group(1), session, ts))
+                        calls.append(("slash", local_name(m.group(1), servers), session, ts))
 
     called = {name for kind, name, _, _ in calls if kind == "call"}
     rows: dict[str, dict[str, Any]] = {}

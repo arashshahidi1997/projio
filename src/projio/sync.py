@@ -919,7 +919,10 @@ def _skill_plan(root: Path) -> tuple[Path, list[dict[str, Any]], set[str]]:
     """Discovered skills paired with their synced copy: ``(skills_dir, entries, managed)``.
 
     Skills matching ``skills.disabled`` in the project config are left out, so
-    their generated copies are removed; their sources are never touched.
+    their generated copies are removed; their sources are never touched. With
+    ``skills.serve: mcp`` the skills projio's MCP server serves are left out too
+    (one delivery per skill, docs/specs/skills-over-mcp.md §4); the skills it
+    never serves (deprecated, questio) are still copied.
     """
     import os
 
@@ -940,8 +943,10 @@ def _skill_plan(root: Path) -> tuple[Path, list[dict[str, Any]], set[str]]:
     managed = {d.name for d in skills_dir.iterdir() if (d / _SKILL_STAMP).is_file()} if skills_dir.is_dir() else set()
     entries = []
     disabled = disabled_skills(root)
+    from projio.mcp.skills_provider import SERVE_MCP, serve_mode, served_skills
+    served = set(served_skills(root)) if serve_mode(root) == SERVE_MCP else set()
     for skill in skills:
-        if is_disabled(skill["name"], disabled):
+        if is_disabled(skill["name"], disabled) or skill["name"] in served:
             continue
         src_md = Path(skill["path"])
         src_md = src_md if src_md.is_absolute() else root / src_md
@@ -1451,6 +1456,10 @@ def sync_workspace(root: str | Path, *, dry_run: bool = False, index: bool | Non
                   f"the edited SKILL.md is kept as .claude/skills/{name}.edited.md. Edit the source instead.")
     elif cmd_action["action"] == "skipped":
         print(f"[=] .claude/skills/: {cmd_action.get('total', 0)} skills up to date")
+    from projio.mcp.skills_provider import SERVE_MCP, serve_mode, served_skills
+    if serve_mode(root_path) == SERVE_MCP:
+        print(f"[=] skills.serve: mcp: {len(served_skills(root_path))} skills are served by projio's "
+              f"MCP server (as projio:<name>), not copied to .claude/skills/")
 
     # 12. Regenerate questio plan docs if questions.yml exists
     questio_action = _sync_questio_docs(root_path, dry_run=dry_run)

@@ -12,6 +12,11 @@ and tool-name globs (``paper_*``, ``note_read``). A ``-`` prefix removes
 (``biblio,-biblio_zotero_*``); a list of removals only starts from every tool.
 Unset or empty keeps every tool except the opt-in groups (``OPT_IN``).
 
+``skills`` is a token too: with ``skills.serve: mcp`` in the project config the
+server serves skills only when the value is unset, removal-only, or names
+``skills`` (``-skills`` turns it off), so a tool-only second entry serves none
+(``skills_provider``).
+
 Opt-in groups (deprecated or parked subsystems) are left out unless the project
 enables them: the group's entry in ``.projio/packages.yml`` with
 ``enabled: true``, or ``PROJIO_MCP_TOOLS`` naming the group or one of its tools
@@ -118,6 +123,7 @@ def apply_tool_filter(server, spec: str | None = None, enabled: set[str] | None 
     if dropped:
         server.disable(names=dropped, components={"tool"})
     if spec.strip():
+        unmatched = [t for t in unmatched if t not in ("skills", "-skills")]   # skills_provider's token
         for token in unmatched:
             print(f"[projio mcp] {ENV_VAR}: '{token}' matches no tool", file=sys.stderr)
         print(f"[projio mcp] {ENV_VAR}={spec!r}: {len(kept)} of {len(names)} tools", file=sys.stderr)
