@@ -105,9 +105,26 @@ def read_meta(folder: Path) -> dict:
     return (yaml.safe_load(meta.read_text()) or {}) if meta.exists() else {}
 
 
+def read_catalog(root: Path) -> dict:
+    """The workshop's word on each visual (``shared/visuals/catalog.yml``: ``<folder>: {status, tags, note,
+    license, credit}``). It wins over the studio's ``meta.yml``; empty or missing is fine."""
+    path = root / VISUALS_DIR / "catalog.yml"
+    data = (yaml.safe_load(path.read_text()) or {}) if path.exists() else {}
+    return {k: v for k, v in data.items() if isinstance(v, dict)} if isinstance(data, dict) else {}
+
+
+def pick(key: str, *sources: dict, default=None):
+    """First source that sets ``key`` (catalog, then meta.yml, then the manifest entry)."""
+    for src in sources:
+        if src.get(key) is not None:
+            return src[key]
+    return default
+
+
 def cmd_sync(root: Path, names: list[str]) -> int:
     data = load_manifest()
     entries = {v["name"]: v for v in data["visuals"]}
+    catalog = read_catalog(root)
     targets = names or list(entries)
     if not targets:
         sys.exit("error: the manifest lists no visuals; name some: sync NAME ...")
@@ -134,8 +151,9 @@ def cmd_sync(root: Path, names: list[str]) -> int:
                 "delivered": str(meta.get("delivered", entry.get("delivered", ""))),
                 "commit": git(root, "log", "-1", "--format=%H", "--", rel),
                 "files": hashes,
-                "credit": meta.get("credit", entry.get("credit", "The Agentic Research Workflow course")),
-                "license": meta.get("license", entry.get("license")),
+                "credit": pick("credit", catalog.get(name, {}), meta, entry,
+                               default="The Agentic Research Workflow course"),
+                "license": pick("license", catalog.get(name, {}), meta, entry),
             }
         )
         entries[name] = entry

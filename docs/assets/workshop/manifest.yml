@@ -418,3 +418,23 @@ visuals:
     preview.png: e9eb1c4ebe808767313773b0752cacd92bca9bbea97be5a9345db3c98639cc25
   credit: The Agentic Research Workflow course
   license: null
+- name: concept-bids-r2
+  title: 'BIDS: a layout everyone can read'
+  path: shared/visuals/concept-bids-r2
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-bids-web.md: 6d1fabd32503bbdbb96e7ace7f8d39bffaf0d2a27f0df05353c1070ca5fd5eca
+    preview.png: 12f019edda9c85a61e05b0104dad8454ee240c6e9bd382b7bd7147a752fa19f4
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-git-r2
+  title: 'Git: saved states, visible changes, safe alternatives'
+  path: shared/visuals/concept-git-r2
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-git-web.md: 4934eba4f75e4de0a0eaf2275047eb0fa37eb2a74c980aa18797290517c25869
+    preview.png: 01a9b1383ae3a5e98041e6169c31d0bbcb2e9309e6f28ddd2d890fcfb960ea51
+  credit: The Agentic Research Workflow course
+  license: null
