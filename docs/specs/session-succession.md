@@ -1,6 +1,8 @@
 # Session succession: a session starts its own successor
 
-**Status:** Draft 2026-12-02, for the user's review. Nothing implemented.
+**Status:** Approved 2026-12-02, pending implementation. The user answered the five open questions
+(see Decisions at the end): propose at 60%; a work-session successor keeps the same title; no `mode: ask`;
+no detach inside a worktree; the manager records the swap from the report line.
 **Session:** `projio-core · SUCC · spec session succession` (spec only)
 
 ## Summary
@@ -27,7 +29,7 @@ It ships in the portable skills (projio-workflow plugin), so it works in any git
   session falls back to the signals below.
 - **When a session proposes it on its own:** at a clean boundary (after a commit, between kickoff
   items, never mid-edit), when any of these holds:
-  1. `get_usage` reports context at or above **60%** (adapter may change it: `succession.propose_at`);
+  1. `get_usage` reports context at or above **60%** (an adapter may change it: `succession.propose_at`);
   2. an automatic compaction happened (the session sees the summary of earlier context at its top);
   3. it notices it is re-reading files or notes it already read this session, or re-asking settled
      questions;
@@ -50,9 +52,8 @@ message or an automated event opened cannot start a session (it may still show a
 - **`user_asked` when the user said "succeed"** (or equivalent) in this turn. No card, it starts.
 - **Peer-opened turns** (a report, a core update, an idle notice): card only, never a start.
 - **No standing approval to start.** An adapter cannot turn a file entry into the user's words, and the
-  app would rightly treat it as own initiative. An adapter may record a standing *preference* (dated):
-  `succession: {propose_at: <percent>, mode: card|ask}`, where `ask` means an `AskUserQuestion` before
-  the card instead of a bare card. It never skips the card.
+  app would rightly treat it as own initiative. The only preference an adapter may record (dated) is
+  the threshold, `succession: {propose_at: <percent>}`. The card is always the ask.
 
 ## 3. Steps for a work session (session-wrap, mode `succeed`)
 
@@ -60,25 +61,32 @@ message or an automated event opened cannot start a session (it may still show a
    (status `open`, the unit's series), update memory. The handoff's "Next steps" is what the successor
    does; it must be complete on its own.
 2. **Build the successor's kickoff from the handoff**, not from memory of the conversation:
-   - first line ``Title this session `<same title> · 2`.`` (next number if the title already ends in
-     ` · N`). The predecessor and successor stay apart while both are alive; the board code stays in
-     the title, so the manager ties it to the kickoff;
-   - "You succeed `<predecessor title>`. Your first message goes to it by that name: `succeeded ·
-     <your title> · read <handoff id>`." (section 5);
+   - first line ``Title this session `<title> · next`.``, a temporary name; the successor takes the
+     predecessor's exact title in step 5, so the title (and its board code) carries on unchanged;
+   - "You succeed `<title>`. Your first message goes to it by that name: `ready · <title> · next ·
+     read <handoff id>`; then wait for `take the title`." (section 5);
    - read the handoff by id or path, continue from its Next steps;
    - the original kickoff's `Verify:` line and "report to `<prefix>manager` by name", copied unchanged;
    - the shared-checkout line ("touch only this task's files, commit by path, switch no branch") when
      the predecessor had it.
-3. **Start it:** `start_session(initiation=<section 2>, context="fresh", title=<new title>,
+3. **Start it:** `start_session(initiation=<section 2>, context="fresh", title="<title> · next",
    prompt=<kickoff>, background=<one paragraph: project, what led here, decisions made>,
    use_worktree=false)`. `use_worktree=false` keeps it on the same checkout, or inside the
    predecessor's worktree (same branch) when the predecessor has one.
 4. **Report to the manager**, the usual three lines, line 1 as `<unit> · <item> → partial · <shas> ·
-   succeeded by <new title>`. The manager updates its board (Sessions table; with kickoff files the
-   kickoff's `session_id`, see Implementation).
-5. **Handshake** (section 5), then **detach** the successor (`detach_session(<its id>)`) so archiving
-   the predecessor does not take it along. The predecessor's state becomes `done`; it says in one line
-   that the user may archive it.
+   succeeded by <successor session id>, same title`. The manager records the swap on its board from
+   this line (Sessions table; with kickoff files the kickoff's `session_id`, see section 7). The
+   successor's own reports need not mention it.
+5. **Title transfer**, the same order as managers (section 4), so the exact title stays unique:
+   a. the successor sends `ready` (section 5);
+   b. the predecessor, in the same turn: `detach_session(<successor id>)` when the two share a plain
+      checkout (so archiving the predecessor does not take the successor along); **inside a worktree
+      no detach**: the successor shares the worktree and stays nested, and the user archives the
+      predecessor last; then renames itself `<title> · retired YYYY-MM-DD`; then sends `take the
+      title` to `<title> · next`;
+   c. the successor renames itself `<title>` and goes on from the handoff's Next steps.
+   The predecessor's state becomes `done`; it says in one line that the user may archive it (last,
+   when the successor is nested).
 
 ## 4. Steps for a manager (project-manager core, section Succession)
 
@@ -111,8 +119,9 @@ step except the short gap in 3.
 
 ## 5. Handshake
 
-- **The successor's first message** goes to the predecessor by name (work session: the predecessor's
-  title; manager: `<prefix>manager`). If the name is not listed, it replies to the starter's session id
+- **The successor's first message** (`ready`) goes to the predecessor by name (work session: the
+  predecessor's title; manager: `<prefix>manager`), and the predecessor answers `take the title` /
+  `take the name` to `<title> · next` / `<prefix>manager · next`. If the name is not listed, it replies to the starter's session id
   given in its own prompt (it was started nested), the same rule as the report-back protocol.
 - **The predecessor subscribes, never polls:** right after `start_session` returns, it calls
   `SendMessage(to=<successor>, notify_when_idle=true)` with no message.
@@ -125,8 +134,9 @@ step except the short gap in 3.
 
 ## 6. Fallback without `start_session` (CLI, other clients)
 
-As today. session-wrap ends with the kickoff snippet in a copy block (with the ` · 2` title line and the
-handshake line, both harmless when pasted); a manager shows its handoff's kickoff snippet and follows
+As today. session-wrap ends with the kickoff snippet in a copy block, titled with the predecessor's
+exact title (the predecessor renames itself `<title> · retired YYYY-MM-DD` before it stops, or the user
+renames it); a manager shows its handoff's kickoff snippet and follows
 the current name transfer: it retires itself (rename, Remote Control off where it can) before it stops,
 and the new manager takes the name and sends `moved`. Without `set_session_title`, the user renames.
 
@@ -139,10 +149,11 @@ trigger.
 - `session-wrap/SKILL.md`: a step 8 "Succeed (mode)" with section 3; description gains "or says
   succeed / start your successor"; context check at commits (section 1).
 - `project-manager/SKILL.md`: section "Succession" (sections 1, 2, 4, 5) replaces "Stay lean, restart",
-  which keeps its handoff format and becomes the fallback paragraph; Hard rules get two lines (the name
-  order of section 4; a successor is detached only after the handshake).
+  which keeps its handoff format and becomes the fallback paragraph; Hard rules get two lines (the
+  name and title order of sections 3 and 4; detach only after `ready`, never inside a worktree).
 - `manager-setup/templates/handoff.md`: the kickoff snippet gets the successor variant (`· next` title,
-  `ready` / `take the name` lines); `adapter.md` gets an optional `Succession:` line for the preference.
+  `ready` / `take the name` lines); `adapter.md` gets an optional `Succession: propose_at <percent>`
+  line.
 - `round.py`: `kickoff succeed <CODE> --session <id>` records the new session id on a started kickoff
   (today `kickoff start` refuses a non-proposed one).
 
@@ -155,15 +166,14 @@ projio-workflow@<marketplace>`) or re-copy the skill folders; reload the core (t
 updates steps). projio projects also get the copies from `projio sync`. Nothing else is required; the
 adapter's `Succession:` line is optional.
 
-## Open questions for the user
+## Decisions (user, 2026-12-02)
 
-1. **Threshold:** propose at 60% context by default? (The window here is 1M, auto-compact at 97%.)
-2. **Work-session title:** ` · 2` suffix (recommended, keeps the two apart while both live) or the same
-   title?
-3. **Standing preference:** is `mode: ask` worth having, or is the card always enough?
-4. **Detach and worktrees:** `detach_session` refuses "a side session that shares another session's
-   worktree". A work session inside a worktree that starts its successor with `use_worktree=false`
-   would hit that. Accept "no detach there, the user archives the predecessor last", or give such a
-   successor its own worktree from the predecessor's branch tip?
-5. **Who records the swap on the board:** the manager on the report line (recommended), or the
-   successor in its first report?
+1. **Threshold:** propose at 60% context (`propose_at` in the adapter may change it).
+2. **Work-session title:** the successor keeps the same title. During the overlap it runs as
+   `<title> · next`; the predecessor renames itself `<title> · retired YYYY-MM-DD` before the successor
+   takes the title (section 3, step 5), the same order as managers.
+3. **No `mode: ask`:** the card is enough; `propose_at` is the only preference.
+4. **Worktrees:** no detach there. `detach_session` refuses a side session that shares another
+   session's worktree, so the successor shares the worktree and stays nested; the user archives the
+   predecessor last.
+5. **Board:** the manager records the swap from the predecessor's report line.
