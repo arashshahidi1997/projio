@@ -65,7 +65,9 @@ feature set:
 - **notio** → `notio_log_nav()` and/or `note_list()` — ideas, issues, tasks,
   results already captured.
 - **indexio** → `corpus_list()` — which corpora are indexed for RAG.
-- **codio** → `codio_list()` — registered code libraries and their roles.
+- **codio** → `codio_list()` — registered code libraries and their roles. Opt-in: loads only where
+  `.projio/packages.yml` enables codio or `PROJIO_MCP_TOOLS` names it; `codio_func_doc` is always on.
+- **figio** tools are opt-in the same way (figio is parked).
 - **notio/manuscript** → `manuscript_list()` — manuscripts in progress.
 
 Skip the listing for any subsystem that is not active. Keep this quick; you are

@@ -353,6 +353,9 @@ codio_discover(query="<capability needed>")
 codio_get(name="<library>")
 ```
 
+These `codio_*` tools are opt-in (they load only where `.projio/packages.yml` enables codio or
+`PROJIO_MCP_TOOLS` names them); without them, list `code/lib/*/` and use `codio_func_doc` for signatures.
+
 Import from core libraries rather than reimplementing. If a needed function
 doesn't exist, consider adding it to the core library.
 

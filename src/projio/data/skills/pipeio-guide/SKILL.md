@@ -337,7 +337,7 @@ that flows into mod docs, notebooks, and scripts.
                    biblio: paper_lookup([citekey]) → biblio fulltext <citekey> --grep "<words>"  (CLI)
                    Find methods, parameter ranges, validation approaches
 
-3. CODE SEARCH     codio: codio_discover(query="...") → codio_get(name)
+3. CODE SEARCH     codio: codio_discover(query="...") → codio_get(name)  (opt-in tools)
                    Check if the compute library already has the algorithm
                    rag_query(corpus="code", query="...") for implementation patterns
 
@@ -388,6 +388,9 @@ pipeio: nb_audit()                        → find stale/orphaned notebooks
 ```
 
 ### Writing scripts (codio integration)
+
+The `codio_*` tools other than `codio_func_doc` are opt-in: they load only where `.projio/packages.yml`
+enables codio or `PROJIO_MCP_TOOLS` names them. Where they are absent, skip this check.
 
 ```
 1. codio: codio_discover(query="<capability>") → find existing implementations

@@ -70,6 +70,9 @@ codio_discover(query="<analysis keywords>")
 rag_query(query="<milestone description>")
 ```
 
+The `codio_*` tools other than `codio_func_doc` are opt-in: they load only where `.projio/packages.yml`
+enables codio or `PROJIO_MCP_TOOLS` names them. Where they are absent, skip this check.
+
 Synthesize:
 - **Approach:** what method to use and why
 - **Expected results:** quantitative ranges from literature

@@ -162,7 +162,7 @@ phase 4 cross-project imports land, this step also pulls figures from
 other projects via `present_section_import`. For now, if you need a
 figure from another project, either:
 
-- Build it locally via figio and `present_figure_insert`, or
+- Build it locally via figio (opt-in tools) and `present_figure_insert`, or
 - Screenshot and inline as a regular markdown image, or
 - Reference the source project via `worklog_read_file` and copy the
   asset explicitly

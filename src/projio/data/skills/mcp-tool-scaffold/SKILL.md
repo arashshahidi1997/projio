@@ -110,6 +110,9 @@ Key patterns:
 - Docstring: same text as the wrapper — this is what agents see
 - Place it next to related tools in the same section
 
+If the subsystem is an opt-in group (`OPT_IN` in `src/projio/mcp/toolset.py`: present, figio, codio), the
+new tool is off by default too; add it to `OPT_IN_EXEMPT` only if every project should see it.
+
 ### 5) Update agent instructions — routing table in `_generate_claude_md()`
 
 **Location:** `src/projio/init.py`, inside `_generate_claude_md()`

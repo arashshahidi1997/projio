@@ -102,7 +102,7 @@ what replaces it.
 | `manuscript_init(name, template="generic")` | Scaffold a new manuscript directory with spec.yml and section stubs |
 | `manuscript_assemble(name)` | Concatenate ordered sections into a single markdown document |
 | `manuscript_build(name, format="pdf")` | Run pandoc to render the assembled manuscript to PDF/DOCX/HTML |
-| `manuscript_figure_insert(name, section, figure_id, position="end")` | Insert a figio figure reference into a manuscript section |
+| `manuscript_figure_insert(name, section, figure_id, position="end")` | Insert a figio figure reference into a manuscript section (stays on; figio tools are opt-in) |
 
 `manuscript_init` creates `manuscripts/<name>/` with a `spec.yml` (section list, metadata, render config) and empty section stubs. Template choices: `generic`, `paper`, `thesis`.
 
@@ -173,6 +173,11 @@ Presentio treats presentation decks as first-class projio artifacts, parallel to
 `present_freeze_import` flips `import_mode: reference → freeze` in both `deck.yml` and the cache file's frontmatter. Use before giving a talk from a deck that depends on another project's in-flight material.
 
 ## Code intelligence tools (via codio)
+
+!!! note "Opt-in except `codio_func_doc` (2026-12-02)"
+    codio waits on a trial ([codio decision](../specs/codio-decision.md)). `codio_func_doc` loads everywhere;
+    the other `codio_*` tools are opt-in: set `codio: {enabled: true}` in `.projio/packages.yml`, or name
+    `codio` or single tools in `PROJIO_MCP_TOOLS`.
 
 ### Read
 
@@ -373,6 +378,18 @@ Notebook tools support multiple backends via the `NotebookBackend` protocol. Eac
 The server reads `PROJIO_ROOT` from the environment to determine the project directory.
 
 When started via `projio mcp -C .`, the CLI sets `PROJIO_ROOT` automatically.
+
+### Opt-in tool groups
+
+Three groups are left out unless the project turns them on: `present` (deprecated), `figio` (parked,
+[figio decision](../specs/figio-decision.md)) and `codio` (all but `codio_func_doc`,
+[codio decision](../specs/codio-decision.md)). A group loads when its entry in `.projio/packages.yml` has
+`enabled: true` (read from `PROJIO_ROOT`) or when `PROJIO_MCP_TOOLS` names the group. A `PROJIO_MCP_TOOLS`
+list that names single tools (`codio_get,codio_list`) loads those tools and no others of the group.
+`ecosystem_status` reports each group under `opt_in_tools` as `on`, `named` or `off`.
+
+`PROJIO_MCP_TOOLS` is itself a filter: a non-empty list keeps only what it names, so a list without
+`codio_func_doc` leaves it out too.
 
 ### Generate `.mcp.json` automatically
 

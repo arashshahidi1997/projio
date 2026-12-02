@@ -153,6 +153,9 @@ loop — do not batch.
 If a prior-art slide needs a schematic or result figure that figio
 can render:
 
+The `figio_*` tools are opt-in (figio is parked): they load only where `.projio/packages.yml` enables
+figio or `PROJIO_MCP_TOOLS` names them.
+
 ```
 figio_figure_list()                        # find candidates
 figio_build(figure_id="<id>")              # ensure it's built

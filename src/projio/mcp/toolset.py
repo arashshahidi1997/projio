@@ -20,7 +20,10 @@ server serves skills only when the value is unset, removal-only, or names
 Opt-in groups (deprecated or parked subsystems) are left out unless the project
 enables them: the group's entry in ``.projio/packages.yml`` with
 ``enabled: true``, or ``PROJIO_MCP_TOOLS`` naming the group or one of its tools
-(``present`` or ``present_build``).
+(``present`` or ``present_build``). A tool named in ``OPT_IN_EXEMPT`` stays on
+by default although its group is opt-in (``codio_func_doc``). An explicit list
+keeps the opt-in tools it names whether or not the project enables the group:
+``codio_get,codio_list`` keeps those two and no other ``codio_*`` tool.
 """
 from __future__ import annotations
 
@@ -52,8 +55,17 @@ SUBSYSTEMS: dict[str, tuple[str, ...]] = {
 
 # Groups left out unless the project opts in: group name -> packages.yml key.
 # present: deprecated 2026-11-24 (docs/specs/notio/slim.md §7), use Quarto reveal.js.
+# figio: parked 2026-11-19 (docs/specs/figio-decision.md).
+# codio: unused tools opt-in 2026-12-02 (docs/specs/codio-decision.md), codio_func_doc exempt.
 OPT_IN: dict[str, str] = {
     "present": "present",
+    "figio": "figio",
+    "codio": "codio",
+}
+
+# Tools of an opt-in group that stay on by default.
+OPT_IN_EXEMPT: dict[str, tuple[str, ...]] = {
+    "codio": ("codio_func_doc",),
 }
 
 
@@ -102,10 +114,33 @@ def opt_in_dropped(names: list[str], spec: str | None, enabled: set[str]) -> set
     for group, pkg in OPT_IN.items():
         if pkg in enabled or group in tokens:
             continue
-        group_tools = {n for n in names if any(fnmatchcase(n, p) for p in SUBSYSTEMS[group])}
+        exempt = OPT_IN_EXEMPT.get(group, ())
+        group_tools = {n for n in names if any(fnmatchcase(n, p) for p in SUBSYSTEMS[group])
+                       and n not in exempt}
         named = {n for n in group_tools if any(fnmatchcase(n, p) for t in tokens for p in _patterns(t))}
         dropped |= group_tools - named
     return dropped
+
+
+def opt_in_state(spec: str | None, enabled: set[str]) -> dict[str, dict]:
+    """Per ``OPT_IN`` group, whether *spec* and *enabled* packages turn it on.
+
+    ``status`` is ``on`` (packages.yml or the group token), ``named`` (only the tools *spec* names,
+    listed in ``named``) or ``off``; ``always_on`` lists the ``OPT_IN_EXEMPT`` tools.
+    """
+    tokens = [t for t in re.split(r"[,\s]+", spec or "") if t and not t.startswith("-")]
+    state: dict[str, dict] = {}
+    for group, pkg in OPT_IN.items():
+        named = [t for t in tokens if t != group and any(
+            fnmatchcase(t, p) or fnmatchcase(p, t) for p in SUBSYSTEMS[group])]
+        status = "on" if (pkg in enabled or group in tokens) else ("named" if named else "off")
+        entry: dict = {"status": status}
+        if status == "named":
+            entry["named"] = named
+        if OPT_IN_EXEMPT.get(group):
+            entry["always_on"] = list(OPT_IN_EXEMPT[group])
+        state[group] = entry
+    return state
 
 
 def apply_tool_filter(server, spec: str | None = None, enabled: set[str] | None = None) -> None:

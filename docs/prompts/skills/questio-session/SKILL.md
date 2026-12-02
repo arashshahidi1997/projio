@@ -73,7 +73,7 @@ Once the user selects a milestone, apply the `questio-ground` logic:
 
 1. Extract citations from the parent question in `questions.yml`
 2. Call `paper_lookup(refs, detail="context")` for key papers (up to 3-5)
-3. Call `codio_discover()` with milestone keywords
+3. Call `codio_discover()` with milestone keywords (opt-in: skip where the codio tools are not loaded)
 4. Call `rag_query()` to find prior project knowledge
 
 Present the grounding brief:

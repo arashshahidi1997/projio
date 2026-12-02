@@ -2031,6 +2031,8 @@ and `runtime_conventions()` to see the project's commands and environments.
     # Core tools (always available)
     rows.append("| Understand the project | `project_context()` | Read config files directly |")
     rows.append("| See available commands | `runtime_conventions()` | Parse the Makefile manually |")
+    # codio_func_doc stays on when the other codio tools are opt-in (docs/specs/codio-decision.md)
+    rows.append("| Signature + docstring of an installed function | `codio_func_doc(package, module, function, env?)` | Guess the API or grep site-packages |")
 
     if has_indexio:
         rows.append("| Search project knowledge | `rag_query(query)` | Grep through docs manually |")

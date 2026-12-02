@@ -393,7 +393,9 @@ def ecosystem_status() -> JsonDict:
     Checks: biblio (main.bib exists, citekey count), codio (catalog entry count,
     validation), notio (note count), pipeio (registry validity, contracts validity,
     flow/mod counts), figio (figure count), and indexio (corpus count). Returns
-    structured results per subsystem with an overall healthy flag.
+    structured results per subsystem with an overall healthy flag, and
+    ``opt_in_tools``: whether each opt-in MCP tool group (present, figio, codio)
+    is on, limited to the tools ``PROJIO_MCP_TOOLS`` names, or off.
     """
     import yaml as _yaml
     root = get_project_root()
@@ -578,11 +580,23 @@ def ecosystem_status() -> JsonDict:
         pass
     subsystems["indexio"] = indexio_status
 
+    # --- opt-in MCP tool groups (toolset.OPT_IN): on, named tools only, or off for this server ---
+    try:
+        import os as _os
+        from projio.mcp import toolset
+        opt_in: dict[str, Any] = toolset.opt_in_state(_os.environ.get(toolset.ENV_VAR, ""),
+                                                      toolset.enabled_packages(root))
+        opt_in["how_to_enable"] = (f"<group>: {{enabled: true}} in .projio/packages.yml, "
+                                   f"or name the group or its tools in {toolset.ENV_VAR}")
+    except Exception as exc:  # never fail the health check over this
+        opt_in = {"error": str(exc)}
+
     return json_dict({
         "project_name": cfg.get("project_name", root.name),
         "root": str(root),
         "healthy": overall_healthy,
         "subsystems": subsystems,
+        "opt_in_tools": opt_in,
     })
 
 

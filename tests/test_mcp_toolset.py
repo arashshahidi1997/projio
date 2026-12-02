@@ -43,12 +43,12 @@ def test_filter_applies_to_the_real_server(monkeypatch, capsys):
     assert "2 of 3 tools" in capsys.readouterr().err
 
 
-PRESENT = ["note_read", "present_build", "present_list", "codio_get"]
+PRESENT = ["note_read", "present_build", "present_list", "pipeio_run"]
 
 
 def test_present_is_opt_in_by_default():
     assert toolset.opt_in_dropped(PRESENT, "", set()) == {"present_build", "present_list"}
-    assert toolset.opt_in_dropped(PRESENT, "-codio", set()) == {"present_build", "present_list"}
+    assert toolset.opt_in_dropped(PRESENT, "-pipeio", set()) == {"present_build", "present_list"}
 
 
 def test_present_opt_in_by_packages_yml_or_spec(tmp_path):
@@ -66,9 +66,41 @@ def test_opt_in_applies_without_spec(monkeypatch, capsys):
     pytest.importorskip("fastmcp")
     from fastmcp import FastMCP
     srv = FastMCP("t")
-    for n in ("codio_get", "present_build"):
+    for n in ("codio_func_doc", "codio_get", "figio_build", "note_read", "present_build"):
         srv.tool(n)(lambda: None)
     monkeypatch.delenv(toolset.ENV_VAR, raising=False)
     toolset.apply_tool_filter(srv, enabled=set())
-    assert [t.name for t in asyncio.run(srv.list_tools())] == ["codio_get"]
-    assert "opt-in groups left out: present" in capsys.readouterr().err
+    assert sorted(t.name for t in asyncio.run(srv.list_tools())) == ["codio_func_doc", "note_read"]
+    assert "opt-in groups left out: codio, figio, present" in capsys.readouterr().err
+
+
+CODIO = ["codio_add", "codio_discover", "codio_func_doc", "codio_get", "codio_list", "figio_build", "note_read"]
+
+
+def test_codio_and_figio_opt_in_with_func_doc_exempt():
+    assert toolset.opt_in_dropped(CODIO, "", set()) == {
+        "codio_add", "codio_discover", "codio_get", "codio_list", "figio_build"}
+    assert toolset.opt_in_dropped(CODIO, "", {"codio", "figio"}) == set()
+    assert toolset.opt_in_dropped(CODIO, "codio", set()) == {"figio_build"}
+    assert toolset.opt_in_dropped(CODIO, "figio_*", set()) == {
+        "codio_add", "codio_discover", "codio_get", "codio_list"}
+
+
+def test_explicit_list_keeps_the_codio_tools_it_names():
+    # pixecog's sirocampus entry: a list of tool names, codio not enabled in packages.yml
+    spec = "rag,paper_*,codio_get,codio_list,codio_func_doc,codio_discover"
+    kept, _ = toolset.select_tools(CODIO, spec)
+    dropped = toolset.opt_in_dropped(CODIO, spec, set())
+    assert [n for n in kept if n not in dropped] == ["codio_discover", "codio_func_doc", "codio_get", "codio_list"]
+    # a list that names no codio tool leaves func_doc out too: the list itself filters
+    kept, _ = toolset.select_tools(CODIO, "note_read")
+    assert kept == ["note_read"]
+
+
+def test_opt_in_state():
+    state = toolset.opt_in_state("codio_get,codio_list,note_*", {"figio"})
+    assert state["present"] == {"status": "off"}
+    assert state["figio"] == {"status": "on"}
+    assert state["codio"] == {"status": "named", "named": ["codio_get", "codio_list"],
+                              "always_on": ["codio_func_doc"]}
+    assert toolset.opt_in_state("codio", set())["codio"]["status"] == "on"

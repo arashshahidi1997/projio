@@ -85,6 +85,11 @@ For convention / spec / prior-decision queries.
 
 ### Codio registry checks
 
+The `codio_*` tools other than `codio_func_doc` are opt-in: they load only where `.projio/packages.yml`
+enables codio or `PROJIO_MCP_TOOLS` names them. Where they are absent, skip this subsection and rely on
+the code corpus queries above; `codio_func_doc(package, module, function)` (on by default) reads the
+signature and docstring of an installed function.
+
 ```
 codio_discover("<capability query>")
 ```

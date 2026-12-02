@@ -6,6 +6,9 @@ tools: [figio_figure_list, figio_inspect, figio_build, figio_validate, figio_edi
 
 # Figio Guide
 
+The `figio_*` MCP tools are opt-in (figio is parked, see projio `docs/specs/figio-decision.md`):
+they load only where `.projio/packages.yml` enables figio or `PROJIO_MCP_TOOLS` names them.
+
 Figio is a declarative build orchestrator for reproducible scientific figures.
 It coordinates plotting libraries (Matplotlib, generic scripts) through a YAML
 manifest (FigureSpec) that describes panels, layout, annotations, and style,
