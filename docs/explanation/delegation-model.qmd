@@ -1,0 +1,98 @@
+---
+title: "Delegation Model: Engineering vs. Science"
+description: "Who owns what in a research project: pipeio flows build the machinery, result notes and analysis threads carry the findings, deliverables tell the story."
+---
+
+projio splits a research project into two surfaces:
+
+- **Engineering**: the machinery that produces data. Flows, rules, configs, scripts, notebooks. Owned by **pipeio**.
+- **Science**: what that machinery lets you find, and how you tell it. Owned by **result notes**, **analysis threads** and **deliverables**.
+
+This page states the boundary between them. Read it before you add a flow, record a result or start a report, so content lands in one place and is referenced from everywhere else.
+
+## Two speeds
+
+The split follows how the work moves.
+
+{{< include ../assets/workshop/concept-explore-consolidate/_concept-explore-consolidate-web.md >}}
+
+::: {.visual-note}
+Exploration is fast and disposable: notebooks, quick plots, ideas. What earns it is promoted into tested code and a pipeline, the engineering surface. The pipeline's results raise the next question, and that question and its answers live on the science surface.
+:::
+
+## Who owns what
+
+| Object | Owns | Does **not** own |
+|---|---|---|
+| **pipeio flow** (`code/pipelines/<flow>/`) | Snakefile, config, rules, scripts, notebooks, `docs/index.md` (engineering overview), `CHANGELOG.md` (design history), DAG, Snakemake report, run state | Scientific findings, hypothesis evaluation, narrative prose |
+| **result note** (`docs/log/result/`) | One finding: dated, immutable evidence with the runs it came from, the hypothesis it bears on, a metric and a figure | Pipeline engineering, the current state of a question, narrative |
+| **analysis thread** (`docs/analysis/<thread>/index.md`) | What we currently believe about one line of analysis: findings with stable IDs that cite result notes, decisions, open questions; hypotheses in `docs/analysis/hypotheses.md` | Raw evidence (it cites result notes, never copies them), pipeline details |
+| **deliverable** (`docs/deliverables/`) | A narrative for an outside audience: reports, slide decks, posters | Atomic findings, pipeline details, thread state |
+
+The rule: **no object embeds content it does not own**. A flow page does not embed a result plot; a result note does not repeat engineering rationale; a thread doc cites result notes instead of copying them; a deliverable does not re-derive the DAG.
+
+The skills that keep the science surface are `analysis-log` (write a result note, seed or update a thread) and `analysis-orientation` (read where a thread or the whole project stands).
+Reports are Quarto documents (`report_init`, `report_build`; see [Build a report](../how-to/build-a-report.qmd)), and decks use the `quarto-talks` skill.
+
+## Linking direction
+
+Downstream objects reference upstream ones. Upstream objects never list what depends on them; a backlink, where one is shown, is computed by scanning.
+
+```
+flow / run  (engineering substrate)
+   ↑  runs, code + commit
+result note  (dated evidence)
+   ↑  cited by finding IDs
+analysis thread  (current state)
+   ↑  cited by
+deliverable  (the story)
+```
+
+At writing time, each object records what it knows:
+
+| Object | References it sets |
+|---|---|
+| result note | `runs` (or the code commit), `hypothesis` (an H id or none), `series` (the thread key), `figure` |
+| thread finding (`<PREFIX>-R##`, `-I##`) | the result notes and figure paths or commits that support it |
+| deliverable | the threads, findings and result notes it draws on; the flows for provenance |
+
+### Why this direction
+
+- **Curation happens downstream.** Whoever writes the result note knows which run and which hypothesis it came from. Recording that at writing time is cheap and accurate.
+- **Upstream objects don't churn.** A new result never requires editing a flow; a new deliverable never requires editing a thread.
+- **History stays intact.** A result note is never edited after the fact. A finding that turns out wrong is marked `superseded` or `invalidated` in the thread, with a pointer to what replaced it.
+
+## Flow pages are an engineering surface
+
+A flow's documentation shows purpose, inputs and outputs, the mod chain, the DAG, the report and the changelog.
+It does not show embedded result plots or interpretations. Those live in result notes and threads; a flow author can add a short "Related work" section to the flow's `docs/index.md` that links to them.
+The audit tools (`pipeio_flow_audit`, `pipeio_mod_audit`) check flow docs against the [pipeline-docs spec](https://github.com/arashshahidi1997/pipeio/blob/main/docs/specs/pipeio/pipeline-docs.md).
+
+## The science surface is a curation surface
+
+- **Result note**: one finding, its runs, its hypothesis, its metric. Atomic and self-contained.
+- **Thread doc**: where one line of analysis stands. Observations (R) are kept apart from interpretations (I); suggested work is only ever an open question (O). Each finding carries labels for evidence strength, record status and review.
+- **Deliverable**: an audience-facing document that cites findings and result notes, and may cite flows for engineering provenance.
+
+None of these embed pipeline engineering. To see how a result was produced, follow its runs back to the flow.
+
+## Raw and derived
+
+{{< include ../assets/workshop/concept-raw-derived/_concept-raw-derived-web.md >}}
+
+::: {.visual-note}
+The same move keeps both surfaces trustworthy: raw material stays untouched, and everything derived from it keeps a link back. Raw data feeds flows, flows write derivatives, result notes point at the runs, threads point at result notes, and deliverables point at findings. Every arrow runs back toward the source.
+:::
+
+## Where to go next
+
+- [Your first pipeline](../tutorials/pipeline.qmd): the engineering surface, built with pipeio
+- [Research Grand Routine](../tutorials/grand-routine.qmd): ideas, result notes and analysis threads in the research loop
+- [deliverables spec](/dev/specs/deliverables/): narrative artifacts and their indexes
+- [Ecosystem overview](ecosystem.qmd): which subsystem owns which domain
+
+If you are about to add content and are not sure where it belongs, re-read the "Who owns what" table. Put the content where it is owned, then reference it from anywhere else that needs it.
+
+::: {.foot}
+The visuals on this page are from [The Agentic Research Workflow](https://arashshahidi1997.github.io/agentic-workshop/course/explore/); they are the course's own.
+:::

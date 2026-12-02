@@ -1,0 +1,95 @@
+---
+title: "Shared code: from notebook to library"
+description: "Explore fast, then promote only what earns it: a notebook cell becomes a flow script, project utils or a core library, each with one home that everything imports."
+---
+
+Exploration produces code in notebooks. Some of it is worth keeping; most is not.
+The habit is to **promote only what earns it**: a function moves out of the notebook when something else needs it (a second notebook, a test, a pipeline rule).
+When it moves, it moves once, into one home that everything imports.
+This page maps that habit onto projio's code tiers and the pipeio tools that help at each step.
+
+## Copies drift
+
+{{< include ../assets/workshop/concept-modularize/_concept-modularize-web.md >}}
+
+::: {.visual-note}
+The same function pasted into two notebooks and a script turns into three functions the first time you fix a bug in one of them. One definition that everything imports, with a test guarding it, stays consistent.
+:::
+
+A Snakemake rule cannot import from a notebook. It can import from a package. That is usually the moment a function earns promotion.
+
+## The tiers
+
+A projio project keeps code in a few places, each with a clear scope:
+
+| Tier | Location | What belongs there |
+|------|----------|--------------------|
+| Notebook | `code/pipelines/<flow>/notebooks/` | Exploration, prototyping, one-off checks. Stays a notebook unless something else needs the code. |
+| Flow script | `code/pipelines/<flow>/scripts/` | Snakemake wiring, one script per rule: read `snakemake.input`, `snakemake.params`, write `snakemake.output`. |
+| Project utils | `code/utils/` | Project-specific code shared by several flows: readers for the project's file formats, coordinate systems, atlas overlays. |
+| Core library | `code/lib/<name>/` | Dataset-agnostic functions: arrays in, arrays out, no project paths, testable with synthetic data. |
+
+Code moves down the table as it earns it. Imports point the other way: scripts import utils and the core library, utils import the core library, and the core library imports neither.
+The full specification is [Code tiers](/dev/specs/pipeio/code-tiers/).
+
+{{< include ../assets/workshop/overview-promote/_overview-promote-web.md >}}
+
+::: {.visual-note}
+The same function moves, unchanged, from the notebook into a package; a Snakemake rule imports it and runs it for every parameter combination; a skill remembers how to add the next rule. The picture uses the course's running example (a game-theory simulation); in your project the package is `code/lib/<name>` or `code/utils`.
+:::
+
+## Promote, step by step
+
+### Notebook to flow script
+
+When a notebook does something a pipeline should do for every subject or parameter value, turn it into a rule:
+
+```
+pipeio_nb_promote(flow="preprocess", name="investigate_noise", mod="denoise")
+```
+
+This analyzes the notebook, writes a script skeleton under `scripts/`, and returns a rule stub and next steps for you to review. `apply=True` also writes doc stubs.
+To start a script without a notebook, use `pipeio_script_create(flow, mod, script_name, ...)` or `pipeio_mod_create(flow, mod, ...)`, which also writes the mod's doc stub.
+The rule itself is covered in [Your first pipeline](pipeline.qmd).
+
+### Script or notebook to utils or library
+
+Moving a function into `code/utils/` or `code/lib/<name>/` is a refactor you ask the agent to do and then check yourself. pipeio has no tool that decides the tier for you.
+
+1. **Decide the tier.** Does the function know about this project (paths, file layout, subject names)? Then `code/utils/`. Is it pure (data in, data out)? Then the core library.
+2. **Ask for a move.** "Move `bandpass` and `zscore_robust` from `notebooks/explore/.src/investigate_noise.py` into `code/lib/mylib/preprocess.py`. Same logic, same order of operations: move the code, don't rewrite it. Import them back in the notebook and add a test for each." The risky failure is a rewrite that changes behavior quietly.
+3. **Check.** Read the diff (moved, or rewritten?), run the tests (`pixi run pytest`), and re-run the notebook: it should give the same numbers as before.
+4. **Remember the procedure.** When you have done a move twice, capture it as a project skill (`.projio/skills/<name>/SKILL.md`; `projio sync` installs it for Claude Code) so the next move follows the same steps.
+
+The core library is installed into the project environment as an editable package (in `pixi.toml`, a path dependency with `editable = true`), so `import mylib` works from notebooks, scripts and tests, and sees edits without a reinstall.
+
+### What projio records
+
+- `projio sync` finds `code/utils/` and sets `code.project_utils` in `.projio/config.yml`.
+- `projio sync` finds each package under `code/lib/*/` and registers it in the codio catalog with `role: core`, `kind: internal` (when codio is installed).
+- `project_context()` returns both under `code_tiers`, so an agent starting a session knows where shared code lives before it writes any.
+
+```yaml
+# .projio/config.yml
+code:
+  project_utils: code/utils
+```
+
+## codio: library catalog (pre-alpha)
+
+codio keeps a catalog of the libraries a project uses, and is pre-alpha with little real use so far. Two parts are worth knowing:
+
+- **`role`** on each catalog entry says what an agent may do with a library: `core` (the project's own library; agents may add code), `shared` (a lab library used as is; agents should not modify it), `external` (a published package; never modified locally).
+- **`codio_func_doc(package, module, function)`** returns a function's signature and docstring from the project environment. It is the one codio tool in steady use: a cheap check of what a library function takes before calling it.
+
+codio can also keep reference repositories as mirrors (`codio add-urls --clone <url>`, restored on a fresh clone with `codio mirror sync`) and index them for search. That part has seen almost no use. Its future is decided by a trial: see [the codio decision](/dev/specs/codio-decision/).
+
+## Further reading
+
+- [Your first pipeline](pipeline.qmd): from a flow script to a Snakemake flow with a report
+- [Marimo reactive notebooks](marimo-notebooks.qmd): where the code starts
+- [Code tiers spec](/dev/specs/pipeio/code-tiers/)
+
+::: {.foot}
+The habit on this page is adapted from [The Agentic Research Workflow](https://arashshahidi1997.github.io/agentic-workshop/course/explore/), a hands-on course on the same way of working; the visuals are the course's own.
+:::

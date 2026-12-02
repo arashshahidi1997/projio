@@ -1,0 +1,111 @@
+---
+title: "Semantic Search Pipeline"
+description: "Search project knowledge with grep first, then by meaning with an indexio corpus, and know when each one misses."
+---
+
+The agent reasons only over what reaches it. In a project with dozens of papers and hundreds of notes, a search
+narrows the question to a few passages, and what the search misses, the agent never sees. The habit: search by words
+first (`grep`), search by meaning when the words are unknown, and check what reached the model. This tutorial sets
+up both, with indexio for the search by meaning.
+
+{{< include ../assets/workshop/concept-retrieval-r3/_concept-retrieval-web.md >}}
+
+::: {.visual-note}
+Search picks the few passages the model gets to read. A relevant passage outside them never reaches the model, and
+the answer gives no sign that it is missing. That holds for grep and for search by meaning alike.
+:::
+
+## 1. Search by words first
+
+`grep` finds exactly the words you give it, instantly, with no index to build or keep current. Use it for names,
+ids, citekeys, function names and the authors' own terms:
+
+```bash
+grep -rl -i "phase gradient" bib/derivatives/docling/      # which papers say it
+grep -rn "lazy load" docs/log/                               # which notes mention it
+biblio fulltext muller_2018_CorticalTravelling --grep "phase gradient"   # section and line per hit
+```
+
+The agent greps the same way when you tell it where things are. Put it in `CLAUDE.md`:
+
+```markdown
+## Where things are
+- Papers as text: bib/derivatives/docling/<key>/<key>.md. Search with grep, then read the section around a hit.
+- Notes: docs/log/<type>/. Analysis threads: docs/analysis/<thread>/index.md.
+- Cite as [@key], keys only from .projio/render/compiled.bib.
+```
+
+Words find only the words the authors used. A question in your own words ("why does the wave reverse?") may share
+none of them. That is where search by meaning helps.
+
+## 2. Set up an index
+
+```bash
+projio add indexio     # writes .projio/indexio/config.yaml
+```
+
+The config lists the embedding model, the chunk size and the **sources**: each has an `id`, a `corpus` name and a
+`glob` or `path`:
+
+```yaml
+sources:
+- id: docs
+  corpus: docs
+  glob: docs/**/*.md
+- id: notes
+  corpus: notes
+  glob: docs/log/**/*.md
+```
+
+biblio and codio register their own sources (the docling texts as corpus `bib`, the library notes and mirrors as
+corpus `codelib`). Point both at the project's indexio config:
+
+```bash
+biblio rag sync --config .projio/indexio/config.yaml
+codio rag sync --config .projio/indexio/config.yaml
+```
+
+`indexio_sources_list()` shows every registered source with its last build counts.
+
+## 3. Build it
+
+```bash
+indexio build            # full build: chunk, embed, store
+indexio build --update   # only sources that are new or changed since the last build
+```
+
+The agent calls `indexio_build(update=True)`, or `indexio_build(background=True)` for a long build. `projio sync
+--index` runs the incremental build as part of a sync. `corpus_list()` shows each corpus and its chunk count.
+
+## 4. Search by meaning
+
+```bash
+indexio query "why does the wave reverse direction" --corpus bib --k 8
+```
+
+Through MCP, the agent calls `rag_query(query=..., corpus="bib", k=8)`, or `rag_query_multi(queries=[...])` for
+a question with several facets (results are deduplicated by source). Each hit carries its source path, so the agent
+can open the file and read around the passage. `note_search` is the same search limited to the notes corpus.
+
+## When each one loses
+
+| You are looking for | Use | Why |
+|---|---|---|
+| a name, id, citekey or the authors' exact term | `grep` | exact, complete, needs no index |
+| the same idea in other words | search by meaning | finds paraphrases grep cannot |
+| what several papers say together | neither alone | search returns passages; read the sections they point to |
+| everything a paper says about X | the paper | read the section (`biblio fulltext --section`), don't sample it |
+
+Search by meaning ranks passages and returns the top few; a relevant passage ranked ninth is gone when `k` is 8. An
+index can also be stale (built before the last notes were written) or miss a source nobody registered. Before trusting
+an answer, check two of its claims back to their passages (`grep -F` a piece of the quote), and ask which files the
+search returned. For claims from papers, the `literature-sourcing` skill does this check with `biblio quotes check`.
+
+## Next steps
+
+- [Agent-Driven Literature & Code Ingestion](agent-ingestion.qmd): convert the papers this search reads
+- [Search Before Creation](../explanation/search-before-creation.qmd): why search comes before writing anything new
+
+::: {.foot}
+The habit on this page is adapted from [The Agentic Research Workflow](https://arashshahidi1997.github.io/agentic-workshop/course/ground/), a hands-on course on the same way of working; the visuals are the course's own.
+:::

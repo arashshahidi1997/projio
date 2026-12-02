@@ -1,0 +1,67 @@
+---
+title: "Ecosystem Architecture"
+description: "How projio puts one query layer over the knowledge already in a repository: packages, the MCP server, skills and configuration."
+---
+
+projio follows one design principle: **the repository is the primary unit of knowledge**. All project knowledge lives in or alongside the repository.
+
+projio does not replace the research tools a project already uses. It adds a query layer over what is already there: code, papers, notes, pipelines, decisions.
+
+## Components
+
+projio orchestrates six packages, each managing one domain:
+
+| Component | Domain | What it manages | Status |
+|-----------|--------|-----------------|--------|
+| biblio | literature | Bibliography, full-text extraction, quotes checked against the papers | beta |
+| notio | notes | Structured project notes, the project log, decision records | alpha |
+| pipeio | pipelines | Snakemake flows, contracts, notebook lifecycle | alpha |
+| indexio | retrieval | Corpus indexing, chunking, embedding, search by meaning | alpha |
+| codio | code intelligence | Library registry, code reuse discovery | pre-alpha, on trial |
+| figio | figures | Figure composition from a YAML spec | pre-alpha, parked |
+
+Each package is an independent Python package with its own CLI. projio integrates them through one MCP server, so an agent queries a single tool surface whatever is installed. [Ecosystem](ecosystem.qmd) has the details on status.
+
+## Agent-facing layers
+
+projio gives an agent three ways in, from the lightest to the most structured:
+
+- **Skills**: written workflows (`session-wrap`, `paper-text`, `analysis-log`, `pipeio-guide` and others). Their descriptions are always visible to the agent; the full instructions load only when a request matches. `projio sync` installs them into `.claude/skills/`.
+- **CLIs**: each package's command line (`biblio`, `notio`, `pipeio`, `indexio`, `codio`) and `projio` itself. Several packages are CLI-first: their skills run commands rather than MCP tools.
+- **MCP tools**: structured queries and actions over the project (`project_context`, `note_search`, `paper_lookup`, `pipeio_flow_list`, `rag_query` and others), scoped to the project by `PROJIO_ROOT`.
+
+The [agent interface layers](/dev/specs/agent-interface-layers/) spec says which layer each capability belongs in.
+
+## Graceful degradation
+
+The MCP server registers every tool. When a package is not installed, its tools answer with an error that names the missing package and how to install it, and the rest of the server keeps working.
+Opt-in groups (deprecated tools such as `present_*`) are not loaded unless the project enables them in `.projio/packages.yml` or names them in `PROJIO_MCP_TOOLS`.
+
+## Configuration merging
+
+Two config files feed into the system:
+
+1. **User config** (`~/.config/projio/config.yml`): lab or personal defaults
+2. **Project config** (`.projio/config.yml`): project-specific settings
+
+They are deep-merged at runtime, and project values win. A user keeps shared defaults across projects while each project keeps its own settings. `projio config show` prints the merged result.
+
+## Repo-centric knowledge
+
+All knowledge stays in the project repository:
+
+- reproducible through version control
+- readable offline, without external services
+- transparent provenance for every artifact
+- durable, independent of any cloud platform
+
+## Separation of concerns
+
+projio distinguishes between what it owns and what it delegates:
+
+- **DataLad** owns credentials, hosting-site defaults and sibling configuration
+- **Git** owns transport and authentication
+- **pixi** owns the project's software environment
+- **projio** owns project-local conventions, preview UX and cross-tool orchestration
+
+Helper commands are preview-first: `projio sibling` composes a `datalad` command and shows it, and runs it only with `--yes`.

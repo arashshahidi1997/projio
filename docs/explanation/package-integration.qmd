@@ -1,0 +1,75 @@
+---
+title: "Package Integration"
+description: "How each ecosystem package finds its project root and its state under .projio/<package>/, and which older layouts it still reads."
+---
+
+Each ecosystem package works on its own, with its own CLI, and inside a projio workspace it keeps its state under `.projio/<package>/`.
+This page records, per package, how it finds the project root, where its state lives, and which older layout it still reads.
+It started as the plan for moving packages from their own hidden folders into `.projio/`; that move is done for every package below.
+
+## Per package
+
+### biblio
+
+**Root detection**: `biblio/paths.py:find_repo_root()` walks up from the current folder looking for `.projio/biblio/biblio.yml`, then the legacy `bib/config/biblio.yml`, then `.git` or `pyproject.toml`.
+
+**State**: `.projio/biblio/` (`biblio.yml`, tag vocabulary, logs, fetch queue).
+
+**Content**: visible, in `bib/`: `srcbib/` (BibTeX sources), `articles/` (PDFs), `derivatives/` (docling, GROBID, OpenAlex outputs). The compiled bibliography is a generated artifact at `.projio/render/compiled.bib`.
+
+**Legacy layout**: `bib/config/biblio.yml` is still found, so older projects keep working.
+
+### notio
+
+**Root detection**: explicit `--root` (default `.`).
+
+**State**: templates in `.projio/notio/templates/` (the default `template_root`).
+
+**Config**: `notio.toml` in the project root if present; otherwise the built-in defaults, with notes under `docs/log/<type>/`.
+
+### pipeio
+
+**Root detection**: `--root`, or a walk up from the current folder to `.projio/pipeio/`, the legacy `.pipeio/`, `.projio/config.yml` or `.git`.
+
+**State**: `.projio/pipeio/registry.yml` and `.projio/pipeio/templates/`.
+
+**Legacy layout**: `find_registry()` checks `.projio/pipeio/registry.yml` first, then `.pipeio/registry.yml`.
+
+### indexio
+
+**Root detection**: explicit `--root` (default `.`).
+
+**State**: `.projio/indexio/config.yaml` is the default config path (`DEFAULT_CONFIG_REL`) for every `indexio` command. Each store in the config sets where its index is written (`persist_directory`; the scaffolded config uses `.cache/indexio/chroma_db`). The config supports `includes:` for composition.
+
+### codio
+
+**Root detection**: `codio/paths.py:find_project_root()` walks up looking for `.projio/codio/catalog.yml`, then `.projio/config.yml`, then `.git` or `pyproject.toml`.
+
+**State**: `.projio/codio/` (`catalog.yml`, `profiles.yml`, `repos.yml`, and the gitignored `mirrors/`).
+
+**Status**: pre-alpha, on trial ([decision](/dev/specs/codio-decision/)).
+
+### figio
+
+**State**: `.projio/figio/`, created when figio is activated.
+
+**Status**: pre-alpha, parked ([decision](/dev/specs/figio-decision/)).
+
+## The shared contract
+
+Packages do not import projio. What they share with it is:
+
+1. **The folder layout**: each package's defaults point into `.projio/<package>/`.
+2. **`packages.yml`**: projio's record of which packages are active and where their state lives. projio reads it (`projio list`, opt-in MCP tool groups); packages use their own defaults.
+3. **Explicit overrides win**: `--root`, a config path argument, or a config field always takes precedence over detection.
+
+## Summary
+
+| Package | State | Root signal | Legacy layout still read |
+|---------|-------|-------------|--------------------------|
+| biblio | `.projio/biblio/` (+ visible `bib/`) | `.projio/biblio/biblio.yml` | `bib/config/biblio.yml` |
+| notio | `.projio/notio/templates/` | `--root` | |
+| pipeio | `.projio/pipeio/` | auto-detected | `.pipeio/registry.yml` |
+| indexio | `.projio/indexio/` | `--root` | |
+| codio | `.projio/codio/` | `.projio/codio/catalog.yml` | |
+| figio | `.projio/figio/` | | |

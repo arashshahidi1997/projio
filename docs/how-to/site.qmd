@@ -1,0 +1,106 @@
+---
+title: "Build the Documentation Site"
+description: "Build, serve and publish a project's documentation site: Quarto for study projects, the projio site commands for MkDocs, Sphinx and Vite."
+---
+
+Quarto is the default site for study projects; MkDocs is the legacy path and is deprecated for studies
+([study template defaults](/dev/specs/study-template-defaults/)). The tooling is part way through that move:
+
+| Framework | Status | How to build |
+|---|---|---|
+| Quarto website (`docs/_quarto.yml`) | default for studies | `quarto` directly, or a pixi task |
+| MkDocs (`mkdocs.yml`) | legacy | `projio site` |
+| Sphinx (`docs/conf.py`) | supported | `projio site` |
+| Vite / React frontend | supported | `projio site` |
+
+`projio site` does not detect or build Quarto yet; `projio site detect -C .` prints which of the other three it
+finds.
+
+## Quarto site
+
+A Quarto website lives in `docs/` with its config in `docs/_quarto.yml`. Install Quarto in the project
+environment (or globally with `pixi global install quarto`) and render with the Quarto CLI:
+
+```bash
+quarto render docs                    # build into the output-dir set in _quarto.yml
+quarto preview docs --no-browser      # live preview while you edit
+```
+
+Putting these in pixi tasks keeps the Quarto version pinned with the project. projio's own site does it this way:
+
+```toml
+[feature.site.dependencies]
+quarto = ">=1.9,<1.10"
+
+[feature.site.tasks]
+site-build   = "quarto render docs"
+site-preview = "quarto preview docs --no-browser"
+
+[environments]
+site = { features = ["site"], no-default-feature = true }
+```
+
+```bash
+pixi run -e site site-preview --port 8000
+```
+
+Reports under `docs/deliverables/reports/` are Quarto documents too; see
+[Build a Quarto-powered executable report](build-a-report.qmd).
+
+## MkDocs, Sphinx, Vite: `projio site`
+
+Build:
+
+```bash
+projio site build -C .
+projio site build -C . --strict        # fail on warnings
+projio site build -C . --framework sphinx
+```
+
+`--framework` accepts `mkdocs`, `sphinx` or `vite` and overrides detection.
+
+Serve locally:
+
+```bash
+projio site serve -C .                 # picks a free port from site.base_port
+projio site serve -C . --background
+projio site list                       # running doc servers
+projio site stop --port 8000          # or --pid <pid>, or --all
+```
+
+For MkDocs projects, `projio` can also inject the `indexio` chatbot widget and start a local chatbot backend when
+`.projio/config.yml` contains:
+
+```yaml
+site:
+  chatbot:
+    enabled: true
+```
+
+For a static build, also set `site.chatbot.backend_url` to the deployed chatbot server URL if you want the built
+site to include the widget.
+
+For Vite projects, `projio` builds into `site/` by default so the output lines up with the managed `.gitignore`
+and VS Code excludes.
+
+## Publish to GitHub Pages
+
+For MkDocs:
+
+```bash
+projio site publish -C .
+```
+
+This runs `mkdocs gh-deploy` to push the built site to the `gh-pages` branch.
+
+To deploy from CI instead, scaffold a Pages workflow once with `projio init . --github-pages` (or
+`--gitlab-pages`). The generated workflow builds MkDocs, Sphinx or Vite; a Quarto site needs its own CI step
+running `quarto render docs`.
+
+## Scaffold MkDocs files
+
+If a legacy project does not yet have an MkDocs config:
+
+```bash
+projio docs -C . mkdocs-init
+```

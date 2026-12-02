@@ -1,0 +1,129 @@
+---
+title: "Quickstart"
+description: "Create a projio workspace, connect Claude Code to it, and check that the agent sees the project."
+---
+
+This tutorial is the smallest practical projio workflow for a fresh project.
+It assumes Git, pixi, uv, Claude Code and projio are installed; if not, start with [Get started](../get-started.qmd).
+
+## Create a workspace
+
+Start from a Git repository, new or existing:
+
+```bash
+mkdir my-project && cd my-project
+git init
+projio init .
+```
+
+`projio init` writes:
+
+- `.projio/config.yml`: project configuration
+- `.projio/packages.yml`: which ecosystem packages are active here
+- `pixi.toml`: the project's software environment (pixi)
+- `.gitignore` with a managed `projio` block
+- `docs/index.md`
+- `mkdocs.yml`, when it finds no other site framework (MkDocs is the legacy site path; see [The docs site](#the-docs-site))
+
+It does not activate any package yet. Commit the result before you go on.
+
+## Choose a project kind
+
+The default kind is `generic`. Two others add more structure:
+
+```bash
+projio init . --kind tool    # a Python package: pyproject.toml, src/<package>/, tests/
+projio init . --kind study   # a research study: code/{pipelines,lib,scripts,utils}/, docs sections, .projio/render.yml
+```
+
+A study also gets `plan/questions.yml` and `plan/milestones.yml`.
+These belong to questio, which is deprecated; track each line of analysis in an analysis thread instead (the `analysis-log` and `analysis-orientation` skills).
+
+## Activate packages
+
+Turn on the subsystems the project needs, one at a time or as a profile:
+
+```bash
+projio add notio             # notes and the project log
+projio add biblio            # bibliography
+projio init . -c research    # notio + biblio + indexio in one step
+```
+
+`projio list` shows what is active and installed.
+The [Ecosystem Overview](ecosystem-overview.qmd) says what each package does and how mature it is.
+
+## Connect Claude Code
+
+```bash
+projio add claude
+projio sync
+```
+
+`projio add claude` writes three files:
+
+- `.mcp.json`, which tells Claude Code how to start projio's MCP server for this project (`PROJIO_ROOT` points at the repository)
+- `.claude/settings.json`, which pre-approves the projio MCP tools and scopes edits to the project
+- `CLAUDE.md`, the project's standing instructions for the agent, with a table of which tool to use for what
+
+`projio sync` copies the workflow skills (`session-wrap`, `projio-orient`, `analysis-log` and others) into `.claude/skills/`.
+Both `.mcp.json` and `.claude/settings.json` are gitignored by the managed block.
+[Agent Safety & Permissions](../explanation/agent-safety.qmd) explains what the permissions allow and how to narrow them.
+
+Now start Claude Code in the project root (`claude`, or open the folder in the desktop app) and ask:
+
+```
+Give me a tour of this project.
+```
+
+That request matches the `projio-orient` skill: the agent reads the workspace through the MCP server and suggests next steps.
+`/mcp` inside Claude Code shows whether the projio server is connected.
+
+## Check the project
+
+```bash
+projio status    # project, ecosystem and git status
+projio tasks     # the routine commands of this project
+projio url       # repository and Pages URLs from your git remotes
+```
+
+Run `projio sync` again after you add packages, libraries under `code/lib/` or skills; it is safe to repeat.
+
+## Set user defaults
+
+Settings you want in every project (runtime paths, sibling defaults) go in a user config:
+
+```bash
+projio config init-user    # writes ~/.config/projio/config.yml
+projio config show         # the merged user + project config
+```
+
+Project values win over user values.
+
+## The docs site
+
+Quarto is the default for study sites and reports.
+With `docs/_quarto.yml` in place and Quarto installed (`pixi global install quarto`):
+
+```bash
+quarto preview docs    # live preview
+quarto render docs     # build into docs/_site/
+```
+
+Reports live under `docs/deliverables/reports/` and are built with the `report_init` and `report_build` MCP tools; see [Build a report](../how-to/build-a-report.qmd).
+
+`projio site build` and `projio site serve` drive MkDocs (legacy), Sphinx and Vite sites; they do not drive Quarto yet.
+The [Site & Docs Workflow](site-workflow.qmd) covers both paths.
+
+## Optional extras
+
+```bash
+projio init . --vscode          # .vscode/settings.json that keeps build output out of search and file watching
+projio init . --github-pages    # .github/workflows/docs.yml for the detected site framework
+projio init . --gitlab-pages    # .gitlab-ci.yml for GitLab Pages
+```
+
+## Next steps
+
+- [Project Setup Workflow](project-setup.qmd): a full bootstrap, with DataLad siblings
+- [Note-Driven Workflow](note-workflow.qmd): the project log through notio
+- [Ecosystem Overview](ecosystem-overview.qmd): every package, installed and verified

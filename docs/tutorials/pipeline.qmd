@@ -1,0 +1,192 @@
+---
+title: "Your first pipeline"
+description: "From a script that works to a Snakemake flow with pipeio: ask for the result, name files with wildcards, wire rules to scripts, dry-run first, and finish with a report."
+---
+
+A notebook answers a question once. A pipeline answers it for every subject, session and parameter value, and again tomorrow from an empty results folder.
+This page walks a beginner through a first Snakemake flow in a projio project, with pipeio scaffolding the flow and running Snakemake in the project's environment.
+It assumes you have a function that works (see [Shared code: from notebook to library](shared-codelib.qmd)).
+
+## Ask for the result, not the steps
+
+A Snakemake rule is a recipe: these inputs make this output, by running this script.
+You do not list steps in order. You ask for the file you want, and Snakemake works out the rest.
+
+{{< include ../assets/workshop/concept-snakemake-dag/_concept-snakemake-dag-web.md >}}
+
+::: {.visual-note}
+You ask for a result; Snakemake works backwards through the rules to find what is needed, and builds only what is missing or out of date. Change one rule and only what depends on it reruns.
+:::
+
+The same habit applies when you work with an agent: ask it for the result ("a PSD table per subject, under `derivatives/spectra/`") and let it propose the rules, then check what it wrote.
+
+## 1. Scaffold the flow
+
+A flow is one Snakemake workflow with one derivative directory. Create it from the shell:
+
+```bash
+pipeio flow new spectra
+pipeio registry scan
+```
+
+or ask the agent to use the `pipeio-flow-create` skill, which reads the `pipeio-guide` skill first, surveys your existing flows so the new one matches them, scaffolds with `pipeio_flow_new`, registers it with `pipeio_registry_scan`, and finishes with a dry run.
+
+The scaffold is idempotent (it only writes missing files):
+
+```
+code/pipelines/spectra/
+├── Snakefile          # configfile: "config.yml", an empty rule all
+├── config.yml         # input_dir, output_dir: derivatives/spectra, ...
+├── publish.yml
+├── README.md          # how to run it
+├── scripts/
+├── rules/
+├── docs/
+└── notebooks/         # explore/ and demo/ workspaces
+```
+
+Snakemake runs with the flow directory as its working directory, so build paths from the project root, not from the current directory.
+
+## 2. One rule, one script
+
+{{< include ../assets/workshop/concept-rule-script/_concept-rule-script-web.md >}}
+
+::: {.visual-note}
+A rule passes its script three kinds of things: file paths, values from the file name, and values from the config. The script never hard-codes a path or a number.
+:::
+
+In `config.yml`, add the parameters:
+
+```yaml
+output_dir: "derivatives/spectra"
+subjects: ["01", "02", "03"]
+psd:
+  fmax: 200
+```
+
+In the `Snakefile`:
+
+```python
+from pathlib import Path
+
+configfile: "config.yml"
+
+ROOT = Path(workflow.basedir).parents[2]   # Snakefile is code/pipelines/<flow>/
+OUT = str(ROOT / config["output_dir"])
+
+rule all:
+    input:
+        expand(OUT + "/sub-{subject}/psd.csv", subject=config["subjects"]),
+
+rule psd:
+    input:
+        str(ROOT) + "/raw/sub-{subject}/signal.npy",
+    output:
+        OUT + "/sub-{subject}/psd.csv",
+    params:
+        fmax=config["psd"]["fmax"],
+    script:
+        "scripts/psd.py"
+```
+
+And `scripts/psd.py`:
+
+```python
+import numpy as np
+from mylib.spectral import psd          # the function you promoted
+
+x = np.load(snakemake.input[0])
+table = psd(x, fmax=snakemake.params.fmax)
+table.to_csv(snakemake.output[0], index=False)
+```
+
+`snakemake` is not imported: Snakemake hands every script a `snakemake` object with `input`, `output`, `params` and `wildcards`.
+To scaffold a script with that shape, use `pipeio_script_create(flow, mod, script_name, ...)`; `pipeio_rule_stub` and `pipeio_rule_insert` write the rule text.
+
+## 3. Wildcards
+
+{{< include ../assets/workshop/concept-wildcards/_concept-wildcards-web.md >}}
+
+::: {.visual-note}
+A wildcard is a placeholder in a file name. The file you ask for fills it in (`sub-02/psd.csv` sets `subject=02`), and the value flows through the rule to its inputs. `expand()` goes the other way: from a list of values to the file names `rule all` asks for.
+:::
+
+Put the grid in `config.yml` and let `expand()` write the names out. No `for` loops in the Snakefile: you declare which files you want, and Snakemake finds the jobs.
+Values in the file name double as metadata, the same idea BIDS uses for raw data (see the handbook's [Snakebids wildcards](../handbook/30-snakemake/snakebids-wildcards.qmd)).
+
+## 4. Dry run first
+
+```bash
+pipeio flow smk spectra -n
+```
+
+`pipeio flow smk` runs Snakemake in the flow's context through the project's runner (pixi, or bare commands from `PATH`). `-n` lists the jobs and computes nothing. Read the job counts: are they what you expected? If you add a subject, what would rerun?
+The agent does the same with `pipeio_run(flow="spectra", dryrun=True)`.
+
+Then run it:
+
+```bash
+pipeio flow run spectra -c 4        # detached screen session
+pipeio flow log spectra             # follow the log
+```
+
+The MCP side is `pipeio_run(flow, cores=4)`, then `pipeio_run_status` and `pipeio_log_parse`.
+Run it a second time: Snakemake says there is nothing to be done. Delete one output and it rebuilds only that one.
+
+To see the rules as a graph:
+
+```bash
+pipeio flow dag spectra
+```
+
+(`pipeio_dag_export(flow, output_format="svg")` writes it into the flow's docs.)
+
+## 5. The report
+
+A figure belongs in a report only if a rule makes it. Wrap the outputs you want in `report()`:
+
+```python
+rule plot_psd:
+    input:
+        OUT + "/sub-{subject}/psd.csv",
+    output:
+        report(
+            OUT + "/sub-{subject}/psd.png",
+            caption="report/psd.rst",
+            category="Spectra",
+        ),
+    script:
+        "scripts/plot_psd.py"
+```
+
+Then build it:
+
+```bash
+pipeio flow report spectra
+```
+
+(`pipeio_flow_report(flow)` for the agent; it checks the total size first, because Snakemake embeds every target in the HTML.)
+
+{{< include ../assets/workshop/overview-snakemake-report/_overview-snakemake-report-web.md >}}
+
+::: {.visual-note}
+One command turns a finished run into a self-contained report: your figures in your sections, and for each one the code and parameters that made it. Someone else can check it without asking you.
+:::
+
+## 6. Reproduce from nothing
+
+The last check is the strongest one: keep a copy of a summary output, delete the derivative directory, rerun, and compare. If the files match, the result is reproducible. The workflow guarantees that; the agent only helped build it.
+
+## Practice
+
+The [Snakemake card game](https://arashshahidi1997.github.io/agentic-workshop/course/game.html) lets you predict which jobs run before each command, on a small real pipeline: one rule, wildcards, `rule all`, many-to-one, and what reruns after a change.
+
+## Further reading
+
+- Handbook: [Rules and the DAG](../handbook/30-snakemake/rules-and-the-dag.qmd), [Config-driven pipelines](../handbook/30-snakemake/config-driven-pipelines.qmd)
+- Skills: `pipeio-flow-create` (a new flow end to end), `pipeio-guide` (flows, mods, layout, config conventions)
+- [pipeio specs](/dev/specs/pipeio/)
+
+::: {.foot}
+The habit on this page is adapted from [The Agentic Research Workflow](https://arashshahidi1997.github.io/agentic-workshop/course/explore/), a hands-on course on the same way of working; the visuals are the course's own.
+:::

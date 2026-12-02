@@ -1,0 +1,119 @@
+---
+title: "Build a Quarto-powered executable report"
+description: "Scaffold and render a deliverable report that pulls figures and numbers from executed notebooks with report_init and report_build."
+---
+
+Goal: scaffold and render a deliverable report that pulls in current state: recent result notes, pipeio flows and
+labeled cells from your executed analysis notebooks.
+
+{{< include ../assets/workshop/concept-quarto-r3/_concept-quarto-r3-web.md >}}
+
+::: {.visual-note}
+A report points to its sources instead of copying them, so every render pulls in the current figures, numbers and
+references. In projio the sources are executed notebooks and result notes, and `report_build` does the render.
+:::
+
+For background on why reports are reactive while result notes are atomic, see the
+[delegation model](../explanation/delegation-model.qmd) and the [quarto-reports spec](/dev/specs/quarto-reports/).
+
+## Prerequisites
+
+- Quarto 1.5 or later, in the project's pixi environment or on `PATH` (for example `pixi global install quarto`)
+- A projio workspace (`projio init` already run) with the projio MCP server configured
+- Optional: at least one executed pipeio notebook to embed (Quarto's `{{{< embed >}}}` shortcode pulls labeled
+  cells from `.ipynb` outputs)
+
+## Scaffold
+
+```python
+# via the projio MCP server
+report_init(name="weekly-2026-05-04", template="progress")
+```
+
+This writes `docs/deliverables/reports/weekly-2026-05-04/report.qmd` with frontmatter filled from the five most
+recent `result` notes and the pipeio flow registry, and a bibliography line pointing at
+`.projio/render/compiled.bib`. The three templates (`progress`, `update`, `milestone`) differ only in their
+starter section headings: pick by audience and cadence.
+
+There is no CLI command for reports; ask the agent, which calls the MCP tool.
+
+## Embed a notebook figure
+
+Reports pull figures directly from executed notebooks, with no figio step. The Quarto `embed` shortcode:
+
+```markdown
+## Spindle density across age
+
+{{{< embed ../../../../code/pipelines/detect_swr/notebooks/spindle-analysis.ipynb#fig-spindle-density-age >}}}
+
+Across N=18 subjects, spindle density showed a significant negative
+correlation (r=-0.42, p=0.003) with subject age during NREM sleep.
+```
+
+Three preconditions, all checked by `report_build`'s preflight:
+
+- The notebook exists and is `.ipynb` (jupytext percent-format notebooks count: pipeio executes those into `.ipynb`
+  files; marimo notebooks do not, see the [fallback](#fallback-exported-figure-files))
+- The notebook has been executed with `pipeio_nb_exec`, so cell outputs are stored in the `.ipynb`
+- The cell has a label: add `#| label: fig-spindle-density-age` to the code chunk header
+
+The embed pulls stored cell output: rendering the report does not re-execute the notebook. Freshness is tied to
+when `pipeio_nb_exec` last ran.
+
+### Fallback: exported figure files
+
+For marimo notebooks (Quarto's `embed` needs `.ipynb`) or for analyses without a pipeio flow, use
+`pipeio_nb_extract` to write labeled figures to PNG or SVG, then embed the file directly:
+
+```markdown
+![Spindle density by age](../figures/fig-spindle-density-age.png)
+```
+
+The file can drift from the notebook code, but the report stays portable: a six-month-old report still renders
+even if the notebook is gone.
+
+## Build
+
+```python
+report_build(name="weekly-2026-05-04", format="html")
+```
+
+Execution chain:
+
+1. **Preflight**: every `embed` target exists and has its label; every `![](path)` image exists; the
+   bibliography file exists when the body cites anything (`@key`). A report with no citations builds without one.
+2. **Quarto command**: `code.envs.report`, then `code.envs.default` (run inside that environment, `pixi run -e <env>`
+   or legacy `conda run -n <env>` depending on the [runner](task-running.qmd#how-projio-picks-a-runner)), then
+   `quarto` on `PATH`
+3. **Version check**: `quarto --version` against `min_version` in `.projio/render/quarto.yml` (default 1.5)
+4. **Render**: `quarto render report.qmd --to html` in the report's folder
+
+The output lands next to the source, here `docs/deliverables/reports/weekly-2026-05-04/report.html`. Other formats
+include `pdf`, `docx`, `revealjs` and `typst`.
+
+## Iterate
+
+Edit the `.qmd`, re-run `report_build`, refresh the browser. Renders stay fast because embedded cells come from the
+notebooks' stored outputs; only code cells written in the report itself run again. To bring an embedded figure up
+to date, re-run `pipeio_nb_exec` on its notebook first.
+
+## What reports do not do
+
+Per the [delegation model](../explanation/delegation-model.qmd):
+
+- **No analysis logic.** Reports embed cells; they don't re-implement analysis. If you find yourself writing pandas
+  in a `.qmd`, it belongs in a notebook.
+- **No figio figures.** Reports carry preliminary figures. Composed, publication-ready figures belong to
+  manuscripts.
+- **No cross-project embeds.** A report embeds notebooks from its own project only.
+
+## Related
+
+- [Quarto reports spec](/dev/specs/quarto-reports/): design rationale and resolved decisions
+- [Delegation model](../explanation/delegation-model.qmd): why reports embed raw notebook outputs and not figio
+  figures
+- [Pipeio notebook lifecycle](/dev/specs/pipeio/notebook/): how notebooks get executed and stored
+
+::: {.foot}
+The visual on this page is from [The Agentic Research Workflow](https://arashshahidi1997.github.io/agentic-workshop/course/ground/); it is the course's own.
+:::

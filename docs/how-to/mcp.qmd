@@ -1,0 +1,173 @@
+---
+title: "Configure the MCP Server"
+description: "Start projio's MCP server, generate .mcp.json for Claude Code, and narrow the tool set for a second server."
+---
+
+## Start the server
+
+```bash
+projio mcp -C /path/to/project
+```
+
+The server runs over stdio using FastMCP. It is the same as `python -m projio.mcp.server` with `PROJIO_ROOT`
+set to the project. An agent client starts it for you from its config; you rarely run it by hand.
+
+## Generate `.mcp.json` for Claude Code
+
+```bash
+projio mcp-config -C .          # preview what will be written
+projio mcp-config -C . --yes    # write .mcp.json to the project root
+```
+
+Claude Code picks the file up on its next launch in the project.
+
+### Which Python runs the server
+
+The server needs the Python environment that has projio and the ecosystem packages. `projio mcp-config` takes the
+first of:
+
+1. `runtime.projio_python` in the projio config (user or project level)
+2. `runtime.python_bin`
+3. the Python running `projio` itself
+
+With projio installed as a uv tool (`uv tool install "projio[all]"`, see [Get started](../get-started.qmd)),
+option 3 is that tool's own environment, so nothing needs configuring. Set `runtime.projio_python` only to point
+every project at a different interpreter:
+
+```yaml
+# ~/.config/projio/config.yml
+runtime:
+  projio_python: /path/to/uv-tools/projio/bin/python
+```
+
+### Output
+
+`projio mcp-config --yes` writes a `.mcp.json` like:
+
+```json
+{
+  "mcpServers": {
+    "projio": {
+      "command": "/path/to/uv-tools/projio/bin/python",
+      "args": ["-m", "projio.mcp.server"],
+      "env": { "PROJIO_ROOT": "/absolute/path/to/project" }
+    }
+  }
+}
+```
+
+### Merging into an existing file
+
+If `.mcp.json` already exists, projio merges into it. It writes its own `projio` entry, and any other entry that
+runs `-m projio.mcp.server` (such as a shared lab project with its own `PROJIO_ROOT`) gets the same interpreter
+with its `env` kept. Entries for other servers are not changed. The preview lists each `[add]` and `[update]` and
+warns about any command that still runs from a conda env, so running `projio mcp-config -C . --yes` once moves
+every projio-managed server to the current runtime.
+
+### Custom output path
+
+```bash
+projio mcp-config -C . --output /custom/path/.mcp.json --yes
+```
+
+## Other MCP clients
+
+Any client that launches stdio servers takes the same entry. For Claude Desktop, add it to
+`claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "projio": {
+      "command": "/path/to/uv-tools/projio/bin/python",
+      "args": ["-m", "projio.mcp.server"],
+      "env": { "PROJIO_ROOT": "/path/to/your/project" }
+    }
+  }
+}
+```
+
+## A second server with fewer tools
+
+A project often adds a second projio server pointing at another project, say a shared lab project for its code
+library and bibliography. Both are the same `projio.mcp.server`, so every tool name loads twice. Set
+`PROJIO_MCP_TOOLS` on the second entry to keep only what it is for:
+
+```json
+{
+  "mcpServers": {
+    "projio": {
+      "command": "/path/to/uv-tools/projio/bin/python",
+      "args": ["-m", "projio.mcp.server"],
+      "env": { "PROJIO_ROOT": "/path/to/your/project" }
+    },
+    "lab": {
+      "command": "/path/to/uv-tools/projio/bin/python",
+      "args": ["-m", "projio.mcp.server"],
+      "env": {
+        "PROJIO_ROOT": "/path/to/lab/project",
+        "PROJIO_MCP_TOOLS": "codio,biblio,rag"
+      }
+    }
+  }
+}
+```
+
+The value lists subsystems and tool-name globs, separated by commas or spaces; a `-` prefix removes
+(`biblio,-biblio_zotero_*`), and a list of removals only starts from every tool. Unset or empty keeps every tool.
+The server prints the kept count, and any entry that matches nothing, to stderr at startup.
+
+| Subsystem | Tools |
+|---|---|
+| `rag` | `rag_query`, `rag_query_multi`, `corpus_list` |
+| `indexio` | `indexio_*` |
+| `biblio` | `biblio_*`, `paper_*`, `citekey_resolve`, `library_get` |
+| `codio` | `codio_*` |
+| `notio` | `note_*`, `notio_*` |
+| `manuscript` | `manuscript_*`, `master_*` |
+| `report`, `pipeio`, `figio`, `site` | `<name>_*` |
+| `datalad` | `datalad_*`, `git_status` |
+| `context` | `project_context`, `runtime_conventions`, `agent_instructions`, `module_context`, `skill_read`, `projio_init`, `ecosystem_status`, `permissions_sync` |
+
+The deprecated `present` group (decks are now Quarto reveal.js) is left out unless the project enables it in
+`.projio/packages.yml` or names it in `PROJIO_MCP_TOOLS`. When the project config sets `skills.serve: mcp`, the
+token `skills` controls whether this server also serves skills; a second, tool-only entry like the one above
+serves none.
+
+## Context tools
+
+Available unless `PROJIO_MCP_TOOLS` leaves them out:
+
+- `project_context`: project config, README excerpt, key paths
+- `runtime_conventions`: the project's commands (projio and notio routine commands, pixi tasks and environments,
+  and legacy Makefile variables)
+- `agent_instructions`: tool routing table, workflow conventions, enabled packages and the skill list
+- `skill_read`: the text of one skill by name
+
+## Ecosystem tools
+
+The server registers tools for each installed ecosystem package, for example:
+
+- **indexio**: `rag_query`, `rag_query_multi`, `corpus_list`, `indexio_build`
+- **biblio**: `paper_lookup`, `biblio_job`, `biblio_status`, `biblio_ingest`, `biblio_compile` (the rest of
+  biblio is CLI-first, used through its skills)
+- **notio**: `note_list`, `note_latest`, `note_search`, `notio_reindex`
+- **codio**: `codio_list`, `codio_get`, `codio_registry`, `codio_discover`, `codio_add`
+- **pipeio**: flow, rule, notebook and run tools (`pipeio_flow_list`, `pipeio_run`, `pipeio_nb_exec`, ...)
+
+The full list is in the [MCP tools reference](/dev/reference/mcp-tools/). If a package is not installed, its tools
+are skipped and the server starts with the rest.
+
+## Verify
+
+After generating `.mcp.json`, restart Claude Code in the project. The MCP servers panel should show projio as
+connected:
+
+![Claude Code MCP servers panel showing projio connected](../assets/img/claude-code-mcp-servers.png)
+
+Try:
+
+> "Call `project_context` to see the project metadata."
+
+If tools appear but return errors, check that the `command` in `.mcp.json` points at the Python environment where
+projio and the ecosystem packages are installed.

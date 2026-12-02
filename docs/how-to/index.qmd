@@ -1,0 +1,13 @@
+---
+title: "How-to guides"
+description: "Short recipes for one task each."
+---
+
+- [Initialize a workspace](init.qmd): scaffold `.projio/` in a new or existing repository
+- [Configure the MCP server](mcp.qmd): connect projio to Claude Code
+- [Run tasks](task-running.qmd): environments and tasks with pixi and the CLI; pixi, uv or conda
+- [Set up a dev environment](dev-environment.qmd): work on projio itself
+- [Manage DataLad siblings](siblings.qmd): GitHub, GitLab and RIA siblings, preview first
+- [Build the documentation site](site.qmd): Quarto for study projects, `projio site` for MkDocs
+- [Build a Quarto report](build-a-report.qmd): a deliverable report that pulls from executed notebooks
+- [Use projio's skills without projio](skills-without-projio.qmd): the projio-workflow plugin in any git project

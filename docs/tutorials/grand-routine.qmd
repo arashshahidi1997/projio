@@ -1,0 +1,143 @@
+---
+title: "Research Grand Routine"
+description: "The research loop (decide, ground, plan with a \"wrong if\", investigate, interpret) and the projio skills that carry each step."
+---
+
+The grand routine was projio's first statement of how an analysis goes from an idea to a result: capture the idea,
+look for existing code, read the literature, decide, implement, test, demonstrate, put it in a pipeline. It predates
+analysis threads. This page restates it as one loop, with the habit first at each step and then the projio skill that
+carries it.
+
+{{< include ../assets/workshop/concept-research-loop/_concept-research-loop-web.md >}}
+
+::: {.visual-note}
+Research is one loop: ground in the literature, explore with the agent, consolidate what earns it, and get results that
+raise the next question. In projio each station leaves a file the agent's work can be checked against: an idea note, a
+literature shortlist with quotes, a plan, a result note, a finding in the thread's state doc.
+:::
+
+## Prerequisites
+
+- A projio workspace with notio and biblio active, the MCP server connected and the skills installed
+  (`projio add claude`, `projio sync`; see [Project Setup Workflow](project-setup.qmd))
+- Papers converted to text ([Agent-Driven Ingestion](agent-ingestion.qmd)); a search index helps but is optional
+  ([Semantic Search Pipeline](search-pipeline.qmd))
+
+The skills are plain instructions the agent follows. You start one by asking for it in words ("capture this idea",
+"where does the spindle thread stand?") or by name; `agent_instructions()` lists the ones the project has.
+
+## The loop at a glance
+
+{{< include ../assets/workshop/overview-idea-loop/_overview-idea-loop-web.md >}}
+
+::: {.visual-note}
+Start from a rough idea, refine it against literature notes curated for that idea, agree on a plan before any code
+changes, then build, and let the results feed the next round.
+:::
+
+| Step | The question | Skill | What it leaves |
+|---|---|---|---|
+| 0. Orient | where do things stand? | `analysis-orientation` | nothing (read-only) |
+| 1. Decide | why ask it? | `idea-capture` | an idea note in `docs/log/idea/` |
+| 2. Ground | what exists already? | `codelib-discovery`, `literature-discovery`, `literature-sourcing` | a reference note, a literature shortlist, quotes checked against the papers |
+| 3. Plan | how, and what would prove me wrong? | plan mode | a plan with a "wrong if", written before the run |
+| 4. Investigate | does it work on a small slice? | `marimo-session`, then pipeio | a notebook, promoted code if it earned it |
+| 5. Interpret | so what? | `analysis-log` | a result note and a finding ID in `docs/analysis/<thread>/index.md` |
+| 6. Hand off | what's next? | `session-wrap` | commits and a handoff note |
+
+## 0. Orient
+
+Start each session from the project. The `analysis-orientation` skill reads the threads in `docs/analysis/`: where
+one thread stands (from its state doc, with what changed since its watermark), or, asked "what next?", the open
+questions across all threads, grouped by hypothesis and ranked. It edits nothing.
+
+## 1. Decide: why ask it?
+
+The agent can find and propose directions. Choosing what is worth asking is yours. Ask the agent to challenge the
+candidates (what each assumes, what in the papers argues against it, how big a first probe would be) without choosing
+for you.
+
+Then write the choice down. The `idea-capture` skill searches for related ideas first (`note_search`), then creates
+an idea note (`note_create(note_type="idea")`) with the problem, the success criteria, the expected output and the
+next step. The idea note is the brief every later step points back to.
+
+## 2. Ground: what exists already?
+
+Search before writing anything new ([Search Before Creation](../explanation/search-before-creation.qmd)):
+
+- **Code.** The `codelib-discovery` skill searches the code and docs corpora and the codio registry
+  (`codio_discover`, `codio_get`) for existing implementations and prior decisions, and records what it found in a
+  reference note. Then decide per component: reuse what exists, wrap a library, depend on it directly, or write new
+  code.
+- **Literature.** The `literature-discovery` skill searches the papers for methods, parameter ranges and validation
+  practice, and writes a shortlist note linked to the idea. For what a paper actually says, the
+  `literature-sourcing` skill answers with exact quotes and checks them with `biblio quotes check`.
+
+Do the code search first: when a well-tested implementation exists, the literature step can be short.
+
+## 3. Plan: how, and what would prove me wrong?
+
+Turn the brief into the smallest experiment that tells you something, and fix what would contradict you before you
+see a result.
+
+{{< include ../assets/workshop/concept-plan-first/_concept-plan-first-web.md >}}
+
+::: {.visual-note}
+After the figure exists, almost any figure can be read as support. A "wrong if" written into the plan beforehand is
+what the result is judged against.
+:::
+
+Switch Claude Code to plan mode (Shift+Tab in the terminal): it reads and proposes, and edits nothing until you
+approve. Ask for a plan with these parts:
+
+```text
+Plan the smallest experiment for the idea in <idea note>:
+- change: the one change; control: the unchanged analysis, same data and seeds
+- metric: what to measure; one figure: control vs change
+- smallest run: one subject or session, minutes not hours
+- wrong if: the result that would contradict the expectation, in terms of the metric
+- check: with the change off, it reproduces the control
+When I approve, write the plan into the idea note first, then build.
+```
+
+Read the plan. Is the run small? Is there one change? Is the "wrong if" something you could actually observe? Correct
+it, then approve. Skip plan mode when the change fits in one sentence.
+
+## 4. Investigate: does it work on a small slice?
+
+Explore in a notebook first. The `marimo-session` skill opens a marimo notebook you watch live while the agent edits
+it ([Marimo Reactive Notebooks](marimo-notebooks.qmd)). Before trusting a figure, turn the change off and check it
+reproduces the control, and try one extreme value.
+
+Promote code only when it earns it:
+
+| The new code is... | Then |
+|---|---|
+| needed by more than this notebook, or worth a test | move it to `code/utils/` or a library in `code/lib/`, with a test ([Shared Code Library](shared-codelib.qmd)) |
+| about to run over every subject or many parameter values | a rule in a pipeio flow (the `pipeio-flow-create` skill) |
+| neither | leave it in the notebook: that is a valid result |
+
+## 5. Interpret: so what?
+
+State the verdict yourself, judged by the "wrong if" you wrote before the run: **confirmed**, **contradicted**, or
+**not yet tested**. Then record it. The `analysis-log` skill writes a result note (dated, immutable, with the runs it
+rests on) and adds or updates the finding in the thread's state doc `docs/analysis/<thread>/index.md`, keeping
+observations (`R`), interpretations (`I`), decisions (`D`) and open questions (`O`) apart. The next round starts from
+those open questions.
+
+For a document a reader can follow (question, literature, expectation, figure, verdict), build a Quarto report
+([Build a Report](../how-to/build-a-report.qmd)).
+
+## 6. Hand off
+
+End with the `session-wrap` skill: it commits the session's work and writes a handoff note with a one-line kickoff,
+so the next session (step 0) starts where this one ended.
+
+## Next steps
+
+- [Note-Driven Workflow](note-workflow.qmd): the notes each step writes
+- [Agent Orchestration](agent-orchestration.qmd): several subsystems in one session
+
+::: {.foot}
+The habit on this page is adapted from [The Agentic Research Workflow](https://arashshahidi1997.github.io/agentic-workshop/course/ground/), a hands-on course on the same way of working; the visuals are the course's own.
+:::

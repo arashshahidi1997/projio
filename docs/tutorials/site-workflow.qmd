@@ -1,0 +1,139 @@
+---
+title: "Site & Docs Workflow"
+description: "Write the project's documentation as plain text, render it with Quarto, and let the agent build, serve and stop doc sites through the site_* MCP tools."
+---
+
+A project's site is where its notes, analysis threads, pipeline docs and reports become readable for someone who does not open the repository.
+This tutorial covers the two paths projio has today: a Quarto website, the default for study projects, and the `projio site` tools for MkDocs (legacy), Sphinx and Vite sites.
+For the bare commands, see [Build the Documentation Site](../how-to/site.qmd).
+
+## Prerequisites
+
+- A projio workspace with Claude Code connected ([Quickstart](quickstart.qmd))
+- For a Quarto site: Quarto, in the project's pixi environment or from `pixi global install quarto`
+- For a legacy MkDocs site: `uv tool install "projio[docs]"` (or the MkDocs packages in the project environment)
+
+## Quarto: plain text in, a document out
+
+{{< include ../assets/workshop/concept-quarto-basics/_concept-quarto-basics-web.md >}}
+
+::: {.visual-note}
+You and the agent write plain text: `.qmd` and `.md` pages under `docs/`.
+`quarto render` turns them into a site, resolves citations and cross-references, and warns about the ones it cannot find, so a broken reference shows up at build time.
+:::
+
+A Quarto website lives in `docs/` with its config in `docs/_quarto.yml`:
+
+```bash
+quarto preview docs --no-browser    # live preview while you or the agent edit
+quarto render docs                  # build the site
+```
+
+Put both in pixi tasks so the Quarto version is pinned with the project; [Build the Documentation Site](../how-to/site.qmd) shows the `pixi.toml` block projio's own site uses.
+
+When the agent has changed pages, ask it to render and read the warnings:
+
+```
+You: Render the docs site and tell me which references or links it could not resolve.
+```
+
+The agent runs `quarto render docs` through Bash; there is no projio MCP tool for a Quarto site yet.
+
+Reports are separate Quarto documents under `docs/deliverables/reports/<name>/` that pull figures and numbers from executed notebooks.
+The agent scaffolds and builds them with the `report_init` and `report_build` MCP tools; see [Build a Quarto-powered executable report](../how-to/build-a-report.qmd).
+
+## MkDocs, Sphinx, Vite: the `site_*` tools
+
+For a project with `mkdocs.yml`, `docs/conf.py` or a Vite frontend, the agent drives the site through six MCP tools.
+They do not detect or build Quarto.
+
+### Detect the framework
+
+```
+You: What documentation framework does this project use?
+```
+
+The agent calls `site_detect()`:
+
+```json
+{"framework": "mkdocs", "root": "/path/to/project"}
+```
+
+Detection, first match wins:
+
+| Framework | Detected by |
+|-----------|-------------|
+| MkDocs | `mkdocs.yml` or `mkdocs.yaml` in the project root |
+| Sphinx | `docs/conf.py`, or `sphinx-build` in the `Makefile` |
+| Vite/React | `package.json` (root or `docs/`) depending on `vite` or `react-scripts` |
+
+Anything else is `unknown`. Set `site.framework` in `.projio/config.yml` to skip detection.
+
+### Serve, list, stop
+
+```
+You: Start the docs server.
+```
+
+The agent calls `site_serve()`, which starts the server in the background on a free port from `site.base_port` (default 8000):
+
+```json
+{"pid": 12345, "port": 8000, "framework": "mkdocs", "url": "http://127.0.0.1:8000"}
+```
+
+Running servers are recorded in `.projio/servers.json`.
+`site_list()` returns them (pid, port, framework, start time, command), and `site_stop(port=8000)` (or `pid=`) stops one:
+
+```json
+{"stopped": true, "pid": 12345, "port": 8000}
+```
+
+### Build
+
+`site_build(strict=True)` runs `mkdocs build --strict`, `sphinx -b html` or `vite build`.
+It runs the framework with the Python of the `docs` environment when `code.envs.docs` is set in the project config, and with projio's own Python otherwise.
+
+### Deploy
+
+`site_deploy(target="gitlab")` pushes the project to a DataLad sibling that serves Pages (by default `gitlab`).
+If `docs/` is a subdataset, it is pushed first, then the main dataset with the updated pointer.
+From the command line, `projio site publish` runs `mkdocs gh-deploy` for MkDocs projects only.
+For CI, `projio init . --github-pages` (or `--gitlab-pages`) writes a workflow for the detected framework; a Quarto site needs its own step running `quarto render docs`.
+
+### CLI equivalents
+
+```bash
+projio site detect -C .
+projio site serve -C .              # foreground; add --background to detach
+projio site list -C .
+projio site stop -C . --port 8000   # or --pid, or --all
+projio site build -C . --strict
+```
+
+`projio tasks` lists these with the project's other routine commands; see [Run tasks: the CLI and pixi](../how-to/task-running.qmd).
+
+## The docs chatbot (MkDocs only)
+
+With indexio configured, an MkDocs site can carry a chat widget that answers from the project's indexed corpus:
+
+```yaml
+# .projio/config.yml
+site:
+  chatbot:
+    enabled: true
+    backend_url: "https://your-chat-host.example"   # only for a deployed static site
+```
+
+`projio site serve` then starts a local indexio chat backend (port 9100 by default) and injects the widget into the served pages.
+For a built site, `backend_url` points the widget at a deployed backend instead of localhost.
+The chatbot is not available for Quarto sites.
+
+## Next steps
+
+- [Build the Documentation Site](../how-to/site.qmd): the commands, with the pixi setup for Quarto
+- [Build a Quarto-powered executable report](../how-to/build-a-report.qmd)
+- [Note-Driven Workflow](note-workflow.qmd): the notes a study site publishes
+
+::: {.foot}
+The visual on this page is from [The Agentic Research Workflow](https://arashshahidi1997.github.io/agentic-workshop/course/ground/); it is the course's own.
+:::

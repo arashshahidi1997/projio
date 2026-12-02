@@ -1,0 +1,71 @@
+---
+title: "Search Before Creation"
+description: "Why projio has the agent search existing code, notes and papers before it writes anything new, and why no single search tool is enough."
+---
+
+An agent writes code, notes and summaries quickly, which makes it easy to write a second version of something the
+project already has. projio asks the agent to search first: existing code, prior notes and decisions, and the
+literature, then make an explicit decision about what to build.
+
+## Typical order
+
+1. Search the project's own code and the codio registry of libraries
+2. Read prior notes and decisions (notio notes, analysis thread state docs)
+3. Check external libraries
+4. Consult the literature
+5. Write new work
+
+## From discovery to decision
+
+Discovery ends in a decision, recorded so the next session does not redo the search:
+
+- **Reuse** an existing internal implementation
+- **Wrap** an external library behind a project-specific interface
+- **Depend** on an external library directly
+- **Implement** new code
+
+## The tools
+
+| Looking for | Tools |
+|---|---|
+| existing code and libraries | `codio_list`, `codio_discover`, `codio_get`; `grep` over `code/` |
+| prior notes and decisions | `note_search`, `note_list`; `grep` over `docs/log/` and `docs/analysis/` |
+| code and docs by meaning | `rag_query`, `rag_query_multi` |
+| papers | `paper_lookup`; `biblio fulltext <key> --grep`; the `literature-sourcing` skill |
+
+The skills `codelib-discovery` and `literature-discovery` run these searches in order and write what they found
+into a note linked to the idea, so the result outlives the session. The
+[Research Grand Routine](../tutorials/grand-routine.qmd) places them in the research loop.
+
+## Every tool loses somewhere
+
+No search is complete. Each one has a case where another wins:
+
+- **`grep` beats search by meaning** for names, ids, citekeys and exact terms: it is complete for the words you give
+  it and needs no index. It misses the same idea in other words.
+- **Search by meaning beats `grep`** when you don't know the words the authors used. It returns only the top few
+  passages, so a relevant passage ranked just below the cut never reaches the model, and the answer gives no sign it
+  is missing. An index built before last week's notes doesn't know them.
+- **Reading the whole section beats both** when the question is what a paper or a module does as a whole. Search
+  hands the model fragments; a claim assembled from fragments can say more than any of them.
+
+So the agent searches by words first, by meaning when the words are unknown, and reads the source around each hit
+before it relies on it. Verify the answer, and check that the tool was the right one for the question.
+[Semantic Search Pipeline](../tutorials/search-pipeline.qmd) shows both searches and their failure cases.
+
+## Keeping what was worked out
+
+Searching raw passages works the answer out again each time. A maintained page keeps what has been worked out (a
+curated library note, a literature shortlist, a thread's state doc), each claim pointing at its source.
+
+{{< include ../assets/workshop/concept-llm-wiki/_concept-llm-wiki-web.md >}}
+
+::: {.visual-note}
+Search over raw passages starts from zero every time; a maintained page lets understanding build up. Errors build up
+too, which is why projio's derived pages cite their sources: codio library notes point at code, state docs cite result
+notes, and biblio's wiki pages (the beta `wiki-*` skills) carry quotes checked against the papers.
+:::
+
+::: {.foot}
+The habit on this page is adapted from [The Agentic Research Workflow](https://arashshahidi1997.github.io/agentic-workshop/course/ground/), a hands-on course on the same way of working; the visuals are the course's own.
+:::

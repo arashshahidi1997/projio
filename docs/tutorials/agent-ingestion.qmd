@@ -1,0 +1,171 @@
+---
+title: "Agent-Driven Literature & Code Ingestion"
+description: "Convert papers to text once with docling, then have the agent read them with a skill that quotes and checks every claim."
+---
+
+An agent can only reason about the papers it can read. A PDF is not readable text, and asking the agent to "read
+this paper" afresh each time gives a differently shaped answer each time, some claims without a source. The habit is
+two steps: convert each paper to text once, and read it with a fixed procedure that quotes the paper for every claim
+and checks the quotes. In projio, biblio carries both: its CLI adds and converts papers, and its skills `paper-text`
+and `literature-sourcing` carry the reading procedure.
+
+{{< include ../assets/workshop/overview-literature-r3/_overview-literature-r3-web.md >}}
+
+::: {.visual-note}
+Convert the papers to text once. The agent can then search the whole library for your question, and what it finds
+becomes notes for this analysis, each claim keeping its source.
+:::
+
+## Prerequisites
+
+- A projio workspace with biblio active: `projio add biblio` (or `biblio init` in any folder) creates `bib/` and
+  `.projio/biblio/biblio.yml`
+- docling available to biblio for conversion; `biblio profile show` prints the lab's docling command and hosts when a
+  profile sets them
+- For the MCP route: `projio add claude` and `projio sync` (installs the biblio skills into `.claude/skills/`)
+
+biblio is CLI-first. The agent runs `biblio` commands through its skills; a few MCP tools stay for what a single call
+does well: `paper_lookup`, `biblio_ingest`, `biblio_job`, `biblio_status` and `biblio_compile`. The other biblio MCP
+tools are deprecated and name their replacement in their descriptions.
+
+## 1. Add the papers
+
+One paper by DOI, from the command line:
+
+```bash
+biblio add doi 10.1038/nn.4046
+```
+
+biblio resolves the metadata through OpenAlex, assigns a citekey such as `muller_2018_CorticalTravelling` and writes
+the entry under `bib/srcbib/`. From Zotero, `biblio add zotero` (or the `zotero-add` skill) brings the entries and
+copies their PDFs.
+
+For a list, ask the agent:
+
+````
+You: Add these papers with tag "travelling_waves":
+     10.1038/nn.4046, 10.1038/nn.4494, 10.1016/j.neuron.2013.08.006
+````
+
+It calls `biblio_ingest(dois=[...], tags=["travelling_waves"])`, which writes the entries to
+`bib/srcbib/imported.bib` and returns the citekeys. Before adding, `biblio locate "<DOI or Author Year Title>"` says
+whether a paper is already held in the project, a shared pool or Zotero.
+
+## 2. Get the PDFs
+
+Each paper's PDF goes to `bib/articles/<key>/<key>.pdf`. Copy the ones you have (from Zotero or the publisher's
+page). For open-access papers, biblio can fetch them, limited to the keys you name:
+
+```bash
+biblio bibtex fetch-pdfs-oa --citekeys muller_2018_CorticalTravelling
+```
+
+The agent's equivalent is `biblio_job(action="start", kind="oa_fetch", keys=[...])`. Do not bulk-download papers.
+
+## 3. Convert once with docling
+
+A PDF records where ink goes on a page, not the paper's structure. A parser has to rebuild the reading order,
+sections and tables, and it can get parts wrong.
+
+{{< include ../assets/workshop/concept-docling/_concept-docling-web.md >}}
+
+::: {.visual-note}
+The agent reads docling's output, not the PDF, so whatever docling drops or garbles (a figure, text in an image, an
+equation) is missing for the agent too. Check a converted paper before relying on it.
+:::
+
+```bash
+biblio docling run --key muller_2018_CorticalTravelling   # about a minute per paper on a CPU
+```
+
+For several papers, the agent starts a background job and polls it:
+
+```text
+biblio_job(action="start", kind="docling", keys=["muller_2018_CorticalTravelling", ...])
+biblio_job(action="status", job_id="<id>")
+```
+
+The text lands in `bib/derivatives/docling/<key>/<key>.md`, figures in `<key>_artifacts/`. Check the paper is the
+right one and the text starts where it should:
+
+```bash
+biblio fulltext muller_2018_CorticalTravelling --lines 1-15
+```
+
+GROBID adds the header and the reference list (`biblio grobid run --key <key>`, or `kind="grobid"` in `biblio_job`)
+when a GROBID server is configured. `biblio_status(citekeys=[...])` shows which stages each paper has done (bib,
+PDF, docling, GROBID) and what to run next.
+
+## 4. Read with a skill
+
+Ask questions about the papers in plain words. Two skills split the work:
+
+- **`paper-text`** finds a paper's text (by citekey, DOI, title or author, in the project and in shared pools), or
+  converts a PDF you give it, and checks that the title matches.
+- **`literature-sourcing`** answers what a paper says, shows or measured. Every claim carries an exact quote copied
+  from the text with its location, and `biblio quotes check` verifies each quote against the paper before the agent
+  replies.
+
+{{< include ../assets/workshop/concept-read-paper-skill/_concept-read-paper-skill-web.md >}}
+
+::: {.visual-note}
+The skill gives every answer the same shape, with a verbatim quote per claim. A quote the check can't find is caught,
+and that is how a claim the paper never made shows up.
+:::
+
+````
+You: What phase-gradient method does muller_2018 use, and on what data?
+````
+
+The agent reads the relevant sections (`biblio fulltext <key> --grep "phase gradient"`, `--section`, `--lines`),
+writes the claims with quotes to `answers/muller_2018_CorticalTravelling-method.md`, and runs:
+
+```bash
+biblio quotes check answers/muller_2018_CorticalTravelling-method.md --text muller_2018_CorticalTravelling
+```
+
+until every quote is `exact`. The reply is the checked file. A skill makes the procedure repeatable; it does not make
+the answer true, so read the quotes that matter to you.
+
+## 5. Evidence for you, citations for the reader
+
+A file and an exact quote tell you where the evidence is. A citation key (`[@muller_2018_CorticalTravelling]`) tells
+the reader, and the render resolves it from the compiled bibliography.
+
+{{< include ../assets/workshop/concept-evidence-chain/_concept-evidence-chain-web.md >}}
+
+::: {.visual-note}
+Both links can be checked: `biblio quotes check` checks the quote against the paper, and the render checks the key
+against `.projio/render/compiled.bib`. An unknown key shows up as a warning, not as an invented paper.
+:::
+
+Rebuild the bibliography after adding papers: `biblio bibtex merge` folds `bib/srcbib/*.bib` into
+`.projio/biblio/merged.bib`, and `biblio_compile()` writes `.projio/render/compiled.bib`, the one file Quarto,
+pandoc and the docs site read.
+
+## Code libraries
+
+Repositories you want the agent to know about go into codio's registry:
+
+```bash
+codio add-urls https://github.com/neurodsp-tools/neurodsp https://github.com/mne-tools/mne-python
+```
+
+The agent's equivalent is `codio_add_urls(urls=[...])`. codio reads each repository's language, license and
+description and records it in `.projio/codio/`; `codio_discover("<capability>")` and `codio_get(name)` query it later.
+codio is pre-alpha; see [Shared Code Library](shared-codelib.qmd).
+
+## A batch at once
+
+For many papers, the `biblio-batch-curate` skill runs the whole path for exactly those papers: add them, fetch the
+open-access PDFs, run docling and GROBID as background jobs, compile the bibliography and register the texts for
+search.
+
+## Next steps
+
+- [Semantic Search Pipeline](search-pipeline.qmd): search the converted papers by words, then by meaning
+- [Research Grand Routine](grand-routine.qmd): use the papers to ground an analysis idea
+
+::: {.foot}
+The habit on this page is adapted from [The Agentic Research Workflow](https://arashshahidi1997.github.io/agentic-workshop/course/ground/), a hands-on course on the same way of working; the visuals are the course's own.
+:::

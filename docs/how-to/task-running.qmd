@@ -1,0 +1,108 @@
+---
+title: "Run tasks: the CLI and pixi"
+description: "Where a projio project's environments, tasks and commands live, and how projio picks pixi, a bare command or legacy conda."
+---
+
+A projio project has no task runner of its own. Each job has one place:
+
+| Job | Where | Example |
+|-----|-------|---------|
+| Environments | pixi (`pixi.toml`) | `pixi install`, `pixi run -e compute python ...` |
+| The project's own tasks | pixi `[tasks]` | `pixi run test`, `pixi run fig`, `pixi run snakemake ...` |
+| projio and notio operations | their CLIs | `projio sync`, `projio site serve`, `notio manuscript build paper --format pdf` |
+| Agent workflows | skills (and MCP tools where a shell is not enough) | see [agent interface layers](/dev/specs/agent-interface-layers/) |
+
+pixi tasks run in pixi's own cross-platform shell, so the same `pixi run` works on Linux, macOS and Windows; they
+support dependencies between tasks (`depends-on`), cached `inputs`/`outputs`, `cwd` and `env`. projio and notio are
+on PATH from the global install (`uv tool install projio`), or run them through the project env with
+`pixi run projio ...` when the project's `pixi.toml` depends on projio.
+
+## Environments: pixi, uv or conda?
+
+Give each project its own environment, built from a manifest and pinned by a lock file, so that everyone who runs
+`pixi install` gets the same packages.
+
+{{< include ../assets/workshop/concept-environments/_concept-environments-web.md >}}
+
+::: {.visual-note}
+A tool on your machine fetches packages from a store and pins them in a lock file. In a projio project that tool is
+pixi: `pixi.toml` says what you ask for, `pixi.lock` records what you get, on every platform.
+:::
+
+A **tool** (on your machine) fetches packages from a **store** (in the cloud): conda-forge and bioconda carry any
+language; PyPI carries Python.
+
+| | pixi | uv | conda / mamba |
+|---|---|---|---|
+| Stores | conda channels + PyPI | PyPI (+ git, URLs, paths) | conda channels |
+| Languages | any (Python, R, compilers, `git-annex`) | Python | any |
+| Lock file | `pixi.lock`, every platform | `uv.lock` | none by default |
+| Tasks | `[tasks]` → `pixi run <task>` | `uv run <command>` | none |
+
+A pure-Python project can get by with uv. Anything else, or Windows, macOS and Linux from one file, calls for
+pixi; pixi uses uv inside for its PyPI packages.
+
+projio uses each for one job: **pixi** for project environments (`projio init` writes a `pixi.toml`), **uv** for
+global command-line tools (`uv tool install projio`), and **conda** only for older projects that still have it.
+
+### How projio picks a runner
+
+When projio shells out to a compute tool (snakemake for `pipeio_run`, pandoc for manuscripts, quarto for
+reports), it resolves the runner in this order:
+
+1. `code.runner` in `.projio/config.yml`: `pixi`, `conda` or `none`
+2. a `pixi.toml` in the project root: **pixi**, so commands run as `pixi run [-e <env>] <cmd>`
+3. a legacy `code.conda_prefix`: **conda**, so commands run as `conda run -n <env> <cmd>`
+4. otherwise **none**: the bare command from PATH (a `uv tool` or `pixi global` install)
+
+```yaml
+# .projio/config.yml
+code:
+  runner: pixi        # "pixi" | "conda" (legacy) | "none"; auto-detected if omitted
+  envs:
+    default: ""       # pixi environment name (empty: pixi's default env)
+```
+
+Conda is kept for compatibility and is never chosen by default.
+
+## What can I do in this project?
+
+```bash
+projio tasks
+```
+
+prints the routine commands for this project: sync, status, the site, and one group per manuscript and master
+document that exists, e.g.
+
+```
+projio sync                                     # synchronize project metadata, skills and indexes
+projio site serve                               # serve the documentation site locally
+notio manuscript build paper --format pdf       # manuscript 'paper' to PDF
+```
+
+`pixi task list` shows the project's own tasks; `projio --help` and `notio --help` show everything else.
+
+## Remotes, siblings and saving
+
+Setting up DataLad siblings (GitHub, GitLab, RIA), checking credentials and saving and pushing are procedures with
+decisions in them, not menu items: the `projio-remotes` skill walks an agent (or you) through them with the
+preview-first `projio sibling ...` commands (see [Manage DataLad siblings](siblings.qmd)).
+
+## New and existing projects
+
+- `projio init` scaffolds a `pixi.toml` (a package gets an editable install of itself and a `dev` feature with
+  `test`, `build`, `check`) and no task file.
+- A project that already has a `Makefile` keeps it: projio still regenerates `.projio/projio.mk` for it
+  (`code.task_runner: make`, chosen automatically). That path is Unix/macOS only and is deprecated. To move off it,
+  put the targets you use into pixi `[tasks]` (`save` and `push` become `datalad save` / `datalad push`, or the
+  `projio-remotes` skill), then delete the `Makefile` and `.projio/projio.mk`.
+
+## Why not make or go-task
+
+`make` does not run on Windows without extra tooling. A generated go-task menu was tried (2026-09/10): it held four
+aliases of `projio` commands, and agents ran `pixi run` about 2,700 times against 37 `task` calls in the same
+period. pixi already gives cross-platform tasks; the CLI is the menu.
+
+::: {.foot}
+The pixi, uv or conda comparison on this page is adapted from [The Agentic Research Workflow](https://arashshahidi1997.github.io/agentic-workshop/course/extend/cheatsheet.html), a hands-on course on the same way of working; the visuals are the course's own.
+:::

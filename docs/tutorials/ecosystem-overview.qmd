@@ -1,0 +1,214 @@
+---
+title: "Ecosystem Overview"
+description: "Install projio with its ecosystem packages, activate them in a workspace, connect the MCP server and check that each one answers."
+---
+
+This tutorial installs the projio ecosystem, activates its packages in a workspace, connects the MCP server and checks that each package answers.
+It assumes the tools from [Get started](../get-started.qmd) are installed.
+
+## Platform support
+
+| Platform | Support | Notes |
+|----------|---------|-------|
+| **Linux** | Full | Primary development platform |
+| **macOS** | Full | |
+| **Windows** | Core | Use Git Bash for every command. The MCP server, notes, bibliography, search and docs work. Pipeline execution (`pipeio run`) and DataLad need WSL. |
+
+## Step 1: Install
+
+projio and its packages install as one command-line tool with uv:
+
+```bash
+uv tool install "projio[all]"
+```
+
+`projio[all]` pulls in:
+
+| Package | PyPI name | Domain | Status |
+|---------|-----------|--------|--------|
+| projio | `projio` | Workspace, CLI, MCP server, skills | alpha |
+| biblio | `biblio-tools` | Papers into checkable full text: bibliography, docling and GROBID extraction, quotes | beta |
+| notio | `notio` | Notes and the project log | alpha |
+| pipeio | `pipeio` | Snakemake flows, notebooks, contracts | alpha |
+| indexio | `indexio` | Search by meaning over project sources | alpha |
+| codio | `codio-tools` | Library registry and code reuse discovery | pre-alpha, on trial |
+| figio | `figio-tools` | Figure composition from a YAML spec | pre-alpha, parked |
+
+codio and figio are installed with `[all]` but are not in active development: codio is on a trial in one project before a decision to narrow, fold or archive it ([decision](/dev/specs/codio-decision/)), and figio is parked with no new features ([decision](/dev/specs/figio-decision/)).
+Use them only if your project needs them.
+
+To install less:
+
+```bash
+uv tool install projio                      # core only: workspace, site tools, MCP server
+uv tool install "projio[biblio,notio]"      # core + bibliography + notes
+```
+
+`pip install "projio[all]"` into an environment of your own works too.
+Project code and pipelines do not run in this tool environment; they run in the project's pixi environment (`pixi.toml`).
+
+## Step 2: Initialize the workspace
+
+From your project root (a Git repository):
+
+```bash
+projio init .
+```
+
+This writes `.projio/config.yml`, `.projio/packages.yml`, `pixi.toml`, the managed `.gitignore` block and `docs/index.md` (plus a legacy `mkdocs.yml` if no other site framework is found).
+Use `--kind tool` for a Python package and `--kind study` for a research study; the [Quickstart](quickstart.qmd) shows what each adds.
+
+## Step 3: Activate packages
+
+A profile activates a set in one step:
+
+```bash
+projio init . -c research    # notio, biblio, indexio
+projio init . -c full        # every package, including codio and figio
+```
+
+Or one at a time:
+
+```bash
+projio add notio
+projio add biblio
+projio add indexio
+projio add pipeio
+```
+
+Each package keeps its project state under `.projio/<package>/`:
+
+```
+your-project/
+├── .projio/
+│   ├── config.yml         # projio config
+│   ├── packages.yml       # active packages
+│   ├── notio/templates/   # note templates
+│   ├── biblio/            # biblio.yml, tag vocabulary
+│   ├── indexio/           # config.yaml (sources and stores)
+│   └── pipeio/            # registry.yml, flow templates
+├── bib/                   # papers: srcbib/ (BibTeX), articles/ (PDFs)
+└── docs/
+    └── log/               # notio notes, by type
+```
+
+`projio list` shows each package as enabled and installed, or not.
+
+## Step 4: Connect Claude Code
+
+```bash
+projio add claude    # .mcp.json, .claude/settings.json, CLAUDE.md
+projio sync          # copy the skills into .claude/skills/
+```
+
+`.mcp.json` starts the server with the Python projio is installed in and sets `PROJIO_ROOT` to the project:
+
+```json
+{
+  "mcpServers": {
+    "projio": {
+      "command": "/path/to/projio/bin/python3",
+      "args": ["-m", "projio.mcp.server"],
+      "env": { "PROJIO_ROOT": "/path/to/your/project" }
+    }
+  }
+}
+```
+
+If you reinstall projio somewhere else, `projio mcp-config --yes` rewrites the entry (without `--yes` it only previews).
+`.claude/settings.json` pre-approves the projio tools; [Agent Safety & Permissions](../explanation/agent-safety.qmd) explains the model and how to narrow it.
+
+## Step 5: Verify
+
+Start Claude Code in the project root. `/mcp` should list `projio` as connected. Then ask for an overview:
+
+```
+You: Call ecosystem_status and project_context.
+```
+
+`ecosystem_status()` reports which packages are installed and configured; `project_context()` returns the project name, key paths, config and the code tiers.
+
+Check each active package with one read-only call:
+
+| Package | Ask | Tool |
+|---------|-----|------|
+| notio | "List recent notes." | `note_list()` |
+| notio | "What note types are configured?" | `note_types()` |
+| biblio | "What is the state of the bibliography?" | `biblio_status()` |
+| indexio | "List the indexed corpora." | `corpus_list()` |
+| pipeio | "List the pipeline flows." | `pipeio_flow_list()` |
+
+From the command line:
+
+```bash
+projio status    # project, ecosystem and git status
+```
+
+## What each package provides
+
+### biblio: literature
+
+biblio turns papers into full text an agent can read and quote.
+It is CLI-first: `biblio add` (a DOI or Zotero), `biblio docling` and `biblio grobid` (extraction), `biblio fulltext` (read a held paper), `biblio quotes` (check quotes against the papers).
+The skills `paper-text` and `literature-sourcing` carry the usual workflows, and a handful of MCP tools (`paper_lookup`, `biblio_status`, `biblio_job`, `biblio_ingest`, `biblio_compile`) cover what an agent needs mid-session.
+
+### notio: notes
+
+Templated markdown notes with frontmatter, under `docs/log/<type>/`:
+
+```bash
+notio idea --title "New analysis approach"
+notio note meeting --title "Lab meeting"
+notio toc --all    # rebuild the log indexes
+```
+
+The default types are idea, issue, task, meeting and result. Agents use `note_create`, `note_search` and `note_read`.
+
+### pipeio: pipelines
+
+Snakemake flows, their notebooks and their outputs:
+
+```bash
+pipeio flow list          # all flows
+pipeio registry scan      # discover flows on disk
+pipeio registry validate  # check the registry
+```
+
+Agents start with the `pipeio-guide` skill and tools such as `pipeio_flow_list`, `pipeio_mod_list` and `pipeio_target_paths`.
+
+### indexio: search by meaning
+
+```bash
+indexio build    # chunk and embed the configured sources
+```
+
+Then `rag_query("travelling wave methods")` returns ranked passages with their sources.
+Search by meaning finds passages that do not share your words; for an exact name or phrase, plain `grep` is faster and more reliable.
+
+### codio and figio
+
+codio keeps a registry of libraries (`codio list`, `codio discover`) and managed mirrors of reference code. figio builds a composed figure from a FigureSpec YAML.
+Both are pre-alpha; see their status above.
+
+### Skills
+
+Skills are written workflows the agent loads when a request matches their description. `projio sync` installs them into `.claude/skills/`. A few to start with:
+
+| Skill | Use it to |
+|-------|-----------|
+| `projio-orient` | get a tour of an unfamiliar workspace and next steps |
+| `session-wrap` | end a session: commit, write a handoff, update memory |
+| `analysis-log`, `analysis-orientation` | record findings and see where each analysis thread stands |
+| `paper-text`, `literature-sourcing` | read a paper; back a claim with a checked quote |
+| `pipeio-flow-create` | scaffold a new pipeline flow |
+| `projio-remotes` | set up DataLad siblings and push |
+
+`projio skill list` shows every skill available in the project; projects add their own in `.projio/skills/`, which override the shipped ones by name.
+The [skills reference](/dev/reference/skills/) lists them all.
+
+## Next steps
+
+- [Project Setup Workflow](project-setup.qmd): a full bootstrap with DataLad siblings
+- [Agent-Driven Ingestion](agent-ingestion.qmd): bring papers in through the agent
+- [Note-Driven Workflow](note-workflow.qmd): create, search and manage notes
+- [Semantic Search Pipeline](search-pipeline.qmd): build and query a project corpus

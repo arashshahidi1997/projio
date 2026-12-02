@@ -1,0 +1,31 @@
+---
+title: "Tutorials"
+description: "Walkthroughs that take you through the workflow with projio, one habit at a time."
+---
+
+Each tutorial takes you through one part of the [workflow](../workflow.qmd) in your own project.
+New to the tools? Start with [Get started](../get-started.qmd).
+
+## Start
+
+- [Quickstart](quickstart.qmd): create a workspace, connect Claude Code, check that the agent sees the project
+- [Ecosystem overview](ecosystem-overview.qmd): install the ecosystem packages and check each one
+- [Project setup](project-setup.qmd): a workspace where every session starts where the last one ended
+
+## Explore and consolidate
+
+- [Marimo notebooks](marimo-notebooks.qmd): explore in a reactive notebook with an agent at your side
+- [Your first pipeline](pipeline.qmd): from a script that works to a Snakemake flow with pipeio
+- [Shared code](shared-codelib.qmd): promote what earns it, from notebook to library
+
+## Ground
+
+- [Literature and code ingestion](agent-ingestion.qmd): convert papers once, read them with a skill
+- [Semantic search](search-pipeline.qmd): grep first, then search by meaning, and know when each misses
+- [The research loop](grand-routine.qmd): decide, ground, plan, investigate, interpret
+
+## Across sessions
+
+- [Notes](note-workflow.qmd): ideas, issues, tasks, decisions and handoffs as dated notes
+- [Agent orchestration](agent-orchestration.qmd): subagents, briefs, and a reviewer in a fresh context
+- [Site and docs](site-workflow.qmd): write the docs as plain text and render them with Quarto

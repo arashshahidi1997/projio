@@ -1,0 +1,142 @@
+---
+title: "Note-Driven Workflow"
+description: "Keep ideas, issues, tasks, decisions and handoffs as dated notio notes that you and an agent can find again."
+---
+
+A project gets asked the same few questions over and over: what are the rules, what changed, why was it done this
+way, what happened, where do things stand. Each question should have one obvious home, so you and the agent know
+where to look and where to write. This tutorial covers the part notio keeps: dated notes under `docs/log/`, created
+and searched through the `notio` CLI or projio's MCP tools.
+
+{{< include ../assets/workshop/concept-project-memory/_concept-project-memory-web.md >}}
+
+::: {.visual-note}
+In a projio project the rules live in `CLAUDE.md`, what changed in the git log, and the dated record in notio notes:
+ideas, issues, tasks, decisions and session handoffs. Where an analysis stands lives in its thread's state doc
+(`docs/analysis/<thread>/index.md`, kept by the `analysis-log` skill).
+:::
+
+## Prerequisites
+
+- A projio workspace with notio active: `projio add notio` writes the default templates to `.projio/notio/templates/`
+- For the MCP route, the server configured and permissions set: `projio add claude` (see
+  [Agent Safety & Permissions](../explanation/agent-safety.qmd))
+
+## Note types
+
+notio ships five note types: `idea`, `issue`, `task`, `meeting` and `result`. Each is a template in
+`.projio/notio/templates/` and a folder in `docs/log/`. Ask the agent which types the project has; it calls
+`note_types()` and gets each type's mode, template and file name pattern.
+
+Add a type by declaring it in `notio.toml` at the project root and putting its template next to the others. This is
+how a project gets `handoff` notes (the ones `session-wrap` writes) and `decision` records:
+
+```toml
+# notio.toml: types beyond notio's defaults
+[types.handoff]
+mode = "event"
+template = "handoff.md"
+filename = "handoff-{owner}-{timestamp}.md"
+toc_keys = ["title", "status", "branch"]
+
+[types.decision]
+mode = "event"
+template = "decision.md"
+filename = "decision-{owner}-{timestamp}.md"
+toc_keys = ["title", "status"]
+```
+
+`event` types get one note per occurrence. The template is a Markdown file with YAML frontmatter and `${title}`,
+`${date}`, `${timestamp}` placeholders.
+
+## Capture an idea, an issue or a task
+
+From the command line:
+
+```bash
+notio idea --title "Batch processing for corpus updates"
+notio issue --title "indexio build fails on large corpora"
+notio task --title "Implement batch corpus update" --refs '[{"note": "idea-arash-20260318-143022"}]'
+```
+
+Or ask the agent:
+
+````
+You: Create an idea note titled "Batch processing for corpus updates".
+````
+
+The agent calls `note_create(note_type="idea", title="Batch processing for corpus updates")`, which returns the new
+note's path, for example `docs/log/idea/idea-arash-20260318-143022.md`. `note_create` also takes `body` and
+`frontmatter`, so the agent can fill the note in one call instead of reading and rewriting the template.
+
+The `idea-capture` skill does this with more care: it searches for related ideas first, then fills the problem,
+success criteria, expected output and next step.
+
+## Record a decision, and supersede it
+
+Write each decision once, with its context and consequences. When you change your mind, write a new record that
+points to the old one, and mark the old one superseded. The old record stays, so the history of why stays readable.
+
+{{< include ../assets/workshop/concept-decision-records/_concept-decision-records-web.md >}}
+
+::: {.visual-note}
+A decision record is never rewritten. In notio that is a new `decision` note whose `refs` point to the one it
+replaces, plus a status change on the old note.
+:::
+
+````
+You: We now load recordings lazily. Write a decision note that supersedes
+     decision-arash-20260301-101500, and mark that one superseded.
+````
+
+The agent calls `note_create(note_type="decision", title=..., body=..., frontmatter={"refs": [{"note": "decision-arash-20260301-101500"}]})`
+and then `note_update(path="docs/log/decision/decision-arash-20260301-101500.md", fields={"status": "superseded"})`.
+`note_update` merges the given fields into the frontmatter and keeps the rest.
+
+Decisions made inside an analysis thread (which window, which threshold) go into that thread's state doc as `D` items
+instead; the `analysis-log` skill writes them.
+
+## Find notes again
+
+| You want | MCP tool | CLI or shell |
+|---|---|---|
+| the most recent notes of a type | `note_list(note_type="issue")`, `note_latest("handoff")` | `ls -t docs/log/issue/` |
+| one note by its id | `note_read(note_id="20260318-143022")`, `note_resolve(...)` | `ls docs/log/*/*20260318-143022*` |
+| an exact word or name | | `grep -rl "lazy load" docs/log/` |
+| notes about a topic in other words | `note_search(query="corpus indexing", k=5)` | |
+
+`note_search` searches by meaning through indexio, so it needs a built index (see
+[Semantic Search Pipeline](search-pipeline.qmd)). For a name, an id or an exact phrase, `grep` is faster and
+does not miss.
+
+## Keep the indexes current
+
+Each type folder has an `index.md` listing its notes. Regenerate them after adding notes by hand:
+
+```bash
+notio toc --all
+```
+
+The agent's equivalent is `notio_reindex()`.
+
+## Session handoffs
+
+At the end of a session, the `session-wrap` skill commits the session's work and writes a handoff note: what shipped,
+what is in flight, what is broken, and a one-line kickoff that points at the note by its id. The next session reads
+it (`note_resolve` with that id) and continues. [Project Setup Workflow](project-setup.qmd) shows the routine.
+
+## Issues on GitHub or GitLab
+
+A note can become a platform issue and back: `note_promote(note_path)` opens an issue from the note and records the
+link in its frontmatter, `note_capture(remote)` turns an issue into a local note, and `note_pull(note_path)` fetches new
+comments. The CLI commands are `notio promote`, `notio capture` and `notio pull`.
+
+## Next steps
+
+- [Project Setup Workflow](project-setup.qmd): the session routine around these notes
+- [Semantic Search Pipeline](search-pipeline.qmd): index the notes so `note_search` works
+- [Research Grand Routine](grand-routine.qmd): ideas, result notes and analysis threads in the research loop
+
+::: {.foot}
+The visuals on this page are from [The Agentic Research Workflow](https://arashshahidi1997.github.io/agentic-workshop/course/organize/); they are the course's own.
+:::

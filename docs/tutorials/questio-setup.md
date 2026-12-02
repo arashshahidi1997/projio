@@ -321,5 +321,5 @@ With questio set up, you can:
 
 - [Questio Explanation](../explanation/questio.md) — architecture, data model, workflow loops
 - [Design Spec](../specs/research-orchestration/design.md) — full design with open questions
-- [Note-Driven Workflow](note-workflow.md) — how notio notes work (questio builds on this)
-- [Grand Routine](grand-routine.md) — the broader exploration-to-production research workflow
+- [Note-Driven Workflow](https://arashshahidi1997.github.io/projio/tutorials/note-workflow.html) — how notio notes work (questio builds on this)
+- [Grand Routine](https://arashshahidi1997.github.io/projio/tutorials/grand-routine.html) — the broader exploration-to-production research workflow

@@ -1,0 +1,126 @@
+---
+title: "Agent Orchestration"
+description: "Work with subagents and fresh sessions in a projio project: the context budget, delegating with a brief, a reviewer in a fresh context, and handing over to the next session."
+---
+
+One agent session has one context window, and everything the agent reads or writes in the session spends it.
+This tutorial is about the moments to hand work to a subagent or to a fresh session instead, and which projio pieces help when you do.
+The short list of habits, each with its reason and source, is on [Working with an agent](../explanation/working-with-an-agent.qmd); this page puts them to work in a project.
+
+## Prerequisites
+
+- A projio workspace with Claude Code connected ([Quickstart](quickstart.qmd))
+- The skills installed (`projio sync`)
+
+## The context window is a budget
+
+{{< include ../assets/workshop/concept-context-budget-r2/_concept-context-budget-web.md >}}
+
+::: {.visual-note}
+Some things sit in the context for the whole session, others enter only when a task needs them, and a subagent spends a budget of its own.
+What you keep always loaded is paid for on every turn.
+:::
+
+In a projio project, the parts that are always loaded are:
+
+- **`CLAUDE.md`.** Keep it to rules a newcomer could not read from the project. `projio add claude` writes a first version; prune it rather than letting it grow.
+- **Skill descriptions.** The name and description of every installed skill are in the context; a skill's full instructions load only when a request matches it. That is why a long routine belongs in a skill and not in `CLAUDE.md`.
+- **MCP tool descriptions.** Each projio tool's name and description is loaded. Deprecated groups stay out unless the project opts in, and a second projio server entry (for a shared lab project, say) can load only what it is for with `PROJIO_MCP_TOOLS` (for example `"biblio,rag"`); see the [configuration reference](/dev/reference/configuration/).
+
+Within a session, `/compact <focus>` keeps going with a summary, and `/clear` or a new session starts clean.
+Prefer the clean start when the next task is a different one.
+
+## Subagents: split the work, not the context
+
+{{< include ../assets/workshop/concept-subagents-r2/_concept-subagents-web.md >}}
+
+::: {.visual-note}
+Independent questions can go to subagents that work in parallel, each in its own context, and hand back a short summary.
+The main session keeps its budget for the decision, at the price of more tokens and more results to check.
+:::
+
+A typical case is the search before a decision.
+Say you are choosing between two methods for an analysis, and three questions are independent of each other:
+
+| Question | A subagent would use |
+|----------|----------------------|
+| What do the papers we hold say about each method? | the `paper-text` and `literature-sourcing` skills, `biblio fulltext` |
+| Does the project or a registered library already implement either one? | `grep` over `code/`, `codio_discover` if codio is active |
+| What did we decide or try before? | `note_search`, the analysis thread docs under `docs/analysis/` |
+
+A subagent started in the project has the same projio MCP tools and skills as the main session unless its definition restricts them.
+Each one reads widely and returns a page; the main session reads three pages instead of thirty files.
+
+Start simple. Most tasks need one session, and a question that depends on another's answer cannot run in parallel.
+
+## Delegate with a brief
+
+The brief is all the subagent knows. Give it four things:
+
+1. **Objective:** the question, and what the answer is for.
+2. **Output format:** what to return, and how long (a table, a list of file paths, a verdict with evidence).
+3. **Tools and sources:** where to look and with what, and what you have already ruled out.
+4. **Boundaries:** what it must not do (edit files, commit, fetch new papers) and where the scope ends.
+
+For example:
+
+```
+Find out whether code/lib/ or code/utils/ already computes a phase gradient
+over an electrode grid. We are deciding whether to write one.
+
+Return: each candidate function with its file path, signature, and one line on
+whether it handles a 2-D grid. Under 300 words.
+
+Search code/ with grep first (phase, gradient, grid); then codio_discover if
+it finds nothing. Do not read notebooks under code/pipelines/*/notebooks/.
+
+Read-only: no edits, no commits.
+```
+
+Then check what comes back. A summary can be confident and wrong; open the two or three files it points to before you build on it.
+
+## A reviewer in a fresh context
+
+Before you call a piece of work done, have a subagent review it in a context that did not produce it: the diff against the task, or a claim against the files.
+
+```
+Review the uncommitted diff against the task in docs/log/task/task-...md.
+List gaps: requirements not met, tests that do not test the claim, files
+changed outside the scope. Do not fix anything.
+```
+
+Two cautions. A reviewer asked to find gaps usually reports some, even when the work is sound, so weigh its findings instead of chasing all of them.
+And a second agent is not independent evidence: it shares the model's habits, so two agents agreeing is a consistency check, not proof.
+
+projio ships one reviewer of this kind. biblio's `paper-scrutiny` skill (beta) breaks a paper down and then runs the `paper-attacker` agent, a read-only reviewer that reads the paper before the breakdown and attacks it; the skill then has the session check the attacker's checkable claims itself.
+`biblio skills install` copies the agent into `.claude/agents/`.
+
+## Hand over to the next session
+
+A fresh session is a subagent across time: it knows only what the project tells it.
+So end a session by writing the state back, and start the next one by reading it:
+
+- **End:** the `session-wrap` skill commits the session's work, writes a handoff note and a ready-to-paste kickoff prompt, and updates memory. Ask "let's wrap up".
+- **Start:** paste the kickoff. For an unfamiliar workspace, the `projio-orient` skill gives a tour; for a line of analysis, `analysis-orientation` says where its thread stands.
+
+## Add one mechanism when it helps
+
+| You notice | Consider | In projio |
+|------------|----------|-----------|
+| you repeat the same instructions | a skill | `projio skill new` scaffolds one in `.projio/skills/` |
+| the next session loses the thread | a handoff | `session-wrap` |
+| defects slip through | a reviewer | a fresh-context subagent; `paper-scrutiny` for papers |
+| questions are independent | parallel subagents | each with a brief |
+| the same steps rerun often | a workflow or CI | a pipeio flow, a pixi task, `projio tasks` |
+
+Most projects need only some of these; add one when you notice its row, not before.
+
+## Next steps
+
+- [Working with an agent](../explanation/working-with-an-agent.qmd): the habits, with their reasons and sources
+- [Agent Safety & Permissions](../explanation/agent-safety.qmd): what the agent may do, and what a check establishes
+- [Agent-Driven Ingestion](agent-ingestion.qmd): bring papers in through the agent
+
+::: {.foot}
+The habit on this page is adapted from [The Agentic Research Workflow](https://arashshahidi1997.github.io/agentic-workshop/course/extend/), a hands-on course on the same way of working; the visuals are the course's own.
+:::

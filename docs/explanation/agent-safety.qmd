@@ -1,0 +1,178 @@
+---
+title: "Agent Safety & Permissions"
+description: "How projio scopes what an agent can do, how to narrow the permissions, what a passing check does and does not establish, and what to check before installing someone else's skill."
+---
+
+This page covers what an agent may do in a projio workspace, how to narrow it, and how to read the checks it reports back.
+
+## Two layers of control
+
+When an MCP client (Claude Code, Codex, VS Code) works in a projio workspace, two independent layers govern what the agent can do:
+
+| Layer | Controls | Configured in |
+|-------|----------|---------------|
+| **Client permissions** | Whether the agent may call a tool without asking you | `.claude/settings.json` (Claude Code) or the client's equivalent |
+| **Server scope** | What a projio tool reads and writes | `PROJIO_ROOT` in `.mcp.json` |
+
+A tool can be allowed in the client and still be limited by the server, and the other way round.
+
+## Server scope: `PROJIO_ROOT`
+
+Every projio MCP tool takes the project root from the `PROJIO_ROOT` environment variable, which `.mcp.json` sets when Claude Code starts the server:
+
+```json
+{
+  "mcpServers": {
+    "projio": {
+      "command": "/path/to/projio/bin/python3",
+      "args": ["-m", "projio.mcp.server"],
+      "env": { "PROJIO_ROOT": "/path/to/your/project" }
+    }
+  }
+}
+```
+
+Write tools resolve their paths under this root:
+
+- `biblio_ingest` adds entries to `bib/srcbib/` under the project root
+- `note_create` and `note_update` write notes under `docs/log/`
+- `codio_add_urls` writes to `.projio/codio/`
+- `indexio_build` writes the index where the project's indexio config says
+- `datalad_save` and `datalad_push` act on the project dataset or a named subdataset
+
+## Client permissions: `projio add claude`
+
+`projio add claude` writes `.claude/settings.json` with pre-approved tools, with `Edit` and `Write` scoped to the project root. An abridged example:
+
+```json
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Edit(/path/to/your/project/**)",
+      "Write(/path/to/your/project/**)",
+      "Bash(git:*)",
+      "Bash(python:*)",
+      "Bash(pytest:*)",
+      "mcp__projio__*"
+    ]
+  }
+}
+```
+
+The file carries the same list under `allowedTools` as well; Claude Code auto-approves an MCP wildcard only when it is in both.
+`projio claude permissions-sync` refreshes the list from the project config, the codio registry and `.mcp.json`.
+
+The `mcp__projio__*` wildcard lets the agent call any projio tool without asking. The reasoning:
+
+1. **The server is project-scoped**: its tools act on `PROJIO_ROOT`.
+2. **The tools are structured**: they take typed parameters (DOIs, citekeys, flow names), not arbitrary shell commands.
+3. **The server is your own tooling**: projio runs from your installation, not from a third-party service.
+
+It is the same trust you give `Bash(git:*)`.
+
+## Granular permissions
+
+To auto-approve reading but be asked before writes, replace the wildcard with the read tools you use. For example:
+
+```json
+{
+  "permissions": {
+    "allow": [
+      "mcp__projio__project_context",
+      "mcp__projio__ecosystem_status",
+      "mcp__projio__agent_instructions",
+      "mcp__projio__skill_read",
+      "mcp__projio__rag_query",
+      "mcp__projio__corpus_list",
+      "mcp__projio__paper_lookup",
+      "mcp__projio__biblio_status",
+      "mcp__projio__note_list",
+      "mcp__projio__note_read",
+      "mcp__projio__note_search",
+      "mcp__projio__pipeio_flow_list",
+      "mcp__projio__pipeio_flow_status",
+      "mcp__projio__pipeio_mod_list",
+      "mcp__projio__pipeio_target_paths",
+      "mcp__projio__pipeio_run_status",
+      "mcp__projio__git_status",
+      "mcp__projio__datalad_status",
+      "mcp__projio__site_detect",
+      "mcp__projio__site_list"
+    ]
+  }
+}
+```
+
+The agent then asks before tools that write or run something, such as `biblio_ingest`, `biblio_job`, `note_create`, `note_update`, `indexio_build`, `datalad_save`, `datalad_push`, `pipeio_run`, `pipeio_nb_exec`, `report_build` and `site_build`.
+The [MCP tools reference](/dev/reference/mcp-tools/) lists every tool.
+
+## What the projio server does not do
+
+Even with `mcp__projio__*` allowed, the projio MCP server has:
+
+- no tool that runs an arbitrary shell command; tools that run programs run fixed ones (Snakemake for `pipeio_run`, Quarto for `report_build`, the site framework for `site_build`, DataLad for `datalad_*`)
+- no general network access; tools reach the network only as part of their task (OpenAlex and open-access fetches in biblio, `datalad_push` to a configured sibling)
+
+Some tools stop or unregister without deleting: `pipeio_flow_deregister` removes a flow's registry entry and leaves its code and data on disk, and `pipeio_run_kill` stops a running job without deleting its outputs.
+
+These limits are the server's. Claude Code's own tools (Bash, Edit, Write) are governed by the client permissions above.
+
+## What a passing check establishes
+
+Permissions decide what the agent may do. The next question is what to believe when it reports that something works.
+
+{{< include ../assets/workshop/concept-verification/_concept-verification-web.md >}}
+
+::: {.visual-note}
+A passing check answers only the question it asked.
+When the agent says "done, the tests pass", ask which of three kinds of check it ran.
+:::
+
+| Kind | Question | Example in a projio project |
+|------|----------|-----------------------------|
+| **It ran** | Did the code execute without error? | `pipeio_run` finished; the test suite passed; `quarto render` exited 0 |
+| **The method fits** | Does the method do the right thing for this data? | the analysis recovers a known effect in simulated data, and finds nothing in a null |
+| **The claim holds** | Does the evidence support what we say? | each number in the summary traces to an output file; each quote passes `biblio quotes check` |
+
+A passing test answers the first question only. Ask the agent for the evidence for the other two, or give them to a reviewer in a fresh context (see [Agent Orchestration](../tutorials/agent-orchestration.qmd)).
+[Working with an agent](working-with-an-agent.qmd) has the related habits.
+
+## Before you install someone else's skill
+
+A skill is instructions the agent follows, often with scripts it runs. Installing one extends what the agent will do in your project.
+
+::: {.callout-warning}
+## Before you install someone else's Skill
+> "We recommend installing skills only from trusted sources. When installing a skill from a
+> less-trusted source, thoroughly audit it before use."
+
+Source: [Anthropic, Agent Skills](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills)
+:::
+
+Read the `SKILL.md` and every script it ships before you put it in `.projio/skills/` or `.claude/skills/`, the same way you would read a script before running it.
+
+## Recommendations
+
+| Scenario | Permission |
+|----------|------------|
+| Personal research project, single user | `mcp__projio__*` |
+| Shared repository, several contributors | an explicit read-only list; ask for writes |
+| CI or automated pipelines | no MCP permissions; call the CLIs directly |
+
+## Setup commands
+
+```bash
+projio add claude                         # .claude/settings.json, .mcp.json, CLAUDE.md
+projio mcp-config -C . --yes              # write or update the projio entry in .mcp.json
+projio claude -C . permissions-sync       # refresh permissions from config, codio and .mcp.json
+```
+
+`projio add claude` skips files that already exist. `projio mcp-config` previews without `--yes`, and with it merges the projio entry into an existing `.mcp.json`.
+`permissions-sync` (`update-permissions` runs the same sync) is safe to rerun: it scopes `Edit` and `Write` to the project root and adds the MCP wildcards and read paths the project needs.
+
+::: {.foot}
+The verification kinds and the skill warning on this page are adapted from [The Agentic Research Workflow](https://arashshahidi1997.github.io/agentic-workshop/course/extend/cheatsheet.html), a hands-on course on the same way of working; the visual is the course's own.
+:::

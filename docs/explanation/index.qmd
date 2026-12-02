@@ -1,0 +1,14 @@
+---
+title: "Explanation"
+description: "Why projio works the way it does."
+---
+
+- [Working with an agent](working-with-an-agent.qmd): the habits that keep an agent useful, and why
+- [Workspace architecture](workspace-architecture.qmd): the repository as the primary unit of knowledge
+- [Ecosystem](ecosystem.qmd): what projio owns, what each package owns, how mature each is
+- [Ecosystem architecture](architecture.qmd): packages, the MCP server, skills and conventions
+- [Package integration](package-integration.qmd): how each package finds its root and state
+- [Delegation model](delegation-model.qmd): engineering versus science, and who owns what
+- [Search before creation](search-before-creation.qmd): search first, and why no single search is enough
+- [Agent safety and permissions](agent-safety.qmd): what an agent may do, and what a check establishes
+- [VS Code extension](vscode-extension.qmd): the prototype extension, and VS Code without it

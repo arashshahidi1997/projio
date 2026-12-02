@@ -25,6 +25,41 @@ project:
     # A page moved from MkDocs is added here, and to the navbar below, once it is
     # ported and reviewed; it then leaves mkdocs.yml's nav in the same change.
     - index.qmd
+    # WFLOW: the workflow, get started, and the tutorials/how-to/explanation pages ported from MkDocs.
+    - workflow.qmd
+    - get-started.qmd
+    - tutorials/index.qmd
+    - tutorials/quickstart.qmd
+    - tutorials/ecosystem-overview.qmd
+    - tutorials/project-setup.qmd
+    - tutorials/marimo-notebooks.qmd
+    - tutorials/pipeline.qmd
+    - tutorials/shared-codelib.qmd
+    - tutorials/agent-ingestion.qmd
+    - tutorials/search-pipeline.qmd
+    - tutorials/grand-routine.qmd
+    - tutorials/note-workflow.qmd
+    - tutorials/agent-orchestration.qmd
+    - tutorials/site-workflow.qmd
+    - how-to/index.qmd
+    - how-to/init.qmd
+    - how-to/mcp.qmd
+    - how-to/task-running.qmd
+    - how-to/dev-environment.qmd
+    - how-to/siblings.qmd
+    - how-to/site.qmd
+    - how-to/build-a-report.qmd
+    - how-to/skills-without-projio.qmd
+    - explanation/index.qmd
+    - explanation/working-with-an-agent.qmd
+    - explanation/workspace-architecture.qmd
+    - explanation/ecosystem.qmd
+    - explanation/architecture.qmd
+    - explanation/package-integration.qmd
+    - explanation/delegation-model.qmd
+    - explanation/search-before-creation.qmd
+    - explanation/agent-safety.qmd
+    - explanation/vscode-extension.qmd
     # Handbook (HBOOK): published chapters only; drafts stay in docs/handbook/ as .md.
     - handbook/index.qmd
     - handbook/00-frame/why-this-stack.qmd
@@ -63,16 +98,18 @@ website:
     left:
       - text: "Home"
         href: index.qmd
+      - text: "The workflow"
+        href: workflow.qmd
       - text: "Get started"
-        href: /dev/tutorials/quickstart/
+        href: get-started.qmd
       - text: "Docs"
         menu:
           - text: "Tutorials"
-            href: /dev/tutorials/
+            href: tutorials/index.qmd
           - text: "How-to guides"
-            href: /dev/how-to/
+            href: how-to/index.qmd
           - text: "Explanation"
-            href: /dev/explanation/
+            href: explanation/index.qmd
           - text: "Reference"
             href: /dev/reference/
           - text: "Handbook"
@@ -95,6 +132,53 @@ website:
         href: https://pypi.org/project/projio/
 
   sidebar:
+    - id: tutorials
+      title: "Tutorials"
+      style: docked
+      contents:
+        - tutorials/index.qmd
+        - tutorials/quickstart.qmd
+        - tutorials/ecosystem-overview.qmd
+        - tutorials/project-setup.qmd
+        - tutorials/marimo-notebooks.qmd
+        - tutorials/pipeline.qmd
+        - tutorials/shared-codelib.qmd
+        - tutorials/agent-ingestion.qmd
+        - tutorials/search-pipeline.qmd
+        - tutorials/grand-routine.qmd
+        - tutorials/note-workflow.qmd
+        - tutorials/agent-orchestration.qmd
+        - tutorials/site-workflow.qmd
+
+    - id: how-to
+      title: "How-to guides"
+      style: docked
+      contents:
+        - how-to/index.qmd
+        - how-to/init.qmd
+        - how-to/mcp.qmd
+        - how-to/task-running.qmd
+        - how-to/dev-environment.qmd
+        - how-to/siblings.qmd
+        - how-to/site.qmd
+        - how-to/build-a-report.qmd
+        - how-to/skills-without-projio.qmd
+
+    - id: explanation
+      title: "Explanation"
+      style: docked
+      contents:
+        - explanation/index.qmd
+        - explanation/working-with-an-agent.qmd
+        - explanation/workspace-architecture.qmd
+        - explanation/ecosystem.qmd
+        - explanation/architecture.qmd
+        - explanation/package-integration.qmd
+        - explanation/delegation-model.qmd
+        - explanation/search-before-creation.qmd
+        - explanation/agent-safety.qmd
+        - explanation/vscode-extension.qmd
+
     - id: handbook
       title: "Handbook"
       style: docked

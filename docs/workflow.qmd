@@ -1,0 +1,161 @@
+---
+title: "The workflow"
+subtitle: "From a first notebook to a project anyone can continue, in eleven pictures"
+description: "The agentic research workflow that projio supports, one step per visual: explore, ground, organize, and work with an agent across sessions, each step linked to the page that does it with projio."
+toc: true
+toc-depth: 2
+css: assets/home.css
+---
+
+::: {.hero-q}
+Could someone, or a fresh agent, continue your project without you?
+:::
+
+That is the test this page keeps coming back to.
+Each step below is one habit: a picture, two sentences on what it says, and the part of projio that carries it, with a link to the page that does it.
+The pictures step through; use the arrows under each.
+
+## An agent is a model in a loop
+
+{{< include assets/workshop/concept-agent-loop/_concept-agent-loop-web.md >}}
+
+::: {.visual-note}
+A chat answers once; an agent acts, reads the result and decides the next step.
+What it can see, do and check is set by the harness around the model, and most of that harness is your project.
+:::
+
+::: {.visual-tool}
+In projio: the project's `CLAUDE.md`, one MCP server for every subsystem, and the skills are that harness. See [Working with an agent](explanation/working-with-an-agent.qmd).
+:::
+
+## Explore, then consolidate
+
+{{< include assets/workshop/concept-explore-consolidate/_concept-explore-consolidate-web.md >}}
+
+::: {.visual-note}
+Explore fast in a notebook, and promote only what earns it: a function others reuse moves into tested code, a step that runs over many inputs becomes a pipeline rule.
+Staying in the notebook is a valid answer, and results raise the next question.
+:::
+
+::: {.visual-tool}
+In projio: marimo notebooks and Snakemake flows through pipeio, and the code tiers from notebook to `code/lib`. See [Marimo notebooks](tutorials/marimo-notebooks.qmd), [Your first pipeline](tutorials/pipeline.qmd) and [Shared code library](tutorials/shared-codelib.qmd).
+:::
+
+## Ground the idea in the literature
+
+{{< include assets/workshop/overview-literature-r3/_overview-literature-r3-web.md >}}
+
+::: {.visual-note}
+Convert the papers to text once, so the agent can search the whole library for your question.
+What it finds becomes notes for this analysis, each claim with its source.
+:::
+
+::: {.visual-tool}
+In projio: biblio (Docling and GROBID full text, the `paper-text` and `literature-sourcing` skills, quote-checked claims) and indexio search. See [Agent-driven ingestion](tutorials/agent-ingestion.qmd) and [Semantic search](tutorials/search-pipeline.qmd).
+:::
+
+## Plan before you build
+
+{{< include assets/workshop/overview-idea-loop/_overview-idea-loop-web.md >}}
+
+::: {.visual-note}
+Start from a rough idea, let the agent refine it against the notes curated for it, and agree on a plan before any code changes.
+The results feed the next round of the same loop.
+:::
+
+::: {.visual-tool}
+In projio: idea notes in notio, and analysis threads that keep where each line of analysis stands (`analysis-log`, `analysis-orientation`). See [The research loop](tutorials/grand-routine.qmd).
+:::
+
+## Version code and data together
+
+{{< include assets/workshop/overview-datalad/_overview-datalad-web.md >}}
+
+::: {.visual-note}
+Git records which code; DataLad records which data at which version, and fetches the bytes only when you need them.
+One save then pins both, so a result can be traced to the exact inputs that made it.
+:::
+
+::: {.visual-tool}
+In projio: `projio init` lays out the workspace, and `projio sibling` with the `projio-remotes` skill sets up where code and data are pushed. See [Project setup](tutorials/project-setup.qmd) and [DataLad siblings](how-to/siblings.qmd).
+:::
+
+## The chat forgets, the project remembers
+
+{{< include assets/workshop/overview-context/_overview-context-web.md >}}
+
+::: {.visual-note}
+An agent's context lasts one session.
+Start each session from the project, and end it by writing the state back and committing, so the next session starts where this one ended.
+:::
+
+::: {.visual-tool}
+In projio: `projio-orient` reads the workspace at the start; `session-wrap` commits the work and writes a handoff note at the end. See [Notes](tutorials/note-workflow.qmd).
+:::
+
+## A routine you repeat becomes a skill
+
+{{< include assets/workshop/skills-in-action-slides-r2/_skills-in-action-web.md >}}
+
+::: {.visual-note}
+The agent always has every skill's label in mind, but reads a skill's recipe only when your words match the label.
+Then it follows the same steps every time and leaves the results on disk.
+:::
+
+::: {.visual-tool}
+In projio: the ecosystem skills (`session-wrap`, `always-complete`, `analysis-log`, ...), written into `.claude/skills/` by `projio sync`, or installed without projio as a plugin. See [Skills](/dev/reference/skills/) and [Skills without projio](how-to/skills-without-projio.qmd).
+:::
+
+## A fresh context checks the work
+
+{{< include assets/workshop/overview-subagents-r2/_overview-subagents-web.md >}}
+
+::: {.visual-note}
+A subagent starts with a fresh context, reads the files itself and returns a short summary.
+So the agent that did the work is not the one grading it.
+:::
+
+::: {.visual-tool}
+In projio: delegate with a brief and review in a fresh context. See [Agent orchestration](tutorials/agent-orchestration.qmd).
+:::
+
+## Ask what a check established
+
+{{< include assets/workshop/concept-verification/_concept-verification-web.md >}}
+
+::: {.visual-note}
+A passing check answers only what it checked: that the code ran, that the method fits the question, or that the claim holds.
+A test covers the first; the other two need you, the literature, ground truth and a reviewer.
+:::
+
+::: {.visual-tool}
+In projio: `literature-sourcing` checks every quoted claim against the paper's full text; result notes in an analysis thread record which run backs which finding. See [Agent safety](explanation/agent-safety.qmd).
+:::
+
+## Keep what has been worked out
+
+{{< include assets/workshop/concept-llm-wiki/_concept-llm-wiki-web.md >}}
+
+::: {.visual-note}
+Plain retrieval works an answer out from raw passages every time and keeps nothing.
+A maintained set of derived pages keeps what has been worked out, so understanding builds up; errors can build up too, so every claim keeps its source.
+:::
+
+::: {.visual-tool}
+In projio: biblio's digests and wiki skills (`wiki-ingest`, `wiki-synthesize`, in beta) keep derived pages next to the papers they come from. See [Search before creation](explanation/search-before-creation.qmd).
+:::
+
+## Why it pays
+
+{{< include assets/workshop/concept-two-arrows/_concept-two-arrows-web.md >}}
+
+::: {.visual-note}
+Open-science conventions make an agent dependable, and the agent makes those conventions cheap to keep.
+You choose the conventions and judge the science; the loop does the rest.
+:::
+
+New here? [Get started](get-started.qmd) installs the tools, and the [Quickstart](tutorials/quickstart.qmd) makes your first workspace.
+
+::: {.foot}
+This page is adapted from the recap deck and the cheat sheet of [The Agentic Research Workflow](https://arashshahidi1997.github.io/agentic-workshop/course/extend/cheatsheet.html), a hands-on course on the same way of working; the visuals are the course's own and are copied here unchanged.
+:::

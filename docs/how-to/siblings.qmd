@@ -1,0 +1,96 @@
+---
+title: "Manage DataLad Siblings"
+description: "Create GitHub, GitLab and RIA siblings for a DataLad dataset with the preview-first projio sibling commands."
+---
+
+A sibling is a remote copy of your dataset. Git history goes to GitHub or GitLab; annexed data (PDFs, recordings,
+derivatives) goes to a RIA store.
+
+{{< include ../assets/workshop/overview-datalad/_overview-datalad-web.md >}}
+
+::: {.visual-note}
+Git records the code; DataLad records which data at which version and fetches the bytes when you need them.
+A sibling is where those records and bytes live outside your machine.
+:::
+
+The helper commands are preview-first: they print the planned `datalad` command without running it. Pass `--yes`
+to execute. They call `datalad` from PATH, so install DataLad and git-annex once with `pixi global install datalad git-annex`
+(or add the `datalad` feature to the project's `pixi.toml`, Linux only).
+
+To have an agent walk through the whole setup (credentials check, siblings, publish dependencies, first push), ask
+for it in a session: the `projio-remotes` skill carries the procedure.
+
+## GitHub
+
+Preview:
+
+```bash
+projio sibling -C . github
+```
+
+Execute:
+
+```bash
+projio sibling -C . github --yes
+```
+
+Override the target repo name:
+
+```bash
+projio sibling -C . github --project my-repo --yes
+```
+
+## GitLab
+
+```bash
+projio sibling -C . gitlab
+projio sibling -C . gitlab --project mygroup/my-repo --yes
+```
+
+`--site`, `--layout` and `--access` override the GitLab site profile from your DataLad configuration.
+
+## RIA
+
+```bash
+projio sibling -C . ria --storage-url ria+file:///path/to/ria-store
+projio sibling -C . ria --alias mydataset --yes
+```
+
+The RIA command refuses an alias that already exists in the store; `--force-alias` overrides that check (unsafe).
+
+## Configuration
+
+Sibling defaults live in `.projio/config.yml` under `helpers.sibling`:
+
+```yaml
+helpers:
+  sibling:
+    github:
+      sibling: github
+      credential: github
+      project_template: "{project_name}"
+    gitlab:
+      sibling: gitlab
+      credential: gitlab
+      project_template: "mygroup/{project_name}"
+    ria:
+      sibling: origin
+      alias_strategy: basename
+      storage_url: ria+file:///path/to/ria-store
+      shared: group
+```
+
+Credential names can safely live in `.projio/config.yml`. Actual secrets stay in DataLad's credential store or in
+environment variables.
+
+## Check infrastructure state
+
+```bash
+projio auth -C . doctor
+```
+
+Reports GitHub access protocol, GitLab site config, configured remotes and the RIA storage URL.
+
+::: {.foot}
+The visual on this page is from [The Agentic Research Workflow](https://arashshahidi1997.github.io/agentic-workshop/course/organize/); it is the course's own.
+:::

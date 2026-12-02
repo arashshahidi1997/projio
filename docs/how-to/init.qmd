@@ -1,0 +1,101 @@
+---
+title: "Initialize a Workspace"
+description: "Scaffold the .projio/ workspace in a new or existing repository with projio init."
+---
+
+## Generic project
+
+```bash
+projio init .
+```
+
+Creates:
+
+- `.projio/config.yml` and `.projio/packages.yml`
+- `pixi.toml` for the project environment (only when none exists; an existing one is never touched)
+- a managed `projio` section in `.gitignore`
+- the file inbox folder (`inbox/` by default)
+- `docs/index.md`
+
+A new project gets no task file: projio operations are CLI commands (`projio sync`, `projio tasks`), and project
+tasks go in pixi `[tasks]` (see [Run tasks](task-running.qmd)). A project that already has a `Makefile` keeps it,
+and projio writes `.projio/projio.mk` for it (legacy, Unix only).
+
+`projio init` also records a site framework in `.projio/config.yml`. It detects MkDocs, Sphinx or a Vite/React
+frontend if one is already there; otherwise it falls back to MkDocs and writes `mkdocs.yml`. See
+[Build the documentation site](site.qmd) for where Quarto stands.
+
+## Tool project (Python package)
+
+```bash
+projio init . --kind tool
+```
+
+Additionally creates `pyproject.toml`, `src/<package>/__init__.py` and a test in `tests/`. Its `pixi.toml` installs
+the package editable and adds a `dev` feature with `test`, `build` and `check` tasks.
+
+## Study project
+
+```bash
+projio init . --kind study
+```
+
+Additionally creates `.projio/render.yml`, `docs/study-overview.md`, `docs/{log,plan,pipelines,manuscript,infra,deliverables,assets}/`
+with index stubs, and the code tiers `code/{pipelines,lib,scripts,utils}/`. biblio, notio, codio and pipeio are
+enabled in the study config.
+
+::: {.callout-note}
+## Study sites
+The approved default site for a study project is a Quarto website
+([study template defaults](/dev/specs/study-template-defaults/)). `projio init` does not scaffold it yet: today a
+study still gets a MkDocs `mkdocs.yml` and `plan/` stubs from the older questio layout.
+:::
+
+## Activate a bundle of components
+
+```bash
+projio init . --profile research   # notio, biblio, indexio
+projio init . --profile full       # all six subsystems
+projio init . --profile flat       # all six, pipelines/ lib/ utils/ at the repo root
+```
+
+`-c` is the short form. You can also add or remove one component later with `projio add <name>` and
+`projio remove <name>`; `projio list` shows what is active.
+
+## Overwrite existing files
+
+```bash
+projio init . --force
+```
+
+## Add VS Code site excludes
+
+```bash
+projio init . --vscode
+```
+
+Writes `.vscode/settings.json` with file, search and watcher excludes for the site build folder.
+
+## Add a Pages workflow
+
+```bash
+projio init . --github-pages    # .github/workflows/docs.yml
+projio init . --gitlab-pages    # .gitlab-ci.yml
+```
+
+The workflow builds with the detected site framework:
+
+- MkDocs uploads `site/`
+- Sphinx uploads `docs/_build/html/`
+- Vite uploads `site/`
+
+## User-level defaults
+
+Scaffold `~/.config/projio/config.yml` for cross-project defaults:
+
+```bash
+projio config init-user
+projio config show -C .     # print the merged user + project config
+```
+
+User config is merged with project config, with project values taking precedence.

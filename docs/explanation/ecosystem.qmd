@@ -1,0 +1,79 @@
+---
+title: "Ecosystem"
+description: "What projio owns, what each ecosystem package owns, and how mature each one is."
+---
+
+`projio` is the workspace and orchestration layer over a small set of research tools.
+
+The split is deliberate:
+
+- `projio` owns workspace scaffolding, the skills, site workflows and the MCP server
+- `biblio` owns papers: the bibliography, full-text extraction (docling, GROBID), and quotes checked against the papers
+- `notio` owns notes and the project log, including the `result` note type for individual findings
+- `pipeio` owns pipeline authoring, contracts, the notebook lifecycle and Snakemake integration: **engineering, not science**
+- `indexio` owns search by meaning over project sources, shared by the other packages
+- `codio` owns the code-library registry and code reuse discovery
+- `figio` owns figure composition from a YAML spec
+
+Where findings live is not a package: analysis threads (`docs/analysis/`, kept by the `analysis-log` and `analysis-orientation` skills) say where each line of analysis stands, and result notes carry the evidence.
+The engineering-vs-science boundary between pipeio and the notes, threads and deliverables is in [Delegation Model](delegation-model.qmd); read that next if you are writing a new flow, result or report and wonder where it belongs.
+
+## Status
+
+| Package | Status | Notes |
+|---------|--------|-------|
+| projio | alpha | |
+| biblio | beta | CLI-first; skills carry the workflows |
+| notio | alpha | notes are in daily use; its deck tools (`present_*`) are deprecated |
+| pipeio | alpha | |
+| indexio | alpha | |
+| codio | pre-alpha | on a trial before a decision to narrow, fold or archive ([decision](/dev/specs/codio-decision/)) |
+| figio | pre-alpha | parked, no new features ([decision](/dev/specs/figio-decision/)) |
+
+Two subsystems are retired: questio (research questions and milestones) is replaced by analysis threads, and presentio (slide decks) by Quarto reveal.js decks with the `quarto-talks` skill.
+
+## Role diagram
+
+```{mermaid}
+flowchart TD
+    U[Project repository] --> P[projio]
+
+    P --> S[Scaffolding and conventions]
+    P --> K[Skills]
+    P --> D[Site workflows]
+    P --> M[MCP server]
+
+    M --> B[biblio]
+    M --> N[notio]
+    M --> Pi[pipeio]
+    M --> I[indexio]
+    M --> C[codio]
+    M --> F[figio]
+
+    B --> BR[Papers, full text, checked quotes]
+    N --> NR[Notes and the project log]
+    Pi --> PiR[Pipelines, contracts, notebooks]
+    I --> IR[Search by meaning]
+    C --> CR[Library registry]
+    F --> FR[Composed figures]
+
+    B -. registers sources .-> I
+    N -. registers sources .-> I
+    C -. registers sources .-> I
+```
+
+`projio` is the coordinator. Each package stays focused on its own domain and works on its own, with its own CLI; `indexio` is the shared retrieval layer where search crosses packages.
+
+## Package sites
+
+- `projio`: <https://arashshahidi1997.github.io/projio/>
+- `biblio`: <https://arashshahidi1997.github.io/biblio/>
+- `notio`: <https://arashshahidi1997.github.io/notio/>
+- `pipeio`: <https://arashshahidi1997.github.io/pipeio/>
+- `indexio`: <https://arashshahidi1997.github.io/indexio/>
+- `codio`: <https://arashshahidi1997.github.io/codio/>
+- `figio`: <https://arashshahidi1997.github.io/figio/>
+
+## Mental model
+
+Use `projio` for a repository-wide entry point that ties the tools together. Use a package's own docs and CLI when you work inside one domain in depth.

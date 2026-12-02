@@ -1,0 +1,126 @@
+---
+title: "Get started"
+description: "Install the tools projio works with (a terminal, Git, pixi, uv, Claude Code), check that they run, then install projio."
+---
+
+This page is for the first time: a laptop with none of the tools yet, or some of them.
+It takes about 30 minutes on a good connection.
+If you already use Git, pixi and Claude Code, skip to [Install projio](#install-projio) or go straight to the [Quickstart](tutorials/quickstart.qmd).
+
+## What you need, and what is optional
+
+| Tool | What it does | Needed for projio? |
+|---|---|---|
+| A POSIX shell | runs every command on this site | yes |
+| Git | keeps every saved state of the project | yes |
+| pixi | builds a project's software environment from a lock file | yes, for the project's own code and pipelines |
+| uv | installs Python command-line tools, each in its own environment | recommended, to install projio itself |
+| Claude Code | the AI agent that works in the project | needed for the MCP server and the skills; projio's CLI works without it |
+| DataLad | versions data next to code | only if the project keeps data in the repository |
+| Quarto | renders the project's site and reports | only to build documents |
+
+**Operating system.** Linux (glibc 2.28 or newer, for example Ubuntu 20.04+) and macOS work natively.
+On Windows, install [Git for Windows](https://git-scm.com/downloads/win) first: it brings `git` and **Git Bash**, the shell to use for every command on this site.
+
+**Background.** Basic Python and some comfort at a command line: moving between directories, running a command, editing a text file.
+If the shell, or the difference between a config file and code, is new to you, the course's [primer](https://arashshahidi1997.github.io/agentic-workshop/course/primer.html) covers it in one to two hours.
+
+## 1. pixi
+
+A research project needs Python packages and often other software (compilers, `git-annex`, R), each at a version that works with the rest.
+pixi installs all of it into a folder inside the project (`.pixi/`) and records the exact versions in `pixi.lock`, so a colleague or a fresh agent gets the same software from one command.
+It fetches from conda-forge and PyPI, and it replaces conda for new projects.
+
+Linux or macOS (on a fresh Ubuntu or Debian, run `sudo apt install curl git` first):
+
+```bash
+curl -fsSL https://pixi.sh/install.sh | bash
+```
+
+Windows (PowerShell, once; use Git Bash for everything after):
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm -useb https://pixi.sh/install.ps1 | iex"
+```
+
+Open a new terminal so `pixi` is on your `PATH`, then:
+
+```bash
+pixi --version
+```
+
+`git: command not found` on Linux or macOS? `pixi global install git` installs it for your user.
+
+## 2. Git identity
+
+Every commit records who made it. Tell Git once per machine:
+
+```bash
+git config --global user.name  "Your Name"
+git config --global user.email "you@example.com"
+```
+
+## 3. uv
+
+uv installs a Python command-line tool into its own environment and puts the command on your `PATH`.
+projio is installed this way, so it does not depend on any one project's environment.
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh      # Linux, macOS, Git Bash
+uv --version
+```
+
+(On Windows, PowerShell: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`.)
+
+## 4. Claude Code
+
+projio's MCP server and skills are made for [Claude Code](https://code.claude.com/docs/en/overview).
+Use it in the Claude desktop app (its **Code** tab, from <https://claude.ai/download>) or in a terminal:
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+claude --version
+```
+
+Sign in the first time you run `claude`. The desktop app is in beta on Linux (Ubuntu 22.04+, Debian 12+); elsewhere on Linux use the terminal version, which works the same for everything here.
+
+## 5. Optional: DataLad and Quarto
+
+Install these when a project needs them, not before.
+
+```bash
+pixi global install datalad git-annex     # data versioning, used by `projio sibling` and the projio-remotes skill
+pixi global install quarto                # project sites and reports
+```
+
+## Install projio
+
+```bash
+uv tool install "projio[all]"     # projio with every ecosystem package
+projio --help
+```
+
+`projio[all]` brings biblio, notio, pipeio, indexio, codio and figio; leave it at `uv tool install projio` for the core (workspace scaffolding, site tools, the MCP server) and add packages later.
+`pip install "projio[all]"` into an environment of your own also works.
+
+Only want the workflow skills (`session-wrap`, `always-complete`, `analysis-log` and others) in an existing project, without projio?
+Install the [projio-workflow plugin](how-to/skills-without-projio.qmd) inside Claude Code instead; nothing else on this page is needed except Git and Claude Code.
+
+## Ready-check
+
+You are set if each of these prints a version or a help text:
+
+```bash
+git config user.email
+pixi --version
+uv --version
+claude --version
+projio --help
+```
+
+Next: the [Quickstart](tutorials/quickstart.qmd) creates your first workspace and connects Claude Code to it.
+[The workflow](workflow.qmd) shows what working this way looks like from start to end.
+
+::: {.foot}
+The install steps are adapted from the [setup guide](https://arashshahidi1997.github.io/agentic-workshop/course/setup.html) of The Agentic Research Workflow, a hands-on course on the same way of working.
+:::

@@ -1,0 +1,87 @@
+---
+title: "Working with an agent"
+description: "The habits that keep an AI agent useful across a research project, why each one works, and the projio skill or tool that carries it."
+---
+
+An agent does good work in a project that tells it what it needs: the rules, where things are, where the last session stopped, and how to check a result.
+This page lists the habits that keep that true, with the reason for each and the part of projio that does it for you where there is one.
+The [workflow](../workflow.qmd) shows the same habits as one picture each.
+
+## What an agent is
+
+{{< include ../assets/workshop/concept-agent-loop/_concept-agent-loop-web.md >}}
+
+::: {.visual-note}
+An agent is a model using tools in a loop: it acts, reads the result and decides the next step.
+The harness around it (context, tools, the project, feedback, saved state, constraints) decides what it can see, do and check, and you shape most of that harness.
+:::
+
+## Habits, and why they work
+
+| Do | Why | In projio |
+|---|---|---|
+| Keep `CLAUDE.md` short: the rules a newcomer can't read from the project | it is loaded every session | `projio init` writes one for the workspace kind; keep it to what the code doesn't say |
+| Write a spec first, then build it in a **fresh session** | a clean context and a written plan | idea notes in notio (`idea-capture`); plan mode in Claude Code |
+| Go **one step at a time**, each with a check; ask for the evidence | "done" means a check passed | `always-complete`: make each piece whole before the next |
+| End with the state written down and a descriptive commit; start by reading them and `git log` | the next session starts where this one ended | `session-wrap` at the end (commit, handoff note); `projio-orient` at the start |
+| `/compact <focus>` to continue, `/clear` or a new session to start clean | context is the scarcest resource | MCP tools return structured answers, so the agent reads less raw text |
+| Turn a routine you repeat into a **Skill** | one phrase, the same steps every time | the ecosystem skills, synced into `.claude/skills/` by `projio sync` |
+| Before calling something done, have a **reviewer** look in a fresh context | the agent that did the work isn't the one grading it | a subagent given the files and the check, not the conclusion |
+| Delegate with a brief: objective, output format, tools, boundaries | workers return summaries, not transcripts | see [Agent orchestration](../tutorials/agent-orchestration.qmd) |
+| Start simple; add agents only when they help | more agents, more tokens, more to check | |
+| The agent keeps failing? Check what it lacks: context, a tool, a check, or saved state | improve its environment as well as the prompt | analysis threads and notes give it saved state; MCP tools give it reach |
+| Ask which kind each check covers: it **ran**, the **method** fits, the **claim** holds | a passing test answers only the first | `literature-sourcing` checks quotes against full text; `paper-scrutiny` (beta) attacks a paper's argument |
+
+## The context is a budget
+
+{{< include ../assets/workshop/concept-context-budget-r2/_concept-context-budget-web.md >}}
+
+::: {.visual-note}
+Some things are always in the context (`CLAUDE.md`, every skill's label), others enter only when needed (a skill's recipe, a file the agent opens), and a subagent spends a separate budget.
+Keeping the always-loaded part small leaves room for the work.
+:::
+
+## Where a skill lives
+
+{{< include ../assets/workshop/skills-where/_skills-where-web.md >}}
+
+::: {.visual-note}
+A skill is a folder with a `SKILL.md` inside the project's `.claude/`; the app is only a window onto it.
+Its top lines, the label, decide when the agent uses it, so the description has to say when.
+:::
+
+projio's skills come from three places (the project's own, installed packages, and projio itself) and `projio sync` writes them all into `.claude/skills/`. The [Skills reference](/dev/reference/skills/) lists them.
+
+## Patterns to try
+
+Roles you can give a subagent or a fresh session:
+
+| Pattern | Ask for |
+|---|---|
+| **Interviewer**, before coding | your question, data, assumptions and success criteria, as a short spec |
+| **Ground truth**, before trusting a method | simulate data with a known effect and a null; does the analysis recover both? |
+| **Independent reproducer**, before sharing | rerun one result from the documented commands; report discrepancies, don't fix them |
+| **Claim auditor**, before writing conclusions | each claim to its figure, number, code and source; flag what the evidence doesn't support |
+
+Two agents agreeing shows only that they are consistent: they share the model's habits.
+
+::: {.callout-warning}
+## Before you install someone else's skill
+> "We recommend installing skills only from trusted sources. When installing a skill from a less-trusted source, thoroughly audit it before use."
+
+[Anthropic, Agent Skills](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills).
+A skill is instructions the agent will follow with your permissions; read it first.
+:::
+
+## Sources
+
+[Claude Code best practices](https://code.claude.com/docs/en/best-practices) ·
+[Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) ·
+[Effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) ·
+[Agent Skills](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills) ·
+[Multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system) ·
+[Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
+
+::: {.foot}
+The habits and patterns on this page are adapted from the [cheat sheet](https://arashshahidi1997.github.io/agentic-workshop/course/extend/cheatsheet.html) of The Agentic Research Workflow, a hands-on course on the same way of working; the visuals are the course's own.
+:::

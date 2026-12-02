@@ -1,0 +1,103 @@
+---
+title: "VS Code Extension"
+description: "The prototype VS Code extension in editors/vscode/, what it does today, and how VS Code works with a projio project without it."
+---
+
+## Overview
+
+projio has a local VS Code extension at `editors/vscode/` in the repository.
+It is an early prototype (version 0.0.1, not published to the Marketplace) with three commands.
+
+It is a **thin client**: it does not replicate projio logic in TypeScript. Workspace management, search, bibliography, notes and pipelines stay in the Python packages. The extension is a UI layer that may later connect to the projio MCP server.
+
+## VS Code without the extension
+
+Most VS Code use of a projio project does not need the extension:
+
+- `projio add copilot` writes `.vscode/mcp.json`, so VS Code's agent mode can use the projio MCP server.
+- `projio init . --vscode` writes `.vscode/settings.json` with excludes for site build output, so search and file watching stay fast after a site build.
+
+## Location in the repo
+
+```
+editors/
+  vscode/
+    package.json        # Extension manifest
+    tsconfig.json       # TypeScript config
+    src/
+      extension.ts      # Activation, command registration
+      workspace.ts      # Workspace detection heuristics
+    .vscode/
+      launch.json       # F5 launch config
+      tasks.json        # Build tasks
+```
+
+The `editors/` top-level directory was chosen to keep the extension cleanly separated from the Python source (`src/`), ecosystem packages (`packages/`), and documentation (`docs/`). This convention also leaves room for other editor integrations in the future.
+
+## Install dependencies
+
+```bash
+cd editors/vscode
+npm install
+```
+
+## Build
+
+```bash
+npm run compile      # One-shot build
+npm run watch        # Incremental rebuild on save
+```
+
+## Run locally
+
+1. Open the `editors/vscode/` folder in VS Code.
+2. Press **F5** (or Run → Start Debugging).
+3. A new VS Code window opens as the Extension Development Host.
+4. Open any folder in that window and use the Command Palette to run Projio commands.
+
+## Current MVP commands
+
+| Command | What it does |
+|---------|-------------|
+| **Projio: Hello** | Shows a greeting message. Smoke test for activation. |
+| **Projio: Detect Workspace** | Checks whether the open folder contains `.projio/config.yml` and reports which subsystems (indexio, notio, codio, biblio) are present. |
+| **Projio: Show Status** | Opens a document with workspace info (root path, config location, active subsystems). |
+
+## Workspace detection
+
+The extension detects a projio workspace by looking for `.projio/config.yml` in the workspace folder, the same marker the CLI uses. It also checks for the `indexio`, `notio`, `codio` and `biblio` folders inside `.projio/` to report which components are present; it does not know about pipeio or figio yet.
+
+This matches the convention in `src/projio/config.py` where `get_project_config_path()` resolves to `<root>/.projio/config.yml`.
+
+## Why a thin extension?
+
+projio's work happens in its Python packages: bibliography and full text (biblio), notes (notio), pipelines (pipeio), search (indexio). They have heavy dependencies of their own (ChromaDB, embedding models, docling, Snakemake) that do not belong in a TypeScript extension.
+
+The extension should only handle:
+
+- **UI concerns**: tree views, status bar items, webview panels
+- **Process management**: launching or connecting to the MCP server
+- **Workspace detection**: lightweight file-based heuristics
+- **Command dispatch**: forwarding user actions to the core system
+
+## What is intentionally out of scope (for now)
+
+- Marketplace publishing (no `.vsixmanifest`, no PAT setup)
+- Bundling with esbuild/webpack (not needed for local dev)
+- Sidebar tree views
+- MCP server connection
+- Rich workspace inspection beyond file presence checks
+- Any duplication of projio core logic
+
+## Next steps
+
+Likely directions for the extension:
+
+- **Tree view / sidebar**: show workspace structure, subsystem status, recent notes
+- **MCP integration**: launch or connect to the projio MCP server, forward tool calls
+- **Richer workspace inspection**: read `packages.yml` and `config.yml`, show project kind and enabled features
+- **Workstream views**: surface corpus search results, bibliography entries, note timelines
+- **Source attachment UI**: attach papers, code libraries, or data sources to the workspace
+- **Init / sync / index commands**: run `projio init`, `projio sync` and `indexio build` from the palette
+- **Status bar item**: persistent indicator showing projio workspace state
+- **CodeLens / diagnostics**: inline markers for citekeys, library references, note links

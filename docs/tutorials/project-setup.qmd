@@ -1,0 +1,133 @@
+---
+title: "Project Setup Workflow"
+description: "Set up a projio workspace so every session, yours or a fresh agent's, starts where the last one ended."
+---
+
+A chat forgets when it ends; the project does not. This tutorial sets up a workspace with `projio init` and then
+puts the files it creates to work at three stops in every session: the start, the middle, and the end. The goal is
+that a fresh session (you in three months, a colleague, a new agent) gets up to speed from the repository alone.
+
+{{< include ../assets/workshop/concept-coming-back-r2/_concept-coming-back-web.md >}}
+
+::: {.visual-note}
+Whoever comes back either rebuilds the project from scratch or reads its memory and continues. The setup below gives
+the project that memory: a configuration the agent can read, rules in `CLAUDE.md`, and a handoff note at the end of
+each session.
+:::
+
+## 1. Create the workspace
+
+Inside a git repository (or a DataLad dataset):
+
+```bash
+projio init .                  # generic project
+projio init . --kind study     # a research study: docs sections and code tiers
+projio init . --kind tool      # a Python package
+```
+
+The generic scaffold writes `.projio/config.yml`, `.projio/packages.yml`, a `pixi.toml` for the project environment
+(only when none exists), a managed `# >>> projio >>>` block in `.gitignore`, the file inbox folder (`inbox/`) and
+`docs/index.md`. `--kind study` adds `.projio/render.yml`, `docs/study-overview.md`, the `docs/` sections and the
+code tiers `code/{pipelines,lib,scripts,utils}/`. [Initialize a Workspace](../how-to/init.qmd) lists every file per
+kind, the `--profile` bundles and the site options.
+
+Then turn on the parts you need and connect the agent:
+
+```bash
+projio add notio      # dated notes in docs/log/ (ideas, issues, tasks, results)
+projio add biblio     # bibliography in bib/
+projio add claude     # .claude/settings.json, .mcp.json and CLAUDE.md
+projio sync           # discovers code libraries, installs the skills into .claude/skills/
+```
+
+`projio add claude` writes a `CLAUDE.md` with the routing table for projio's MCP tools; it is read at the start of
+every Claude Code session. `projio sync` copies projio's skills (among them `projio-orient` and `session-wrap`, used
+below) into `.claude/skills/`, where Claude Code finds them. Run `projio status` to see what is active.
+
+## 2. Write the session rules into `CLAUDE.md`
+
+The generated `CLAUDE.md` tells the agent which tool to use for what. Add the session routine yourself, in a few
+lines:
+
+```markdown
+## Each session
+- Start: run the projio-orient skill, then read the latest handoff note in docs/log/handoff/.
+- Work on one step at a time; run its check; show the evidence.
+- End: run the session-wrap skill (commit, handoff note).
+```
+
+Keep `CLAUDE.md` short: it is loaded every session, so put only what applies every time there. A procedure that is
+needed only sometimes belongs in a skill.
+
+Commit the scaffold before the first working session, so the git log starts from a known state.
+
+## 3. Start: get up to speed from the files
+
+Open a new session and ask the agent to get up to speed. The `projio-orient` skill reads the workspace through the
+MCP server (`project_context`, `ecosystem_status`, `note_list`, `pipeio_flow_list` and others) and answers with what
+the project is, what is active, what work exists, and a short menu of next steps, each mapped to a skill or tool.
+
+If the previous session ended with `session-wrap`, its handoff note names the next step and a one-line kickoff to paste.
+For a study with analysis threads, the `analysis-orientation` skill says where each thread stands and which open
+questions are next.
+
+## 4. Midway: "done" means a check passed
+
+Work on one step at a time, and decide before you start what proves the step is done. Then ask for the evidence
+instead of accepting "it works":
+
+| Step | Done when |
+|---|---|
+| a pipeline rule per subject | the dry run (`snakemake -n`, or `pipeio_run(flow, dryrun=True)`) lists one job per subject |
+| a summary table | it has one row per subject, and one value you computed by hand matches |
+| a figure | it exists, and its axis matches the table |
+| a library function | its test passes (`pixi run test`, or the command `runtime_conventions()` reports) |
+
+```text
+Run the check for this step and show me its output.
+```
+
+When the context fills up or the session drifts, start a new one. The handoff note and the git log bring it back.
+
+## 5. End: leave a clean state
+
+Ask the agent to wrap up. The `session-wrap` skill:
+
+1. separates this session's changes from other work in the tree (other sessions' files, regenerated data);
+2. runs the checks the project has (tests, docs build);
+3. commits this session's work in coherent commits;
+4. writes a handoff note under `docs/log/handoff/` (through notio when the project defines a `handoff` note type)
+   with what shipped, what is in flight, what is broken, and a one-line kickoff for the next session.
+
+Read the diff before it commits. Then test the result the same way the next person would: open a new session and ask
+*"Get up to speed. What was done, how do we know, and what's next?"* It works when the new session names the same
+next step you would, without you explaining anything.
+
+## 6. Remotes and docs (once per project)
+
+When the project should live somewhere other than your machine, create DataLad siblings. The helpers are
+preview-first: they print the `datalad` command and run it only with `--yes`.
+
+```bash
+projio auth -C . doctor          # what DataLad and Git config the helpers will use
+projio sibling -C . github       # preview
+projio sibling -C . github --yes # run it
+```
+
+Credentials, hosting-site defaults and publish dependencies stay in DataLad and Git config (or a token exported
+from a file in your shell); `.projio/config.yml` holds only names and templates. [Manage DataLad
+Siblings](../how-to/siblings.qmd) covers GitHub, GitLab and RIA, and the `projio-remotes` skill walks an agent
+through the whole setup.
+
+For the project's documentation site, see [Build the Documentation Site](../how-to/site.qmd): Quarto is the default
+for studies and reports; MkDocs is the legacy path that `projio init` still scaffolds for generic projects.
+
+## Next steps
+
+- [Note-Driven Workflow](note-workflow.qmd): ideas, issues, tasks, decisions and handoffs as notio notes
+- [Research Grand Routine](grand-routine.qmd): the research loop the sessions carry
+- [Skills without projio](../how-to/skills-without-projio.qmd): `session-wrap` and the analysis skills in any git project
+
+::: {.foot}
+The habit on this page is adapted from [The Agentic Research Workflow](https://arashshahidi1997.github.io/agentic-workshop/course/organize/), a hands-on course on the same way of working; the visuals are the course's own.
+:::

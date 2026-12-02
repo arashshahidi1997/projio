@@ -1,0 +1,93 @@
+---
+title: "Set up a projio dev environment"
+description: "From a fresh clone of projio to editable installs, the test suite, a docs preview and global CLIs on PATH."
+---
+
+Goal: from a fresh clone of projio, get to a working `projio --help`, a passing test suite and a queryable MCP
+server, with editable installs so your source edits take effect at once.
+
+The recipe assumes Linux. macOS works for the `default`, `dev` and `site` envs, but the `full` env (datalad +
+git-annex) is Linux-only on conda-forge. For why projio splits the work between pixi and uv, see
+[Environments: pixi, uv or conda?](task-running.qmd#environments-pixi-uv-or-conda).
+
+## Pixi for project work
+
+[pixi](https://pixi.sh) handles the project workspace: editable installs of projio and every subpackage, dev tools
+(pytest, build, twine) and pandoc.
+
+```bash
+git clone --recurse-submodules https://github.com/arashshahidi1997/projio.git
+cd projio
+pixi install -e dev            # projio + 6 subpackages + dev tools
+pixi run -e dev test           # full test suite
+pixi run -e site site-preview  # Quarto site preview (its own small env)
+pixi run docs                  # the legacy MkDocs part, mkdocs build --strict
+```
+
+| Env | Holds |
+|---|---|
+| `default` | editable projio and subpackages, pandoc |
+| `dev` | `default` + pytest, build, twine (`test`, `build`, `check`, `clean` tasks) |
+| `full` | `dev` + datalad and git-annex (Linux) |
+| `site` | Quarto only, for `site-build` and `site-preview` |
+
+The envs live in `.pixi/envs/` inside the repo. `pixi run` activates one for each task; you only need
+`pixi shell` for a fully activated subshell.
+
+### Global tools with pixi global
+
+For tools you want everywhere, not just inside one project (datalad, pandoc, quarto), use `pixi global`. On a
+shared machine where the home directory is small or on NFS, set `PIXI_HOME` to a path off home first so the env
+trees live there:
+
+```bash
+echo 'export PIXI_HOME=/path/off/home/.pixi' >> ~/.bashrc
+pixi global install datalad git-annex
+pixi global install quarto
+```
+
+## uv tool for editable global CLIs
+
+The `projio` CLI needs to be on `PATH` from any directory, and editable so source edits take effect immediately.
+`pixi global` does not install editable PyPI packages; `uv tool` does.
+
+```bash
+export UV_TOOL_DIR=/path/off/home/uv-tools      # optional, keeps the envs off home
+P=/path/to/projio
+uv tool install --editable "$P" \
+  --with-editable "$P/packages/indexio" \
+  --with-editable "$P/packages/biblio" \
+  --with-editable "$P/packages/notio" \
+  --with-editable "$P/packages/codio" \
+  --with-editable "$P/packages/figio" \
+  --with-editable "$P/packages/pipeio" \
+  --with-executables-from indexio --with-executables-from biblio-tools \
+  --with-executables-from notio --with-executables-from codio-tools \
+  --with-executables-from figio-tools --with-executables-from pipeio
+```
+
+Result: `projio`, `notio`, `biblio`, `codio`, `figio`, `indexio` and `pipeio` on `PATH`, all editable against the
+local checkout. From any directory, `projio status -C /path/to/your-project` works. This environment is also the
+one `projio mcp-config` writes into `.mcp.json`, so the MCP server runs your working copy (see
+[Configure the MCP server](mcp.qmd)).
+
+Add `--with <package>` for optional extras you need in the server (for example `marimo` for notebook tools). To
+refresh after a `pyproject.toml` change, re-run with `--force`. Source edits need no refresh.
+
+## Verify
+
+```bash
+projio --help                            # CLI on PATH
+projio status -C /path/to/some-project   # query a project
+pixi --version
+which datalad pandoc quarto              # global tools
+```
+
+## Where things live
+
+| Artifact | Path |
+|---|---|
+| Pixi project envs | `<repo>/.pixi/envs/{default,dev,full,site}/` (gitignored) |
+| Pixi global envs | `$PIXI_HOME/envs/<env>/` |
+| uv tool envs | `$UV_TOOL_DIR/<tool>/` (commands linked into `~/.local/bin/`) |
+| MCP server | started by Claude Code from `.mcp.json` (one per project) |

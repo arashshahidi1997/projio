@@ -1,0 +1,281 @@
+---
+title: "Marimo Reactive Notebooks in pipeio"
+description: "Explore in a marimo notebook with an agent at your side: you specify, it edits, you inspect and correct, with pipeio's notebook tools carrying each step."
+---
+
+Exploration is where most analysis starts: load the data, plot it, try a parameter, look again.
+This page sets up that loop in a marimo notebook inside a pipeio flow, with an agent working in the same notebook as you.
+The habit is a pairing loop: **specify** what you want, **delegate** the edit, **inspect** what came back, **correct** it.
+pipeio's marimo tools let the agent open the notebook, edit it, and read its outputs, so you can both see the same thing.
+
+**Full spec:** [pipeio notebook specification](/dev/specs/pipeio/notebook/)
+
+## Why a reactive notebook
+
+In a classic notebook, the screen and the memory drift apart: you run cells out of order, delete one whose variables are still in memory, and the plot you see no longer matches the code.
+Marimo removes that drift.
+
+{{< include ../assets/workshop/concept-marimo-reactive/_concept-marimo-reactive-web.md >}}
+
+::: {.visual-note}
+Each cell declares what it defines and what it uses. Change a cell and its dependents re-run; delete it and its variables are gone. What you see always matches the code, which is what you need before you trust a number an agent computed.
+:::
+
+Two more properties matter when you work with an agent:
+
+- **The notebook is a plain `.py` file.** Git diffs read like code, it runs as a script, and an agent edits it like any other file.
+- **`marimo check` validates the graph.** It catches a variable defined in two cells, dependency cycles and undefined names, before anyone runs anything.
+
+| | Percent-format (jupytext) | Marimo |
+|--|---------------------------|--------|
+| Cell syntax | `# %%` comment markers | `@app.cell` decorators |
+| Dependencies | Implicit via kernel state | Explicit via function parameters |
+| Human interface | `.ipynb` in Jupyter Lab | `.py` via `marimo edit` |
+| Sync needed | Yes (`.py` <-> `.ipynb`) | No (single file) |
+| Execution | papermill + Jupyter kernel | `marimo run` |
+| Validation | AST syntax check | `marimo check` (DAG integrity) |
+
+## Prerequisites
+
+Install marimo in the project's compute environment, the one that has your analysis libraries. With pixi:
+
+```bash
+pixi add marimo
+pixi run marimo --version
+```
+
+pipeio runs marimo through the project's environment: `pipeio_nb_open`, `pipeio_nb_watch` and `pipeio_nb_snapshot` resolve the project Python from the `PYTHON` Makefile variable, `code.envs.default`, or `pixi run python` (see [Code & runner config](/dev/reference/configuration/#code-runner-config)).
+`pipeio_nb_validate` runs `marimo check` from the environment that runs projio (or a `marimo` on `PATH`). That check is static analysis only, so a plain `uv tool` or `pixi global` install of marimo is enough there.
+
+## 1. Create the notebook
+
+Ask the agent, or call the MCP tool yourself:
+
+```
+pipeio_nb_create(flow="preprocess", name="explore_signal", kind="interactive",
+                 description="Look at raw traces and spectra per channel")
+```
+
+`kind="interactive"` selects marimo format and registers the notebook in the flow's `notebook.yml`.
+The notebook goes straight into the workspace directory, because the `.py` is the file a person opens:
+
+```
+code/pipelines/preprocess/notebooks/explore/
+├── .src/investigate_noise.py       # percent-format source (agent side)
+├── investigate_noise.ipynb         # Jupyter (human side)
+└── explore_signal.py               # marimo (one file for both)
+```
+
+## 2. Open it
+
+From anywhere in the project:
+
+```bash
+pipeio nb open preprocess explore_signal
+```
+
+This finds the notebook in the flow, starts `marimo edit --headless --no-token --host 0.0.0.0` in the project environment on a free port, and prints the URL.
+Running it again prints the URL of the server that is already up instead of starting a second one: two servers on one file can silently save over each other's edits.
+`--port N` pins the port, `--force` launches anyway, `--demo` looks in the `demo/` workspace, and anything after `--` goes to marimo (for example `-- --watch`).
+The agent gets the same through the `pipeio_nb_open` MCP tool, which returns the URL, port, pid and session id.
+
+{{< include ../assets/workshop/overview-marimo/_overview-marimo-web.md >}}
+
+::: {.visual-note}
+The cells form a graph: change one input and only what depends on it re-runs. Because the server runs with `--no-token`, it is listed in marimo's local registry, where an agent can find it and work in the same running notebook.
+:::
+
+## 3. Pair with the agent
+
+There are two ways for the agent to work in the notebook. Both follow the same loop.
+
+**Through the file.** Start marimo with `--watch`, either with `pipeio_nb_watch(flow, name)` or by hand:
+
+```bash
+pixi run marimo edit code/pipelines/preprocess/notebooks/explore/explore_signal.py --watch
+```
+
+The agent edits the `.py`; marimo reloads it and you see the new cells run in your browser.
+The agent cannot see the browser, so it reads the outputs with `pipeio_nb_snapshot(flow, name)`.
+That runs `marimo export session`, executes all cells, and returns per cell the console output, any error with its traceback, text and HTML output (truncated), and `has_image` for plots.
+The projio skill `marimo-session` walks the agent through this loop: create or find the notebook, ask you to launch it, then edit, snapshot, report and iterate.
+
+**Inside the running kernel.** marimo's own [`marimo-pair`](https://marimo.io/blog/marimo-pair) skill lets the agent run code in the kernel of a notebook you have open, and add cells you watch appear.
+Install it once per project:
+
+```bash
+pixi exec -s nodejs -- npx -y skills add marimo-team/marimo-pair --skill marimo-pair --agent claude-code -y
+```
+
+It finds servers started with `--no-token`, which is what `pipeio nb open` does. Then ask: `/marimo-pair pair with me on explore_signal.py`.
+
+{{< include ../assets/workshop/concept-marimo-pair/_concept-marimo-pair-web.md >}}
+
+::: {.visual-note}
+The agent works in your running notebook, so it can look at the data before it writes. Its cells appear in front of you. You steer, and you check its answer against something you knew in advance.
+:::
+
+### The loop
+
+1. **Specify.** A good request has four parts: the context (which notebook, which data), the source of truth (a spec, a reference figure, a known value), the scope ("add the fewest cells", "reuse `load_session`, do not rewrite earlier cells"), and the check ("print the three values I expect next to what you get").
+2. **Delegate.** Let the agent make the edit. Ask it to say which existing functions it will reuse before it starts.
+3. **Inspect.** Read the new cells (in the browser, or `git diff` on the `.py`). Run the check yourself. A plausible plot is not evidence; a number that matches one you knew in advance is.
+4. **Correct.** Say what is wrong in concrete terms ("the frequency axis should stop at 200 Hz", "channel 14 is bad, exclude it") and go round again.
+
+The agent produced code, and that is not the same as the code working. You decide what counts as evidence.
+
+## 4. Validate
+
+```
+pipeio_nb_validate(flow="preprocess", name="explore_signal")
+```
+
+This runs `marimo check` and reports variables defined in more than one cell (prefix cell-local names with `_`), dependency cycles and undefined references.
+Run it before you call a session done.
+
+## 5. Publish
+
+Set `publish_html: true` for the entry in `notebook.yml`, then:
+
+```
+pipeio_nb_publish(flow="preprocess", name="explore_signal")
+```
+
+This runs `marimo export html` and writes a standalone HTML page.
+
+## When the exploration works
+
+A notebook is the right place to find out what works. It is the wrong place to keep code that other notebooks, tests or pipeline rules need.
+When a function earns it, move it out: see [Shared code: from notebook to library](shared-codelib.qmd) and [Your first pipeline](pipeline.qmd).
+A finding worth keeping goes into a result note with the `analysis-log` skill.
+
+## Writing marimo cells
+
+### Cell structure
+
+```python
+import marimo
+
+app = marimo.App(width="medium")
+
+@app.cell
+def setup():
+    import numpy as np
+    return (np,)             # tuple of exports
+
+@app.cell
+def compute(np):             # np = dependency on setup's export
+    x = np.array([1, 2, 3])
+    return (x,)
+
+@app.cell
+def display(mo, x):
+    mo.md(f"Result: **{x.sum()}**")
+```
+
+### Rules
+
+1. **Function parameters declare dependencies.** If `compute` needs `np`, list it as a parameter.
+2. **Return tuples declare exports.** `return (x,)` makes `x` available to downstream cells.
+3. **Names must be unique across cells.** Use a `_` prefix for cell-local names (`_fig`, `_ax`, `_i`).
+4. **`mo` is the marimo module.** Pass it as a parameter to use `mo.md()`, `mo.ui.slider()` and the rest.
+
+### Reactive widgets
+
+```python
+@app.cell
+def controls(mo):
+    slider = mo.ui.slider(start=0, stop=100, value=50, label="Threshold")
+    dropdown = mo.ui.dropdown(options=["A", "B", "C"], label="Method")
+    mo.md(f"## Controls\n{slider}\n{dropdown}")
+    return slider, dropdown
+
+@app.cell
+def filtered(slider, dropdown, data):
+    # re-runs when the slider or dropdown changes
+    result = data[data > slider.value]
+    ...
+```
+
+### Shared setup with `app.setup`
+
+Imports and constants used by every cell can go in `with app.setup:`; those names are available everywhere without being passed as parameters:
+
+```python
+with app.setup:
+    from pathlib import Path
+    import numpy as np
+    PROJECT_ROOT = Path(__file__).resolve().parents[5]
+```
+
+## notebook.yml
+
+```yaml
+kernel: python3                    # flow-level default (percent-format only)
+entries:
+  # Percent-format: Jupyter workflow
+  - path: notebooks/explore/.src/investigate_noise.py
+    kind: investigate
+    mod: filter
+    status: active
+    pair_ipynb: true
+
+  # Marimo: reactive, single file
+  - path: notebooks/explore/explore_signal.py
+    format: marimo
+    kind: interactive
+    description: "Raw traces and spectra per channel"
+    status: active
+    publish_html: true
+```
+
+For marimo entries:
+
+- `format: marimo` declares the format (it is also detected from the file).
+- `kind: interactive` marks a notebook that stays a notebook by design.
+- `pair_ipynb`, `pair_myst` and `kernel` are ignored.
+
+Marimo notebooks live in the workspace directory, not in `.src/`. The `.src/` folder exists because a percent-format notebook has two files, an agent-side `.py` and a human-side `.ipynb`. A marimo notebook has one file that serves both.
+
+## MCP tools by format
+
+| Tool | Percent | Marimo |
+|------|---------|--------|
+| `pipeio_nb_create` | Places in `.src/` | Places in workspace dir |
+| `pipeio_nb_sync` | `.py` <-> `.ipynb` | No-op (single file) |
+| `pipeio_nb_exec` | papermill on `.ipynb` | `marimo run` on `.py` |
+| `pipeio_nb_validate` | AST + import isolation | `marimo check` |
+| `pipeio_nb_publish` | nbconvert HTML | `marimo export html` |
+| `pipeio_nb_lab` | Symlinks to `.ipynb`, Jupyter Lab | Skipped |
+| `pipeio_nb_open` | Error (use `nb_lab`) | Launch or attach headless server; URL + pid |
+| `pipeio_nb_watch` | Error (use `nb_lab`) | `marimo edit --watch` |
+| `pipeio_nb_snapshot` | Not available (use `nb_exec`) | `marimo export session`: the agent reads outputs |
+| `pipeio_nb_audit` | Checks pairing, sync, kernel | Checks format, skips pairing |
+
+The CLI covers the human side: `pipeio nb open`, `pipeio nb status`, `pipeio nb exec`, `pipeio nb publish`, `pipeio nb lab`.
+
+## Choosing a format
+
+Use **percent-format** when:
+
+- you need a specific Jupyter kernel;
+- you want parameterized batch runs through papermill;
+- the notebook is a prototype you plan to turn into a pipeline script with `pipeio_nb_promote`;
+- you want Jupyter Lab's extensions.
+
+Use **marimo** when:
+
+- you want to pair with an agent and see its edits run live;
+- you explore parameters with widgets;
+- you want no hidden state, and `marimo check` as a routine step;
+- the notebook is an exploration tool that stays a notebook.
+
+## Further reading
+
+- Handbook: [Reactive cells](../handbook/40-marimo/reactive-cells.qmd) and [Analysis notebooks](../handbook/40-marimo/analysis-notebooks.qmd)
+- [Shared code: from notebook to library](shared-codelib.qmd)
+- [Your first pipeline](pipeline.qmd)
+
+::: {.foot}
+The habit on this page is adapted from [The Agentic Research Workflow](https://arashshahidi1997.github.io/agentic-workshop/course/explore/marimo.html), a hands-on course on the same way of working; the visuals are the course's own.
+:::

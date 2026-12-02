@@ -1,0 +1,120 @@
+---
+title: "Workspace Architecture"
+description: "Why the repository is the primary unit of knowledge, and how projio's .projio/ workspace gives each package one place in it."
+---
+
+This page explains the idea behind a projio workspace (the repository is where the project remembers) and the layout that follows from it: one `.projio/` folder that every package writes into.
+
+## The repository is the primary unit of knowledge
+
+{{< include ../assets/workshop/overview-context/_overview-context-web.md >}}
+
+::: {.visual-note}
+An agent's context lasts one session; the repository lasts as long as the project.
+So each session starts from the files and the git log and ends by writing its state back, and the next session (yours, a colleague's or a fresh agent's) picks up from there.
+:::
+
+For that to work, whoever opens the repository has to know where to look.
+
+{{< include ../assets/workshop/concept-project-memory/_concept-project-memory-web.md >}}
+
+::: {.visual-note}
+Each question about the project has one obvious home: the rules in `CLAUDE.md`, what changed in the git log, why it was chosen in a decision note, what happened in the log, where an analysis stands in its thread doc.
+One home per question means you and the agent read and write in the same place.
+:::
+
+In a projio workspace those homes are:
+
+| Question | Home |
+|----------|------|
+| What are the rules here? | `CLAUDE.md`, `.projio/config.yml` |
+| What changed, and when? | the git log |
+| Why was it done this way? | decision and idea notes in `docs/log/` (notio) |
+| Where does each analysis stand? | `docs/analysis/<thread>/index.md` (`analysis-log`, `analysis-orientation`) |
+| What did the last session leave? | its handoff note (`session-wrap`) |
+| Which papers, and what do they say? | `bib/` and the extracted full text (biblio) |
+| How is each result produced? | the pipeline flows under `code/pipelines/` (pipeio) |
+
+The rest of this page is about the last part of that table: where the packages keep their own state.
+
+## One workspace root
+
+Each package can run on its own, and on its own each would make a hidden folder at the repository root (`.biblio/`, `.notio/`, `.codio/`, ...).
+That spreads state across many places and makes cross-package work harder.
+projio gives them one root instead: `.projio/`, with a subfolder per package.
+
+```
+repo/
+└── .projio/
+    ├── config.yml          # project configuration
+    ├── packages.yml        # which packages are active, and where their state lives
+    ├── servers.json        # running doc servers (machine-local, gitignored)
+    ├── skills/             # project skills (optional)
+    ├── render.yml          # render config (study projects)
+    ├── render/             # generated from it: compiled.bib, CSL styles, pandoc and Quarto defaults
+    ├── biblio/             # biblio.yml, tag vocabulary, logs
+    ├── notio/              # note templates
+    ├── codio/              # catalog.yml, profiles.yml, repos.yml, mirrors/
+    ├── indexio/            # config.yaml (sources and stores)
+    └── pipeio/             # registry.yml, flow templates
+```
+
+Content a person works with stays visible at the top level: `bib/` (BibTeX sources and PDFs), `docs/` (notes, analysis threads, the site), `code/`.
+`.projio/` holds configuration and state.
+
+## Concepts
+
+**Package.** A Python distribution with its own CLI (biblio, notio, pipeio, indexio, codio, figio). It owns its schemas, commands and data formats; projio does not manage package internals.
+
+**Workspace component.** A package's state in one project, at `.projio/<package>/`. It is created when the package is activated.
+
+**Workspace root.** The `.projio/` folder. projio owns its top-level structure; packages write into their own subfolders.
+
+## Modular activation
+
+`projio init` creates the base workspace and activates nothing. Packages are added explicitly:
+
+```bash
+projio init .
+projio add biblio
+projio add notio
+```
+
+Or as a profile:
+
+```bash
+projio init . -c research    # notio, biblio, indexio
+projio init . -c full        # every package
+```
+
+A project installs and activates only what it needs. `packages.yml` records the active set:
+
+```yaml
+packages:
+  notio:
+    enabled: true
+    path: .projio/notio
+  biblio:
+    enabled: true
+    path: .projio/biblio
+  indexio:
+    enabled: true
+    path: .projio/indexio
+```
+
+projio reads it to list components (`projio list`) and to decide which opt-in MCP tool groups to load.
+
+## How packages find their state
+
+Each package's defaults point into `.projio/<package>/` (biblio reads `.projio/biblio/biblio.yml`, indexio `.projio/indexio/config.yaml`, notio its templates from `.projio/notio/templates/`, pipeio `.projio/pipeio/registry.yml`).
+A package finds the project root by walking up from the current folder to its own config, then to `.git` or `pyproject.toml`.
+Some keep a fallback for an older layout (biblio's `bib/config/biblio.yml`, pipeio's `.pipeio/registry.yml`), so existing projects keep working.
+[Package Integration](package-integration.qmd) has the details per package.
+
+## Design principles
+
+**projio manages topology, not logic.** It decides where packages keep state, not what they store or how they process it.
+
+**Graceful degradation.** A missing package is not an error. Its MCP tools answer with an install hint, `projio list` shows it as not installed, and the rest of the workspace works.
+
+**No mandatory coupling.** A package does not import projio. The shared contract is the folder layout and the `packages.yml` schema.

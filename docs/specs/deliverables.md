@@ -85,7 +85,7 @@ tags: []                  # free-form tags
 | `period` | no | report | Time window the report covers |
 | `questions` | no | all | Questio question IDs this deliverable references |
 | `results` | no | all | Notio `result` note IDs cited by this deliverable |
-| `source_flows` | no | all | pipeio flow names that produced the data underlying this deliverable. Drives flow-page backlinks via the planned `DeliverablesLinkCollector`. See [delegation-model.md](../explanation/delegation-model.md) |
+| `source_flows` | no | all | pipeio flow names that produced the data underlying this deliverable. Drives flow-page backlinks via the planned `DeliverablesLinkCollector`. See [the delegation model](https://arashshahidi1997.github.io/projio/explanation/delegation-model.html) |
 | `tags` | no | all | Free-form tags for search |
 
 ## 5. Relationship to Existing Layers

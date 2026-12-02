@@ -19,7 +19,7 @@ Could someone, or a fresh agent, continue your project without you?
 :::
 
 ::: {.start}
-[Get started](/dev/tutorials/quickstart/){.primary} [The four habits](#the-four-habits) [Install](#install)
+[Get started](tutorials/quickstart.qmd){.primary} [The four habits](#the-four-habits) [Install](#install)
 :::
 
 ## Why structure
@@ -68,37 +68,37 @@ The workflow has four habits. Each card names the habit first and then the part 
 ::: {}
 [1]{.part}
 
-**[Explore & consolidate](/dev/tutorials/marimo-notebooks/){.stretched-link}**
+**[Explore & consolidate](tutorials/marimo-notebooks.qmd){.stretched-link}**
 
 [Explore in a notebook, then promote what works into code and a pipeline.]{.habit}
 
 [pipeio (Snakemake flows, marimo notebooks), code tiers from notebook to `code/lib`]{.tool}
 
-[[Notebooks](/dev/tutorials/marimo-notebooks/) · [Shared code](/dev/tutorials/shared-codelib/)]{.links}
+[[Notebooks](tutorials/marimo-notebooks.qmd) · [Shared code](tutorials/shared-codelib.qmd)]{.links}
 :::
 
 ::: {}
 [2]{.part}
 
-**[Ground](/dev/tutorials/agent-ingestion/){.stretched-link}**
+**[Ground](tutorials/agent-ingestion.qmd){.stretched-link}**
 
 [Refine the idea against the literature, and plan before you build.]{.habit}
 
 [biblio (papers, full text, citations) with the `paper-text` and `literature-sourcing` skills; indexio search]{.tool}
 
-[[Ingest papers](/dev/tutorials/agent-ingestion/) · [Search](/dev/tutorials/search-pipeline/)]{.links}
+[[Ingest papers](tutorials/agent-ingestion.qmd) · [Search](tutorials/search-pipeline.qmd)]{.links}
 :::
 
 ::: {}
 [3]{.part}
 
-**[Organize](/dev/tutorials/project-setup/){.stretched-link}**
+**[Organize](tutorials/project-setup.qmd){.stretched-link}**
 
 [Version code and data, and let the structure carry meaning.]{.habit}
 
 [`projio init` workspaces, DataLad sibling helpers (`projio sibling`), the `projio-remotes` skill]{.tool}
 
-[[Project setup](/dev/tutorials/project-setup/) · [Siblings](/dev/how-to/siblings/)]{.links}
+[[Project setup](tutorials/project-setup.qmd) · [Siblings](how-to/siblings.qmd)]{.links}
 :::
 
 ::: {}
@@ -110,7 +110,7 @@ The workflow has four habits. Each card names the habit first and then the part 
 
 [ecosystem skills (`session-wrap`, `always-complete`, ...), the `projio-workflow` plugin, one MCP server for every subsystem]{.tool}
 
-[[Skills](/dev/reference/skills/) · [Skills without projio](/dev/how-to/skills-without-projio/)]{.links}
+[[Skills](/dev/reference/skills/) · [Skills without projio](how-to/skills-without-projio.qmd)]{.links}
 :::
 :::
 
@@ -121,7 +121,7 @@ pip install projio                # core: scaffolding, site tools, MCP server
 pip install "projio[all]"         # with every ecosystem package
 ```
 
-Then follow the [Quickstart](/dev/tutorials/quickstart/), or add only the skills to an existing project with the [projio-workflow plugin](/dev/how-to/skills-without-projio/).
+Then follow the [Quickstart](tutorials/quickstart.qmd), or add only the skills to an existing project with the [projio-workflow plugin](how-to/skills-without-projio.qmd).
 
 ## What is in the box
 
@@ -137,7 +137,7 @@ The knowledge lives in focused packages that projio composes; each one works on 
 | **codio** | a registry of the code libraries a project uses or builds (early) | [codio](https://arashshahidi1997.github.io/codio/) |
 | **figio** | declarative figures from a YAML spec (early; its tools are opt-in) | [figio](https://arashshahidi1997.github.io/figio/) |
 
-The rest of the documentation ([tutorials](/dev/tutorials/), [how-to guides](/dev/how-to/), [explanation](/dev/explanation/), [reference](/dev/reference/)) is moving to this site page by page; until then it lives on the [previous site](/dev/).
+Reference material (CLI, configuration, MCP tools, skills) and the developer docs (specs, log, pipelines) are on the [developer site](/dev/).
 
 ::: {.foot}
 The pictures and the four habits come from [The Agentic Research Workflow](https://arashshahidi1997.github.io/agentic-workshop/course/), a hands-on course on the same way of working; the visuals are the course's own and are copied here unchanged.
