@@ -125,7 +125,7 @@ internal library is one `git submodule add` followed by one
 ## Search before creation
 
 The workflow codio enables is the one the [explanation
-chapter](../../explanation/search-before-creation.md) documents:
+chapter](https://arashshahidi1997.github.io/projio/explanation/search-before-creation.html) documents:
 **search before creation**. Before writing a new utility, an agent
 (or a careful human) calls `codio_discover(query)` and
 `rag_query(query, corpus="codelib")` to see what already exists. The

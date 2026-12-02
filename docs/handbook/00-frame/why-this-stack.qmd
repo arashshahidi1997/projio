@@ -97,7 +97,7 @@ notebooks ([Marimo](../40-marimo/reactive-cells.qmd)) to publication
 ([Quarto](../50-publication/quarto-for-the-site.qmd)).
 [Honest gaps](../99-honest-gaps.qmd) lists where the conventions described
 here are carried by people rather than enforced by tools. For what projio adds
-on top of the stack, see the [projio documentation](/dev/explanation/).
+on top of the stack, see the [projio documentation](https://arashshahidi1997.github.io/projio/explanation/).
 
 ## Further reading
 
