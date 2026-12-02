@@ -1,0 +1,54 @@
+# Branding for projio's reader-facing Quarto site.
+#
+# Source: copied from the agentic-workshop course's `course/_brand.yml` (workshop
+# commit 57d63b5, 2026-12-02), as decided 2026-11-27: projio carries the workshop's
+# look (IBM Plex, ink, burnt orange) with projio's own name and logo. Palette and
+# fonts stay identical to the workshop's; when the workshop changes them, copy the
+# change here and in the three mirrored hexes in theme.scss.
+# Spec: docs/specs/projio-site-from-workshop.md (WSITE), sections 3 and 4.
+
+meta:
+  name:
+    short: projio
+    full: projio
+  link:
+    home: https://arashshahidi1997.github.io/projio/
+    github: https://github.com/arashshahidi1997/projio
+
+logo:
+  images:
+    mark: assets/logo-mark.png
+    full: assets/logo.png
+  small: mark
+  medium: mark
+  large: full
+
+color:
+  palette:
+    ink: "#151b23"          # body text
+    orange: "#b5541f"       # burnt orange accent
+    orange-deep: "#8f3f14"  # deeper accent (links, code)
+    slate: "#c1c8d1"        # cool-slate borders
+    tint: "#f6e9e1"         # warm tint (callouts, strips)
+  foreground: ink
+  background: "#ffffff"
+  primary: orange
+
+typography:
+  fonts:
+    - family: IBM Plex Sans
+      source: google
+      weight: [400, 500, 600, 700]
+    - family: IBM Plex Mono
+      source: google
+      weight: [400, 500]
+  base:
+    family: IBM Plex Sans
+  headings:
+    family: IBM Plex Sans
+    weight: 600
+  monospace:
+    family: IBM Plex Mono
+    color: orange-deep
+  link:
+    color: orange-deep

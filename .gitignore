@@ -47,3 +47,7 @@ docs/deliverables/reports/*/_freeze/
 
 # manager board and other untracked scratch files
 .scratch/
+
+# Quarto reader-facing site (docs/_quarto.yml): build output and cache
+docs/_site/
+docs/.quarto/

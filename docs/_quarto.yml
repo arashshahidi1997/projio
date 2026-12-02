@@ -1,0 +1,95 @@
+# projio's reader-facing site (Quarto). Spec: docs/specs/projio-site-from-workshop.md (WSITE).
+#
+#   pixi run -e site site-preview        # live preview (pass --port N to pick a port)
+#   pixi run -e site site-build          # quarto render docs  -> docs/_site/
+#   pixi run docs-dev                    # MkDocs part -> site/, copied to docs/_site/dev/
+#
+# Two site configs share docs/ during the overlap (decided 2026-11-27):
+#   - this Quarto site is the front door, at the site root;
+#   - MkDocs (mkdocs.yml) builds the pages not yet moved here (tutorials, how-to,
+#     explanation, reference, handbook) and the developer sections (specs, log,
+#     pipelines, deliverables) under /dev/. CI (.github/workflows/docs.yml) builds both.
+# Links into the MkDocs part are root-relative (/dev/...), so they work in preview
+# only after `docs-dev` has written docs/_site/dev/. A full render or starting a
+# preview empties docs/_site/, so run `docs-dev` after those.
+#
+# The pattern (render allowlist, brand, theme) comes from the agentic-workshop
+# course's _quarto.yml. Not taken over: run profiles and `freeze` (nothing executes).
+
+project:
+  type: website
+  output-dir: _site          # docs/_site (gitignored; MkDocs excludes it)
+  brand: _brand.yml
+  render:
+    # Publish only what is COMPLETE (always complete, never finished).
+    # A page moved from MkDocs is added here, and to the navbar below, once it is
+    # ported and reviewed; it then leaves mkdocs.yml's nav in the same change.
+    - index.qmd
+
+website:
+  title: "projio"
+  description: >-
+    Keep a research project in a shape that you, a colleague, or a fresh AI agent
+    can pick up and continue: notes, literature, pipelines and decisions in the
+    repository, reachable through one MCP server and a set of skills.
+  site-url: https://arashshahidi1997.github.io/projio/
+  repo-url: https://github.com/arashshahidi1997/projio
+  image: assets/workshop/entropy-shelves/preview.png
+  page-navigation: true
+  navbar:
+    background: dark
+    logo: assets/logo-mark.png
+    logo-alt: "projio logo: a letter P drawn as a graph of nodes"
+    search: true
+    left:
+      - text: "Home"
+        href: index.qmd
+      - text: "Get started"
+        href: /dev/tutorials/quickstart/
+      - text: "Docs"
+        menu:
+          - text: "Tutorials"
+            href: /dev/tutorials/
+          - text: "How-to guides"
+            href: /dev/how-to/
+          - text: "Explanation"
+            href: /dev/explanation/
+          - text: "Reference"
+            href: /dev/reference/
+          - text: "Handbook (draft)"
+            href: /dev/handbook/
+      - text: "Developers"
+        menu:
+          - text: "Specs"
+            href: /dev/specs/pipeio/
+          - text: "Log"
+            href: /dev/log/
+          - text: "Pipelines"
+            href: /dev/pipelines/
+          - text: "Deliverables"
+            href: /dev/deliverables/
+    right:
+      - icon: github
+        href: https://github.com/arashshahidi1997/projio
+        aria-label: "projio on GitHub"
+      - text: "PyPI"
+        href: https://pypi.org/project/projio/
+
+format:
+  html:
+    theme:
+      - cosmo
+      - brand          # inject _brand.yml vars BEFORE theme.scss so $brand-* resolve
+      - theme.scss
+    toc: true
+    toc-depth: 3
+    code-copy: true
+    code-overflow: wrap
+    link-external-newwindow: true
+    # _brand.yml sets the font family but this Quarto version does not inject the
+    # webfont load, so load IBM Plex here (as the workshop does).
+    include-in-header:
+      - text: |
+          <link rel="preconnect" href="https://fonts.googleapis.com">
+          <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+          <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">

@@ -1,0 +1,49 @@
+/* Home page: hero pair, visual sections, habit cards, package table.
+   Adapted from the agentic-workshop course's `course/assets/home.css` (workshop commit 57d63b5).
+   Tokens come from theme.scss (:root --pj-*). */
+
+.lede { font-size: 1.1rem; color: #3b4452; margin: .2rem 0 1.4rem; }
+
+/* hero: the two entropy scenes, before and after */
+.hero-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; align-items: start; }
+.hero-pair figure.sbw { margin: 0; }
+/* one-step scenes: keep only the replay button */
+.hero-pair .sbw-back, .hero-pair .sbw-next, .hero-pair .sbw-dot { display: none; }
+.hero-q { text-align: center; font-size: 1.35rem; font-weight: 700; line-height: 1.3;
+          margin: 1.2rem auto 2.2rem; max-width: 36rem; }
+.hero-q span { display: block; font-size: .95rem; font-weight: 400; color: #5b6573; margin-top: .4rem; }
+
+.start { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; margin: -1rem 0 2.4rem; }
+.start a { border: 1px solid var(--pj-accent); border-radius: 999px; padding: .35rem 1rem;
+           text-decoration: none; font-weight: 500; }
+.start a.primary { background: var(--pj-accent); color: #fff; }
+
+/* a visual with its two-sentence caption */
+.visual-note { color: #3b4452; margin: .4rem 0 .2rem; }
+.visual-tool { font-size: .92rem; color: #5b6573; margin-bottom: 2rem; }
+
+/* the four habits as cards */
+.habit-grid { display: grid; gap: 1rem; margin: .6rem 0 2rem; grid-template-columns: repeat(2, 1fr); }
+.habit-grid > div {
+  position: relative; border: 1px solid #d5dae1; border-radius: 10px; background: #fff;
+  padding: .9rem 1rem; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.habit-grid > div:hover {
+  transform: translateY(-2px); border-color: var(--pj-accent);
+  box-shadow: 0 6px 18px rgba(21, 27, 35, .08);
+}
+.habit-grid p { margin: 0; }
+.habit-grid strong a { color: #151b23; text-decoration: none; font-weight: 600; font-size: 1.1rem; }
+.habit-grid .part { font-family: "IBM Plex Mono", monospace; font-size: .8rem; color: var(--pj-accent-deep); }
+.habit-grid .habit { color: #3b4452; font-size: .95rem; margin-top: .25rem; }
+.habit-grid .tool { color: #5b6573; font-size: .88rem; margin-top: .45rem; }
+.habit-grid .tool code { font-size: .82rem; }
+/* the title link covers the whole card; the small links sit above it */
+.stretched-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.habit-grid .links { position: relative; z-index: 2; font-size: .85rem; margin-top: .5rem; color: #5b6573; }
+
+.foot { font-size: .85rem; color: #5b6573; border-top: 1px solid #e4e7ec; padding-top: .8rem; margin-top: 2rem; }
+
+@media (max-width: 760px) {
+  .hero-pair, .habit-grid { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,144 @@
+---
+title: "projio"
+subtitle: "Research projects that you, a colleague, or a fresh agent can pick up and continue"
+toc: false
+css: assets/home.css
+---
+
+::: {.column-page}
+::: {.hero-pair}
+{{< include assets/workshop/entropy-desk/_entropy-desk-web.md >}}
+
+{{< include assets/workshop/entropy-shelves/_entropy-shelves-web.md >}}
+:::
+:::
+
+::: {.hero-q}
+Could someone, or a fresh agent, continue your project without you?
+[An AI agent adds files faster than you can tidy. projio puts up the shelves: conventions, notes, literature and pipelines kept in the repository, where the agent can find them and keep to them.]{}
+:::
+
+::: {.start}
+[Get started](/dev/tutorials/quickstart/){.primary} [The four habits](#the-four-habits) [Install](#install)
+:::
+
+## Why structure
+
+{{< include assets/workshop/concept-entropy/_concept-entropy-web.md >}}
+
+::: {.visual-note}
+Every project drifts toward disorder, and tidying by hand only holds it back for a while.
+An agent speeds up whatever trend it finds: without conventions it adds to the mess, and with them it writes into the structure and keeps it.
+:::
+
+::: {.visual-tool}
+In projio: `projio init` lays out a workspace (`generic`, `tool` or `study`) with a place for code, data, notes and decisions, and `CLAUDE.md` carries the rules for the agent.
+:::
+
+## The project remembers
+
+{{< include assets/workshop/overview-context/_overview-context-web.md >}}
+
+::: {.visual-note}
+An agent's context lasts one session. Start each session from the project, and end it by writing the state back and committing, so the next session (yours or a fresh agent's) is up to speed from the files and the git log.
+:::
+
+::: {.visual-tool}
+In projio: the `session-wrap` skill commits the session's work and writes a handoff note; `projio-orient` reads the workspace at the start of the next one.
+:::
+
+## One home per question
+
+{{< include assets/workshop/concept-project-memory/_concept-project-memory-web.md >}}
+
+::: {.visual-note}
+Each question about a project has one obvious home: the rules, what changed, why it was chosen, what happened, where things stand.
+You and the agent then know where to look and where to write.
+:::
+
+::: {.visual-tool}
+In projio: notio keeps the log (ideas, issues, tasks, decisions, handoffs) as dated notes; analysis threads keep where each line of analysis stands (`analysis-log`, `analysis-orientation`).
+:::
+
+## The four habits
+
+The workflow has four habits. Each card names the habit first and then the part of projio that carries it.
+
+::: {.habit-grid}
+::: {}
+[1]{.part}
+
+**[Explore & consolidate](/dev/tutorials/marimo-notebooks/){.stretched-link}**
+
+[Explore in a notebook, then promote what works into code and a pipeline.]{.habit}
+
+[pipeio (Snakemake flows, marimo notebooks), code tiers from notebook to `code/lib`]{.tool}
+
+[[Notebooks](/dev/tutorials/marimo-notebooks/) · [Shared code](/dev/tutorials/shared-codelib/)]{.links}
+:::
+
+::: {}
+[2]{.part}
+
+**[Ground](/dev/tutorials/agent-ingestion/){.stretched-link}**
+
+[Refine the idea against the literature, and plan before you build.]{.habit}
+
+[biblio (papers, full text, citations) with the `paper-text` and `literature-sourcing` skills; indexio search]{.tool}
+
+[[Ingest papers](/dev/tutorials/agent-ingestion/) · [Search](/dev/tutorials/search-pipeline/)]{.links}
+:::
+
+::: {}
+[3]{.part}
+
+**[Organize](/dev/tutorials/project-setup/){.stretched-link}**
+
+[Version code and data, and let the structure carry meaning.]{.habit}
+
+[`projio init` workspaces, DataLad sibling helpers (`projio sibling`), the `projio-remotes` skill]{.tool}
+
+[[Project setup](/dev/tutorials/project-setup/) · [Siblings](/dev/how-to/siblings/)]{.links}
+:::
+
+::: {}
+[4]{.part}
+
+**[Extend](/dev/reference/skills/){.stretched-link}**
+
+[Turn routines into Skills, and let a fresh context check the work.]{.habit}
+
+[ecosystem skills (`session-wrap`, `always-complete`, ...), the `projio-workflow` plugin, one MCP server for every subsystem]{.tool}
+
+[[Skills](/dev/reference/skills/) · [Skills without projio](/dev/how-to/skills-without-projio/)]{.links}
+:::
+:::
+
+## Install
+
+```bash
+pip install projio                # core: scaffolding, site tools, MCP server
+pip install "projio[all]"         # with every ecosystem package
+```
+
+Then follow the [Quickstart](/dev/tutorials/quickstart/), or add only the skills to an existing project with the [projio-workflow plugin](/dev/how-to/skills-without-projio/).
+
+## What is in the box
+
+projio itself is small: workspace scaffolding, the docs-site tools, and the MCP server that agents talk to.
+The knowledge lives in focused packages that projio composes; each one works on its own, and projio runs without any that are missing.
+
+| Package | Keeps | Site |
+|---|---|---|
+| **biblio** | the bibliography: Zotero sync, PDFs, full text (Docling, GROBID), compiled BibTeX, quote-checked claims | [biblio](https://arashshahidi1997.github.io/biblio/) |
+| **notio** | dated project notes (ideas, issues, tasks, decisions, handoffs) and manuscript assembly | [notio](https://arashshahidi1997.github.io/notio/) |
+| **pipeio** | pipelines: Snakemake flows, notebooks, contracts, path resolution | [pipeio](https://arashshahidi1997.github.io/pipeio/) |
+| **indexio** | search over code, notes and papers (chunking, embedding, retrieval) | [indexio](https://arashshahidi1997.github.io/indexio/) |
+| **codio** | a registry of the code libraries a project uses or builds (early) | [codio](https://arashshahidi1997.github.io/codio/) |
+| **figio** | declarative figures from a YAML spec (early; its tools are opt-in) | [figio](https://arashshahidi1997.github.io/figio/) |
+
+The rest of the documentation ([tutorials](/dev/tutorials/), [how-to guides](/dev/how-to/), [explanation](/dev/explanation/), [reference](/dev/reference/)) is moving to this site page by page; until then it lives on the [previous site](/dev/).
+
+::: {.foot}
+The pictures and the four habits come from [The Agentic Research Workflow](https://arashshahidi1997.github.io/agentic-workshop/course/), a hands-on course on the same way of working; the visuals are the course's own and are copied here unchanged.
+:::

@@ -1,0 +1,60 @@
+# Workshop visuals reused by projio's site. Written by scripts/workshop_visuals.py;
+# edit only `visuals[].name`, `credit` and `license` by hand, then run `sync`.
+# Source: the agentic-workshop course (shared/visuals/<name>/), owned by the workshop.
+# Changes flow workshop -> projio only; see docs/specs/projio-site-from-workshop.md section 3.
+source:
+  repository: agentic-workshop (shared/visuals/)
+  course: https://arashshahidi1997.github.io/agentic-workshop/course/
+  commit: 57d63b5c1be96c34d7fc0234d616354647585340
+  synced: '2026-12-02'
+visuals:
+- name: entropy-desk
+  title: 'Entropy, scene 1: the desk'
+  path: shared/visuals/entropy-desk
+  delivered: '2026-10-14'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _entropy-desk-web.md: 31088e530005bc286b7d29d528a21194363799a7e879f492305e519e79dc5ed8
+    preview.png: eff7f3d0ea076cd908a7b25f9217b5d4a2396a2e1de8a6f1e1c89d89d1a8bec7
+  credit: The Agentic Research Workflow course
+  license: null
+- name: entropy-shelves
+  title: 'Entropy, scene 2: the shelves'
+  path: shared/visuals/entropy-shelves
+  delivered: '2026-10-14'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _entropy-shelves-web.md: 9206b298a2c5e54b72087637202bcaa577f484d999cef290be78d6e05377c854
+    preview.png: 1f5ac530fd8d1bcebd45c6896fa2b3787ae7d593f18099e8f569d5c6f3e50fc4
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-entropy
+  title: 'Entropy: without conventions, agents climb the curve faster'
+  path: shared/visuals/concept-entropy
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-entropy-web.md: 7b7d554969ad51b77c7ed231c22c21932ec90ab9d4395e1e4450e79bad2f4162
+    preview.png: f3d0f50e4b86015dd3cae36535a396d09155c586e9e4a853ff5424e1311ecaa2
+  credit: The Agentic Research Workflow course
+  license: null
+- name: overview-context
+  title: 'Context management: the chat forgets, the project remembers'
+  path: shared/visuals/overview-context
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _overview-context-web.md: 0558c2218787434920e29397433d2332804f599e10f5ce674b151ae2325ab9ef
+    preview.png: c2d4898038652deabca558253b4133c557a558aa7bada094ce7b8b94b0c78a07
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-project-memory
+  title: 'A project''s memory: one home per question'
+  path: shared/visuals/concept-project-memory
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-project-memory-web.md: ce9e5785c72d2c8c52e7b886c0600ed72aa14dfa12537405277a68fdb56d6daf
+    preview.png: 78fd7845cb432a6fe6c6742059efc8fa238587b7880948263bec2792a266ccc4
+  credit: The Agentic Research Workflow course
+  license: null

@@ -1,0 +1,49 @@
+/*-- scss:defaults --*/
+// Source: adapted from the agentic-workshop course's `course/theme.scss` (workshop
+// commit 57d63b5, 2026-12-02). Kept: the title rule, the tip callout, the active
+// TOC/sidebar accent, image credits, wrapping prompts. Dropped: the Day-1 sidebar
+// drawing rules (course chrome). Palette and fonts come from _brand.yml via the
+// `brand` theme layer; the three accent hexes below mirror it (keep in sync by hand).
+$border-color: #c1c8d1;   // = brand slate
+
+/*-- scss:rules --*/
+:root {
+  --pj-accent:      #b5541f;   // = brand orange
+  --pj-accent-deep: #8f3f14;   // = brand orange-deep
+  --pj-tint:        #f6e9e1;   // = brand tint
+}
+
+h1, h2, h3 { letter-spacing: -0.01em; }
+
+// accent rule under the page title
+#title-block-header h1.title,
+header#title-block-header .title {
+  border-bottom: 2px solid var(--pj-accent);
+  padding-bottom: .35rem;
+}
+
+// the "tip" callout in the warm tint
+div.callout-tip.callout {
+  border-left-color: var(--pj-accent);
+  background-color: var(--pj-tint);
+}
+
+// active TOC / sidebar entries in the deep accent
+.sidebar nav a.active,
+nav#TOC a.active { color: var(--pj-accent-deep) !important; font-weight: 600; }
+
+// navbar mark: the logo is a tall "P", keep it to the navbar height
+.navbar-brand .navbar-logo { max-height: 34px; width: auto; }
+
+// credits under images: small and faint
+.img-credit {
+  display: block;
+  font-size: 0.7rem;
+  opacity: 0.6;
+  text-align: right;
+  line-height: 1.2;
+  margin-top: -0.4rem;
+}
+
+// prompts (```text) wrap instead of running off a phone screen; shell blocks keep scrolling
+pre.text, pre.text code { white-space: pre-wrap; overflow-wrap: anywhere; }
