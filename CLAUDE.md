@@ -130,7 +130,7 @@ Session titles start with `projio-`: work sessions are `projio-<unit> · <CODE> 
 
 ### Claude Code Integration
 
-Projio scaffolds `.claude/settings.json` with pre-approved tool permissions (including `mcp__projio__*` and `mcp__worklog__*`) and `.mcp.json` for the MCP server. Both files are gitignored via the `# >>> projio >>>` block. Use `projio git untrack` to stop tracking them if they were committed before being gitignored.
+Projio scaffolds `.claude/settings.json` with pre-approved tool permissions (including `mcp__projio__*`) and `.mcp.json` for the MCP server. Both files are gitignored via the `# >>> projio >>>` block. Use `projio git untrack` to stop tracking them if they were committed before being gitignored.
 
 ### Code Tiers and Codio
 

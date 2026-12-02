@@ -24,7 +24,7 @@ Use this skill for real-time agent-human collaboration on a marimo reactive
 notebook. The human sees live plots and outputs in the browser; the agent
 edits the `.py` file and reads cell outputs via `pipeio_nb_snapshot`.
 
-**Guide:** `docs/tutorials/marimo-notebooks.md`
+**Guide:** `docs/tutorials/marimo-notebooks.qmd`
 
 ## When to use
 

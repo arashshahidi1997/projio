@@ -417,7 +417,7 @@ _BODY_BY_TEMPLATE: dict[str, str] = {
         "Summarize the week's activity: what shipped, what's in flight, what's blocked.\n\n"
         "# Results\n\n"
         "<!-- Embed labeled notebook cells:\n"
-        "{{< embed ../../../code/pipelines/<flow>/notebooks/<nb>.ipynb#fig-label >}}\n"
+        "{{< embed ../../../../code/pipelines/<flow>/notebooks/<nb>.ipynb#fig-label >}}\n"
         "-->\n\n"
         "# Next steps\n\n"
         "- \n"

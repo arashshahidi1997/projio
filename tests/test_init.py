@@ -276,3 +276,18 @@ def test_gitignore_tracks_generated_sub_navs() -> None:
     """Generated sub-nav mkdocs.yml files are tracked so a clean checkout builds."""
     assert not any(e.endswith("mkdocs.yml") and e.startswith("docs/")
                    for e in _gitignore_entries_for_framework("mkdocs"))
+
+
+def test_scaffold_claude_settings_have_no_personal_tooling(tmp_path: Path) -> None:
+    import json
+
+    from projio.init import _scaffold_claude
+
+    _scaffold_claude(tmp_path, tmp_path / ".projio" / "claude")
+    settings = json.loads((tmp_path / ".claude" / "settings.json").read_text())
+    tools = settings["permissions"]["allow"] + settings["allowedTools"]
+    assert "mcp__projio__*" in tools
+    assert not any("worklog" in t for t in tools)
+    claude_md = tmp_path / "CLAUDE.md"
+    if claude_md.exists():
+        assert "worklog" not in claude_md.read_text()

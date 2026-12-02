@@ -177,9 +177,23 @@ set_bids_spec("v0_0_0")
 
 from pathlib import Path
 from yaml import safe_load
-from sutil.repo_root import repo_abs
 
 configfile: "config.yml"
+
+
+def _project_root(start: Path) -> Path:
+    """Nearest ancestor holding .projio/ (the project root), else the cwd."""
+    for p in (start, *start.parents):
+        if (p / ".projio").is_dir():
+            return p
+    return Path.cwd()
+
+
+ROOT = _project_root(Path(workflow.basedir).resolve())
+
+
+def repo_abs(rel) -> Path:
+    return ROOT / rel
 
 # Override config with explicit load (runs from project root)
 pipelinepath = repo_abs("code/pipelines/<FLOW_NAME>")
@@ -269,8 +283,22 @@ Summary: <one-line description of what this script does>
 from pathlib import Path
 from types import SimpleNamespace
 
-from sutil.repo_root import repo_abs
 # <add domain-specific imports from codio core libs>
+
+
+def _project_root(start: Path) -> Path:
+    """Nearest ancestor holding .projio/ (the project root), else the cwd."""
+    for p in (start, *start.parents):
+        if (p / ".projio").is_dir():
+            return p
+    return Path.cwd()
+
+
+ROOT = _project_root(Path(__file__).resolve().parent)
+
+
+def repo_abs(rel) -> Path:
+    return ROOT / rel
 
 # %% Configuration / Snakemake Mock
 if "snakemake" not in globals():
@@ -313,7 +341,8 @@ Path(OUTPUT).parent.mkdir(parents=True, exist_ok=True)
 - **Docstring**: Title / Status / Summary — always present
 - **Snakemake mock**: Enables running the script in an IDE without Snakemake.
   Use test-subject paths for mock data.
-- **`repo_abs`**: Always convert relative paths to absolute
+- **`repo_abs`**: Always convert relative paths to absolute (resolved against the
+  project root, the nearest folder holding `.projio/`; no lab-specific helper)
 - **`mkdir`**: Always create output parent directories
 - **`# %%` cell markers**: Facilitate notebook-style execution in IDEs
 - **Logging**: Use `pipeio.smk_log.setup_logging` for consistent log handling

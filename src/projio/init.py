@@ -1718,7 +1718,6 @@ def _scaffold_claude(root: Path, component_dir: Path) -> None:
                     "Bash(pytest:*)",
                     "Bash(make:*)",
                     "mcp__projio__*",
-                    "mcp__worklog__*",
                 ],
             },
             "allowedTools": [
@@ -1735,7 +1734,6 @@ def _scaffold_claude(root: Path, component_dir: Path) -> None:
                 "Bash(pytest:*)",
                 "Bash(make:*)",
                 "mcp__projio__*",
-                "mcp__worklog__*",
             ],
         }
         settings_path.write_text(json.dumps(settings, indent=2) + "\n")
@@ -2282,33 +2280,6 @@ Each mod has `docs/{mod}/theory.md` (rationale + citations) and `spec.md` (I/O c
 7. **Audit mods:** `pipeio_mod_audit(flow)` → contract drift, missing docs/scripts
 
 **Addressing:** All tools use `(flow, name)` — no `pipe` parameter. Never use raw file paths.
-""")
-
-    # Cross-project dispatch guidance (worklog MCP is available everywhere)
-    sections.append("""\
-## Cross-project dispatch
-
-When filing observations for another project via worklog MCP:
-
-**Model selection:** haiku (trivial/typo) · sonnet (single-module, clear scope) · opus (default, multi-package, architectural)
-
-**Dispatch decision:**
-- Well-scoped bug with clear fix → `worklog_note(text, project_id, kind="issue", auto_dispatch=True, model="sonnet")`
-- Complex/architectural issue → `worklog_note(text, project_id, kind="issue", auto_dispatch=True)` (opus is default)
-- Direct task, no promotion needed → `worklog_note(text, project_id, kind="task", auto_dispatch=True)` (wraps body in ## Prompt, enqueues directly)
-- Observation, no immediate action → `worklog_note(text, project_id)` (no auto_dispatch)
-- Need result now → `run_prompt(project, prompt)` (synchronous)
-
-Queue timeout is 30 minutes. Use `tail_task(queue_id)` to monitor running tasks.
-`list_queue()` defaults to active entries only, newest-first, compact output.
-Filter with `schedule_id=`, `since="24h"`, `project=`. Pass `status="all"` for history.
-`schedule_queue` accepts `scheduled_at="now"` for immediate or `after="queue_id"` for dependency-based scheduling.
-CLI: `worklog queue`, `worklog queue tail <id>`, `worklog queue cancel <id>`.
-
-Use `note_resolve(note_id)` to find notes by timestamp/capture ID.
-
-**Task promotion:** `promote_to_task` only uses LLM enrichment for voice captures.
-Agent-written notes get a template prompt pointing at the source — no LLM call needed.
 """)
 
     # Skills section

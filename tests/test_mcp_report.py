@@ -399,6 +399,21 @@ class TestReportInit:
         assert fm["bibliography"].endswith(".projio/render/compiled.bib")
         assert "Overview" in body
 
+    def test_progress_paths_resolve_to_project_root(self, project_root: Path) -> None:
+        import os
+        import re
+
+        report_init("w", template="progress")
+        report_dir = project_root / "docs" / "deliverables" / "reports" / "w"
+        fm, body = _split_frontmatter((report_dir / "report.qmd").read_text(encoding="utf-8"))
+        bib = Path(os.path.normpath(report_dir / fm["bibliography"]))
+        assert bib == project_root / ".projio" / "render" / "compiled.bib"
+        embed = re.search(r"\{\{< embed (\S+?)#", body).group(1)
+        assert Path(os.path.normpath(report_dir / embed)).parts[: len(project_root.parts) + 1] == (
+            *project_root.parts,
+            "code",
+        )
+
     def test_refuses_overwrite(self, project_root: Path) -> None:
         report_init("once", template="update")
         again = report_init("once", template="update")
