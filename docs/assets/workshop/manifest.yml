@@ -58,3 +58,363 @@ visuals:
     preview.png: 78fd7845cb432a6fe6c6742059efc8fa238587b7880948263bec2792a266ccc4
   credit: The Agentic Research Workflow course
   license: null
+- name: concept-agent-loop
+  title: 'What an agent is: a model using tools in a loop'
+  path: shared/visuals/concept-agent-loop
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-agent-loop-web.md: e5e484ee8284ce9f9aaf3f809ebe9d9cb770a0cdfe0b8007b41a0988be736051
+    preview.png: 9ee73463787c30b0913f36448ba8315b13fbb94bdb74c85415f69710dbfbc981
+  credit: The Agentic Research Workflow course
+  license: null
+- name: overview-idea-loop
+  title: 'From idea to implementation: refine, plan, build, iterate'
+  path: shared/visuals/overview-idea-loop
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _overview-idea-loop-web.md: f8209f5fc29c2dd9f642562991679f04c4c184b173d0b9ff453874c430e39d00
+    preview.png: dc43304c85ea628612b93f56a49e040eea3a172b9bf2510387fe50edae3f08f2
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-plan-first
+  title: 'Plan first: decide what would prove you wrong'
+  path: shared/visuals/concept-plan-first
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-plan-first-web.md: 4953aa6feeb2676e61c2bae4f7beb8ed4054d91d70c00c133775e990e8f3f6d3
+    preview.png: 4ae05113c114a49712d51317abc7b3271f35b36fc8bce94505c1c3859d17c5ac
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-research-loop
+  title: 'One research loop: ground, explore, consolidate, results'
+  path: shared/visuals/concept-research-loop
+  delivered: '2026-10-17'
+  commit: 2b75eaa3cda979943dbebbad57ac4d8774189295
+  files:
+    _concept-research-loop-web.md: f42f7080ca6d1eb424231aebaa44ddd1f393550f6a25052176f4ea3e3b784da9
+    preview.png: 0c2aa41b31b5f3f8f2989cb78402858444ed381f5e2ef093afa73d85c99cb855
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-explore-consolidate
+  title: 'Explore, then consolidate: two speeds'
+  path: shared/visuals/concept-explore-consolidate
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-explore-consolidate-web.md: 714b3fe746c2980e3bcae3667306452b59aa1cc1007e0b6638ef33be76f7e5f1
+    preview.png: d15f8285b8d651f72cdba9cab6ba11d25769374895cfef8b1b0362f05997b1f7
+  credit: The Agentic Research Workflow course
+  license: null
+- name: overview-promote
+  title: 'Explore, then promote: notebook → package → rule → 75 runs'
+  path: shared/visuals/overview-promote
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _overview-promote-web.md: 4c8038f501463e299c130b07b5cddc3c7305243892309393fa518d5289a799a2
+    preview.png: a585afb8c5c65c1c571ea7ed362230513ecd792eb6a61aae48428ef8bfe38956
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-modularize
+  title: 'Modularize: copies drift, imports don''t'
+  path: shared/visuals/concept-modularize
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-modularize-web.md: 0f65daab00646958b99973a24a4a3687946aad2f8132b0238f9e36d7b043b045
+    preview.png: b2c4f79c6b1b2ee1ba9ca4e54be161d7ef914c0fc244bdac3f406d10d14200cb
+  credit: The Agentic Research Workflow course
+  license: null
+- name: overview-literature-r3
+  title: 'Literature: text an agent can search'
+  path: shared/visuals/overview-literature-r3
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _overview-literature-r3-web.md: 02e3df9cfc5bd46c209aea318671fed20e9117091efe63c0efb2ea6dbd15fcb4
+    preview.png: 694b4742cc8da6786738a85147bc0133384e7adf0e3ac6d3b018445f9e277ee0
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-docling
+  title: 'Parsing a PDF: layout is not structure'
+  path: shared/visuals/concept-docling
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-docling-web.md: 4286c6e0e50c9bfb39c309a01dfc9eeb6f385c6b3bc5638161c8bd48b4a50cfd
+    preview.png: 12576685a5121ad2179efbd3afb7423ab54eeaa97787d5221b99b0b5c951d38c
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-read-paper-skill
+  title: 'Read-paper Skill: the same shape every time, a quote for every claim'
+  path: shared/visuals/concept-read-paper-skill
+  delivered: '2026-10-16'
+  commit: ffc14fed832cc52ae17b8324f46a7209454a2357
+  files:
+    _concept-read-paper-skill-web.md: d120fddf819000027e93a9bbbd662d6e0858d7219fd292df83b55860eebe42c1
+    preview.png: 22b939e944665590f290a3b34135e08d65d531670bee361bfccb0150cf52799f
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-evidence-chain
+  title: 'Retrieval ≠ citation: the evidence chain'
+  path: shared/visuals/concept-evidence-chain
+  delivered: '2026-10-16'
+  commit: ffc14fed832cc52ae17b8324f46a7209454a2357
+  files:
+    _concept-evidence-chain-web.md: 0a204b66fb822daa2bdea24d61612a1964d57d533cfd40b98c6c250aa6891e0c
+    preview.png: 472aa44083205998e269c2dff763b5f69438a5bc4807bc98d804a3ef96dda672
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-retrieval-r3
+  title: 'Retrieval: what search misses, the model never sees'
+  path: shared/visuals/concept-retrieval-r3
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-retrieval-web.md: e35212581effff90b3a52429a861ee7ee6696cb3d964370d8025a4556cc59dbd
+    preview.png: 6a9b88afd9ca870f0252591c5f0adbd0873a4ead73db15b4fa21ba669d5d5ff1
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-llm-wiki
+  title: Retrieve every time, or keep what's been worked out
+  path: shared/visuals/concept-llm-wiki
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-llm-wiki-web.md: 3b2eff210f898dc41e87423012db869b1aad4318e19ae547558a187075dbf252
+    preview.png: 6d170c633da060f9435fd9fb62137c2f09d2006d08fc8aec484ffdf5b0052e5e
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-verification
+  title: 'Verification: what did your check establish?'
+  path: shared/visuals/concept-verification
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-verification-web.md: 068e73b07ffac239ed10f5b8809ba93821eb2baaf47a51b50f822619f65d5ec4
+    preview.png: 48db9485d05b88994914e5bd7cf00f24bdfeacc54efe182d7e7ba6398efa47c3
+  credit: The Agentic Research Workflow course
+  license: null
+- name: overview-subagents-r2
+  title: 'Subagents: fresh context, short answer'
+  path: shared/visuals/overview-subagents-r2
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _overview-subagents-web.md: c12ca5b8bc0d9797d4eca5aca390dc2bdba4c1e0beeb9b9823aac5c44433a85d
+    preview.png: 3b785dc687e5b7fe0655a91f00857fcfd40c1778b91f3e0f56accc424d9ffdf9
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-subagents-r2
+  title: 'Subagents: split the work, not the context'
+  path: shared/visuals/concept-subagents-r2
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-subagents-web.md: 22605a32d3a5c76546ede0b201cad1834e01e849dbf66f33946f704f677b8ec5
+    preview.png: ee499cf845162a5a21e3e07b749c08fa4717f105fb2d0e1abdcce6567727328d
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-context-budget-r2
+  title: The context window is a budget
+  path: shared/visuals/concept-context-budget-r2
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-context-budget-web.md: eacf77fe67184caa193b020f8eb9999f67399815933b11e503dc7ebd38b6fc20
+    preview.png: 70b6e8d46df818fba78bce4f6e16532276cd6192fa630b54434f47ccc224746a
+  credit: The Agentic Research Workflow course
+  license: null
+- name: skills-where
+  title: Where a skill lives
+  path: shared/visuals/skills-where
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _skills-where-web.md: 9939afc3270205327a8cd60ffed6335a6a35e27f664b6c82f9302bbfd00fe32a
+    preview.png: 3c134c4a87aada03b797c6f16d89387267ff40fe462efc5d7292f9ee5499116f
+  credit: The Agentic Research Workflow course
+  license: null
+- name: skills-in-action-slides-r2
+  title: A skill in action
+  path: shared/visuals/skills-in-action-slides-r2
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _skills-in-action-web.md: 1543645b17c46a751dd1ced156b963c6d7307d1f0272b7872cb7c32c32ce0775
+    preview.png: a447ebc9de9ed72397c70c97ed774cba602e337421b8f60f668a710ed12778d9
+  credit: The Agentic Research Workflow course
+  license: null
+- name: overview-routine-skill
+  title: 'Notice repetition: a routine becomes a Skill'
+  path: shared/visuals/overview-routine-skill
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _overview-routine-skill-web.md: 04bd45e9bd8b9f97da1ba97aa1a2af2539145976b44c54dbcb62bc02726fe59c
+    preview.png: 37370af8b4015114fb565a45c18d7aefc28d02b602d4cc65a93f2461c6d83f33
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-snakemake-dag
+  title: 'Snakemake: ask for the result, it works backwards'
+  path: shared/visuals/concept-snakemake-dag
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-snakemake-dag-web.md: 5d2b77c7dd8439f3593aa605700a01324d154ddd0762dc0fd7c43651d0a38224
+    preview.png: 7951c17008309f3527a6389fbd3bac07c1b2d7c4a43d011d7818fb0e27963f0d
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-wildcards
+  title: 'Snakemake wildcards: the name you ask for fills the pattern'
+  path: shared/visuals/concept-wildcards
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-wildcards-web.md: 643d1aa3d5ab9ac8c38e8352aa0f219005209d45fb388ffdfad3744b76084dcf
+    preview.png: 1d7db880630dccd7c6c77a315a3766d0f29d16cafdcbbaccdc0afd73d2c98f7e
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-rule-script
+  title: How a rule hands files and values to its script
+  path: shared/visuals/concept-rule-script
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-rule-script-web.md: 4f6928df8bc09bddef2fc14a3d0f5ad7a19f8118bc53da63d77aaf29cae715e6
+    preview.png: a56d6f819cd0f31dd9e34cb9c6aabdde22cd5b87b9447632cb53d248c0a05371
+  credit: The Agentic Research Workflow course
+  license: null
+- name: overview-snakemake-report
+  title: What the Snakemake report gives you
+  path: shared/visuals/overview-snakemake-report
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _overview-snakemake-report-web.md: c5d8f22d029faa9e62548f0c0b52f09419c9e78d1801bd3850086860d21632f3
+    preview.png: 446c9765ab238d2d77fed37e74025b3b508c32f2ef56986e73e15c3d5c65babd
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-marimo-reactive
+  title: 'Why a reactive notebook: no hidden state'
+  path: shared/visuals/concept-marimo-reactive
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-marimo-reactive-web.md: 99b219fa1205755ec664060436c173fe08d774e5346f3d5fca7546622a7a0011
+    preview.png: 0b104526564a1c9f2222b7b36c57833042d386fbcee486a8c9fc5fe03de601d2
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-marimo-pair
+  title: Pairing with an agent in a live notebook
+  path: shared/visuals/concept-marimo-pair
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-marimo-pair-web.md: c53d59fb407d0e57f4dab6a4d9ae148950b096b89fdf6c81794d5b8962e6523b
+    preview.png: 404a5bc2d13ca06b9f296ba68919fea9a613b93eb59813e33c1cd4bd1a48c89d
+  credit: The Agentic Research Workflow course
+  license: null
+- name: overview-marimo
+  title: Explore in Marimo, with the agent in the notebook
+  path: shared/visuals/overview-marimo
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _overview-marimo-web.md: f797d3e69d0e8531bd52381b6ca632f0c78e83221b7cf4df03dcb5ef4962a273
+    preview.png: f3125a459f05a3a64efe91ca7a3d3ff53288bb666df8572e2d8a399128a5dfaa
+  credit: The Agentic Research Workflow course
+  license: null
+- name: overview-datalad
+  title: 'Git & DataLad: which code, which data, which bytes'
+  path: shared/visuals/overview-datalad
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _overview-datalad-web.md: b01d7a4de20c5f5dfd2a1228bbff3a70e52c223b10688a7fe2d0c3a95b0b4553
+    preview.png: 19d683bc90ccaf6e32a63c8b65b8a6c58ab9e75aa3888cc8061a6a92cc85e1fa
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-datalad
+  title: 'DataLad: the names travel with Git, the bytes come on demand'
+  path: shared/visuals/concept-datalad
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-datalad-web.md: c67ee2c16836b4305c834407be9ffad729a60492cc5d959a4c5c99c6a6f8920e
+    preview.png: 69f40b351e0d5f91a9bdb0ff8c271be053a0749cc81cb44bc692f7425ddd642f
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-raw-derived
+  title: 'One pattern, three times: raw stays, derived links back'
+  path: shared/visuals/concept-raw-derived
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-raw-derived-web.md: 7dddf5dc417704d0c2908fd66e14843c4c8cb0e0c66cd07c402c85593be16971
+    preview.png: 3832679a9b0afe6caa0f626d2d602940a470a779d623a6e2c12ef090b85bde65
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-environments
+  title: 'Environments: where packages come from, and how a project keeps the same ones'
+  path: shared/visuals/concept-environments
+  delivered: '2026-10-15'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-environments-web.md: 5cf1d1f07bd8313769e042ac7e4b2e4bb646a30be74b431aa316e97650a26c8f
+    preview.png: 53b4a20c28fc936ff57f242897dd9d0bdee91d76537ccc6aba23340d4b636d59
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-quarto-basics
+  title: 'Quarto from zero: plain text in, a document out'
+  path: shared/visuals/concept-quarto-basics
+  delivered: '2026-10-15'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-quarto-basics-web.md: 9978965feca3206d989b190a327efac4fca2eda8a62f6171c8aa99fdef3992b5
+    preview.png: 540aa7eb40dc2207fe06ed040642a396bd9aaccfbf3027bc820ee74caebab1aa
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-quarto-r3
+  title: 'Quarto: the report points to its sources'
+  path: shared/visuals/concept-quarto-r3
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-quarto-r3-web.md: bd72a3bd1ddcca3a1584c0ef2b1eb6bd9117a9a200c97396a8cb7f8eadd873b7
+    preview.png: 08869cc053839db5aea11a63bbc0fa98f69ae9cb4a37f048a9b4dba8de26a99b
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-decision-records
+  title: 'Decision records: one file per decision, superseded, never rewritten'
+  path: shared/visuals/concept-decision-records
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-decision-records-web.md: fb0397201af33a576e9dec7258c5a46c811a2787cdd32f49764e2a88fe7e1ee6
+    preview.png: a52f95e02ee4fa7b993f3250eea4b2911908cb13573a2deed772456864551610
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-coming-back-r2
+  title: 'Coming back: can someone pick up where the work was left off?'
+  path: shared/visuals/concept-coming-back-r2
+  delivered: '2026-10-13'
+  commit: 5e27cd331e10fa62f899bc0b73efaa45ce26765c
+  files:
+    _concept-coming-back-web.md: 50f582decb739f63b91d960f3183baec663818e3bfedbf0c36ada33059e82fe6
+    preview.png: bfea6f4f17c8ce47e7e8b4b7f8cfc8b2629d4e7e787c7e776f6b63a1743a775f
+  credit: The Agentic Research Workflow course
+  license: null
+- name: concept-two-arrows
+  title: 'Open science is infrastructure for agentic research: the two arrows'
+  path: shared/visuals/concept-two-arrows
+  delivered: '2026-10-16'
+  commit: 2b75eaa3cda979943dbebbad57ac4d8774189295
+  files:
+    _concept-two-arrows-web.md: 01a0ed6d4db12c297f5a008adc7c539f993aaa8d0509f5475ce7f1249823f6e0
+    preview.png: e9eb1c4ebe808767313773b0752cacd92bca9bbea97be5a9345db3c98639cc25
+  credit: The Agentic Research Workflow course
+  license: null

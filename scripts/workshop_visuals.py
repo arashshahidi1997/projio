@@ -46,9 +46,19 @@ HEADER = """\
 """
 
 
-def files_for(name: str) -> list[str]:
-    """What the site renders: the web include and the still preview."""
-    return [f"_{name}-web.md", "preview.png"]
+def files_for(name: str, src: Path | None = None) -> list[str]:
+    """What the site renders: the web include and the still preview.
+
+    A revised visual's folder carries the revision (``overview-subagents-r2``) while its
+    web file may not (``_overview-subagents-web.md``); with ``src`` given, the one
+    ``_*-web.md`` found there is used.
+    """
+    web = f"_{name}-web.md"
+    if src is not None and not (src / web).exists():
+        found = sorted(p.name for p in src.glob("_*-web.md"))
+        if len(found) == 1:
+            web = found[0]
+    return [web, "preview.png"]
 
 
 def sha256(path: Path) -> str:
@@ -109,7 +119,7 @@ def cmd_sync(root: Path, names: list[str]) -> int:
         entry = entries.get(name, {"name": name})
         hashes = {}
         (DEST / name).mkdir(parents=True, exist_ok=True)
-        for fname in files_for(name):
+        for fname in files_for(name, src):
             f = src / fname
             if not f.exists():  # an annexed file whose content is not present resolves to nothing
                 sys.exit(f"error: {f} is missing or not retrieved (try: git -C {root} annex get {f.relative_to(root)})")
