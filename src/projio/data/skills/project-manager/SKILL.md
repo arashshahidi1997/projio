@@ -8,14 +8,16 @@ description: >
   (`<prefix>manager`). Always entered through the project's adapter skill
   (named in the manager config, `.projio/manager.yml` or `.claude/manager.yml`),
   which says what the units of work are; `manager-setup` creates both. Also
-  defines the three-line report work sessions send the manager at wrap.
+  defines the three-line report work sessions send the manager at wrap, and
+  succession: when the user says "succeed" or context runs long, the manager
+  starts its own successor and hands over the name.
 compatibility: >
   Claude Code. Starting, naming and messaging sessions, Remote Control and the
   sidebar need the Claude desktop app; each such step names a fallback. The
   board, handoffs and helpers (round.py, incoming.py, procs.py) need only git
   and Python 3.9+.
 metadata:
-  short-description: Manager core - incoming notes, session states, board, handoffs, decisions, core updates, restart
+  short-description: Manager core - incoming notes, session states, board, handoffs, decisions, core updates, succession
   tags: [manager, orchestration, sessions, handoff, workflow]
   portable: true
   tooling:
@@ -75,6 +77,8 @@ step that uses it degrades like this:
 - no `list_sessions`, sidebar tools or `show_pane`: use `ListAgents` and round
   step 2, skip the sidebar, and give the user the board's path.
 - no `AskUserQuestion`: ask the same questions as a numbered list in chat.
+- no `get_usage`: judge context length from the other succession signals
+  (Succession).
 
 ## projio or not
 
@@ -273,6 +277,7 @@ python3 .claude/skills/project-manager/round.py kickoff new <CODE> --unit <unit>
 python3 .claude/skills/project-manager/round.py kickoff show <CODE> [--json]
 python3 .claude/skills/project-manager/round.py kickoff check <CODE>
 python3 .claude/skills/project-manager/round.py kickoff start <CODE> --session <id> [--force]
+python3 .claude/skills/project-manager/round.py kickoff succeed <CODE> --session <id>
 python3 .claude/skills/project-manager/round.py kickoff done|retire <CODE>
 ```
 
@@ -294,6 +299,9 @@ python3 .claude/skills/project-manager/round.py kickoff done|retire <CODE>
   `kickoff start <CODE> --session <id>` records the id the user reports.
 - When a session reports done (and Verify a report passes), `kickoff done
   <CODE>`; a dropped or merged kickoff gets `kickoff retire <CODE>`.
+- When a session succeeds itself (Succession), `kickoff succeed <CODE>
+  --session <successor id>` records the new id; the old one goes to
+  `previous_sessions` and the kickoff stays `started`.
 - `session_id` in the file is a record for this manager, not an address
   (Messaging); the board does not show it.
 
@@ -485,7 +493,7 @@ needed: a decision for the user, another project needs something from this
 one, or this project is blocked by another. The first line is `decide`,
 `needs` or `blocked`, then plain words. No registration, no routine digests:
 it reads commits and handoffs. The one exception is the `moved` line a new
-manager sends after a restart (Stay lean, restart).
+manager sends when it takes the name (Succession).
 
 ## Messaging
 
@@ -534,11 +542,11 @@ or, when the send failed, as a `[from <owner>]` note in this project.
    folder). Never touch other sessions' uncommitted files.
 3. **Reload.** Load the core skill again (the adapter, then the core) so the
    new text is in context, or, when the helpers or the start steps changed,
-   write a manager handoff and ask the user for a restart (Stay lean,
-   restart). Then run the new version's Start steps that this session has not
+   succeed: write a manager handoff and start the successor (Succession;
+   a core-update turn may only show the card). Then run the new version's Start steps that this session has not
    done.
 4. **Confirm in one line** to the sender's `from` address:
-   `core update · <version> applied · <project> · reloaded|restarted`, or
+   `core update · <version> applied · <project> · reloaded|succeeded`, or
    what blocks it (for example: waiting on the user's plugin update).
 
 **Shipping an update** (only in the project that owns the core, as its
@@ -616,36 +624,128 @@ to the user as grouped `AskUserQuestion` choices. Old Claude sessions are
 archived from the app, never killed. Kill only what the user picked, by PID,
 after re-checking its command line. Groups marked "protected" stay out.
 
-## Stay lean, restart
+## Succession
 
-Work from files and messages, not deep reading. When the context grows long,
-write a manager handoff and ask the user to start a new manager:
+A manager whose context runs long writes its handoff, starts its successor
+itself, hands the name over by a short message exchange, and retires. The
+user no longer pastes a kickoff. Work sessions do the same through
+`session-wrap`'s Succeed mode; the consent and handshake rules below are
+shared.
 
-- a handoff note with frontmatter `series: manager`, `status: open`,
-  `git_commit: <HEAD sha>` (the watermark the next `round.py since` reads) and
-  `refs: [<handoff ids it tracked>]`; set the previous manager handoff to
-  `status: consumed`;
-- sections: How to resume · What finished (with the board's `Closed:`
-  kickoffs, if it uses kickoff files) · Decisions the user made (don't
-  re-ask) · Open, for the next manager · Kickoff snippet;
-- the kickoff loads the handoff by `projio:note_resolve(note_id="<id>")` (without
-  projio: by its path), titles the
-  session `<prefix>manager`, and runs the adapter skill.
+**Trigger.** The user says "succeed" (also "start your successor", "hand
+over to a fresh session"), or the manager proposes it itself at a clean
+boundary (after a commit or between round steps, never mid-edit) when one of
+these holds:
 
-The handoff of the name, so messages keep reaching the manager:
+1. `get_usage()` (the desktop app's deferred tool
+   `mcp__ccd_session_mgmt__get_usage`) reports `percentUsed` at or above
+   **60%**, or the adapter's `Succession: propose_at <percent>`;
+2. an automatic compaction happened (a summary of earlier context sits at
+   the top);
+3. it notices it re-reads files or notes it already read, or re-asks settled
+   questions;
+4. without `get_usage` (CLI, other clients): the transcript is long by its
+   own judgment.
+
+The manager checks `get_usage` once per round, never in a loop. Proposing is
+one card, once per signal; a declined card is not offered again until the
+next signal.
+
+**Consent.**
+
+- **Card by default.** Proposing on its own, the manager calls
+  `start_session(initiation="own_initiative", …)` with the full kickoff as
+  the prompt. The card is the consent: one click starts the successor.
+- **`user_asked` when the user said "succeed"** (or equivalent) in this
+  turn: no card, it starts.
+- **Turns another session or an event opened** (a report, a core update, an
+  idle notice): card only, never a start.
+- **No standing approval to start.** An adapter cannot turn a file entry
+  into the user's words. The only preference it may record (dated) is the
+  threshold, `Succession: propose_at <percent>`.
+
+**The manager handoff** (also the fallback's): a handoff note with
+frontmatter `series: manager`, `status: open`, `git_commit: <HEAD sha>` (the
+watermark the next `round.py since` reads) and `refs: [<handoff ids it
+tracked>]`; the previous manager handoff set to `status: consumed`. Sections:
+How to resume · What finished (with the board's `Closed:` kickoffs, if it
+uses kickoff files) · Decisions the user made (don't re-ask) · Open, for the
+next manager · Kickoff snippet. The kickoff loads the handoff by
+`projio:note_resolve(note_id="<id>")` (without projio: by its path) and runs
+the adapter skill; `manager-setup/templates/handoff.md` has both kickoff
+variants (successor and pasted).
+
+**Steps.** The exact name `<prefix>manager` must stay unique and messages
+must keep a home, so the successor starts under a temporary name and takes
+the exact one only after the predecessor gave it up.
+
+1. **Write the manager handoff** and commit it by path.
+2. **Start the successor** (Consent above): `start_session(title=
+   "<prefix>manager · next", prompt=<the handoff's successor kickoff>,
+   context="fresh", use_worktree=false)`. The kickoff tells it: read the
+   handoff, load the adapter (which loads the core), send `ready ·
+   <prefix>manager · next` to `<prefix>manager`, and wait for `take the
+   name`. Right after `start_session` returns, subscribe:
+   `SendMessage(to=<successor>, notify_when_idle=true)` with no message.
+3. **On `ready`**, in the same turn:
+   a. `detach_session(<successor id>)` (a nested manager would be archived
+      with its parent and could not be filed in `managers` on its own);
+   b. rename itself `<prefix>manager · retired YYYY-MM-DD`
+      (`set_session_title(session_id="self", …)`);
+   c. send `take the name` to `<prefix>manager · next`.
+   The name has no owner between b and the successor's rename. A send in
+   that gap fails and the sender falls back to its note (Messaging), which is
+   safer than two sessions sharing the name.
+4. **The successor** renames itself `<prefix>manager`, runs Start (Remote
+   Control on for its own session, file into `managers`), sends
+   worklog-manager (or the cross-project manager in scope) the one line
+   `moved · <prefix>manager · <machine>`, sends the predecessor
+   (`<prefix>manager · retired YYYY-MM-DD`) `named · <prefix>manager`, then
+   runs a round.
+5. **On `named`** the predecessor turns its Remote Control off
+   (`set_remote_control(session_id="self", enabled=false)`), tells the user
+   in one line that it is retired and may be archived, and stops. Messages
+   that still reach it get the Messaging reply (`retired · resend to
+   <prefix>manager`, forward once).
+
+Remote Control stays on at the predecessor until step 5, so peers and the
+phone reach a manager at every step except the short gap in 3.
+
+**Handshake.** The successor's first message (`ready`) goes to the
+predecessor by name (a manager: `<prefix>manager`; a work session: its
+title). If the name is not listed, it replies to the starter's session id
+given in its own prompt (it was started nested), as in the report-back
+protocol. The predecessor never polls; it holds the idle subscription of
+step 2.
+
+- **No handshake** by the successor's first idle notice (or the
+  subscription expired): check it with `list_sessions` / `get_session`, tell
+  the user in one line what was found (not started, waiting on an approval,
+  failed) and keep everything: no rename, no Remote Control change, no
+  detach. The handoff and its pasted kickoff stay valid.
+- **Card declined or not started:** nothing changes; carry on and show the
+  pasted kickoff.
+
+**Fallback without `start_session`** (CLI, other clients): show the
+handoff's pasted kickoff (it titles the session `<prefix>manager`), and hand
+the name over the old way:
 
 1. **The old manager retires itself** before it stops: it renames itself
-   `<prefix>manager · retired YYYY-MM-DD` (`set_session_title(session_id=
-   "self", …)`) and turns its own Remote Control off
-   (`set_remote_control(session_id="self", enabled=false)`). Until then the
-   exact name stays unique. Without `set_session_title`, ask the user to
-   rename it.
+   `<prefix>manager · retired YYYY-MM-DD` and turns its own Remote Control
+   off. Until then the exact name stays unique. Without `set_session_title`,
+   ask the user to rename it.
 2. **The new manager** takes the name `<prefix>manager` in its home client
-   (Session home), runs Start, and sends one line to worklog-manager (or the
-   cross-project manager in scope): `moved · <prefix>manager · <machine>`.
+   (Session home), runs Start, and sends `moved · <prefix>manager ·
+   <machine>` to worklog-manager (or the cross-project manager in scope).
    No other registration (Reporting up).
 3. A message that still reaches the retired session is answered and
    forwarded as Messaging says.
+
+**Recording a work session's swap.** A work session that succeeds itself
+reports line 1 as `<unit> · <item> → partial · <shas> · succeeded by
+<successor session id>, same title`. The manager records the swap from that
+line: the Sessions table, and with kickoff files `round.py kickoff succeed
+<CODE> --session <successor id>` (the kickoff stays `started`).
 
 ## Hard rules
 
@@ -671,6 +771,14 @@ The handoff of the name, so messages keep reaching the manager:
 - A retiring manager renames itself `<prefix>manager · retired <date>` and
   turns its Remote Control off; the new one sends `moved · <prefix>manager ·
   <machine>` once.
+- Succession keeps names unique: the successor runs as `<name> · next`, the
+  predecessor renames itself `· retired <date>` before it sends `take the
+  name` / `take the title`, and only then does the successor take the exact
+  name or title.
+- Detach the successor only after its `ready`, and never inside a worktree
+  (there it stays nested and the user archives the predecessor last). Start
+  it on the user's "succeed" or through a card, never from a peer-opened
+  turn.
 - Every kickoff carries a `Verify:` line; a done report gets `git show
   --stat` against it, and a verify subagent only when that flags something,
   files are shared, or the user asks.

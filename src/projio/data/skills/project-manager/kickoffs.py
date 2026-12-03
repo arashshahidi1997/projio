@@ -11,6 +11,8 @@ frontmatter, then the prompt as the body, exactly as it is sent to the new sessi
   status: proposed                                   # proposed | started | done | retired
   session_id: ""                                     # set by `kickoff start`
   started_at: ""                                     # YYYY-MM-DD HH:MM, set by `kickoff start`
+  previous_sessions: []                              # set by `kickoff succeed`: the ids it held before
+  succeeded_at: ""                                   # YYYY-MM-DD HH:MM, set by `kickoff succeed`
   rank: 1                                            # order under "Recommended now"; empty = after the ranked
   use_worktree: false                                # for start_session
   background: ""                                     # for start_session ("fresh" needs >= 80 characters)
@@ -30,6 +32,10 @@ Commands (through round.py):
   round.py kickoff start <CODE> --session <id> [--force]
                                                 mark it started; refuses (exit 1, with the reason) when the unit
                                                 has uncommitted paths or another started kickoff writes the unit
+  round.py kickoff succeed <CODE> --session <id>
+                                                a started kickoff's session handed over to its successor (session
+                                                succession): the new id becomes session_id, the old one goes to
+                                                previous_sessions; it stays started; refuses a kickoff not started
   round.py kickoff done <CODE>                  mark it done (met for kickoffs that depend on it)
   round.py kickoff retire <CODE>                mark it retired (dropped or merged elsewhere)
 
@@ -54,8 +60,8 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _common import git, kickoffs_dir, read_yaml, unit_of  # noqa: E402
 
-FIELDS = ["code", "title", "unit", "depends_on", "status", "session_id", "started_at", "rank", "use_worktree",
-          "background", "why", "note"]
+FIELDS = ["code", "title", "unit", "depends_on", "status", "session_id", "started_at", "previous_sessions",
+          "succeeded_at", "rank", "use_worktree", "background", "why", "note"]
 STATUSES = ("proposed", "started", "done", "retired")
 CODE = re.compile(r"^[A-Za-z0-9]{2,5}$")  # what the worklog hub's Launch parser accepts after ###
 FRONT = re.compile(r"\A---[ \t]*\n(.*?)\n---[ \t]*\n?(.*)\Z", re.S)
@@ -379,6 +385,25 @@ def cli(argv: list[str], cfg: dict) -> int:
         k.update(status="started", session_id=sid, started_at=_now())
         save(k)
         print("%s started (%s)%s" % (code, sid, "; forced past: " + "; ".join(reasons) if reasons else ""))
+        return 0
+    if cmd == "succeed":
+        sid = _opt(rest, "--session")
+        if not sid or sid.startswith("-"):
+            print("kickoff succeed: give --session <successor id> (from start_session)", file=sys.stderr)
+            return 2
+        if k["status"] != "started":
+            print("refused: %s is %s, not started; a successor takes over a started kickoff" % (code, k["status"]),
+                  file=sys.stderr)
+            return 1
+        old = str(k.get("session_id") or "")
+        if old == sid:
+            print("refused: %s already has session %s" % (code, sid), file=sys.stderr)
+            return 1
+        prev = k.get("previous_sessions") or []
+        prev = [str(x) for x in (prev if isinstance(prev, list) else [prev]) if str(x)]
+        k.update(session_id=sid, previous_sessions=prev + ([old] if old else []), succeeded_at=_now())
+        save(k)
+        print("%s succeeded: %s -> %s (still started)" % (code, old or "?", sid))
         return 0
     if cmd in ("done", "retire"):
         k["status"] = "done" if cmd == "done" else "retired"

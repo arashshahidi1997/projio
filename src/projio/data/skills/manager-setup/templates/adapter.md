@@ -45,6 +45,13 @@ are in `{{config_path}}`.
   before.
 - Sidebar: the manager files itself in the section `managers` (the core's
   Start).
+- Succession: the manager and work sessions start their own successor when
+  the user says "succeed" or context runs long (the core's Succession;
+  session-wrap's Succeed). The proposal threshold is 60% context; to change
+  it, the user's dated word goes on one line here,
+  `Succession: propose_at <percent> (YYYY-MM-DD)`. That is the only
+  succession preference: starting a successor always needs the user's
+  "succeed" or a click on its card.
 
 ## Board
 

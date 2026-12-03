@@ -26,7 +26,7 @@ Sections:
             Delegate gets a "Recommended now" placeholder on top when it has none; once written, it is kept.
             Warns when the board is not gitignored.
   config    the config file, layout (projio or generic) and resolved paths, and which of them exist
-  kickoff   kickoffs as data: `round.py kickoff list|show|new|check|start|done|retire …` (see kickoffs.py). When the
+  kickoff   kickoffs as data: `round.py kickoff list|show|new|check|start|succeed|done|retire …` (see kickoffs.py). When the
             kickoff folder has files, `board` renders Delegate from them: "Recommended now" on top and the
             kickoffs after the hand-written text, each between auto markers. Closed kickoffs show as one
             "Closed:" line until the next `series: manager` handoff, which records them.

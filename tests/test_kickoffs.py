@@ -182,6 +182,33 @@ class KickoffTests(unittest.TestCase):
         self.run_round("kickoff", "retire", "SR2")
         self.assertIn("retired", self.run_round("kickoff", "list").stdout)
 
+    def test_succeed_hands_session_to_successor(self):
+        self.run_round("kickoff", "new", "SRV", "--unit", "server", "--item", "one")
+        r = self.run_round("kickoff", "succeed", "SRV", "--session", "local_b", check=False)
+        self.assertEqual(r.returncode, 1)  # proposed, not started
+        self.assertIn("not started", r.stderr)
+        self.run_round("kickoff", "start", "SRV", "--session", "local_a")
+        self.assertEqual(self.run_round("kickoff", "succeed", "SRV", check=False).returncode, 2)  # no --session
+        self.assertEqual(self.run_round("kickoff", "succeed", "SRV", "--session", "local_a",
+                                        check=False).returncode, 1)  # same id
+        # a dirty unit does not block: the successor continues the same work
+        with open(os.path.join(self.d, "server/a.txt"), "a") as fh:
+            fh.write("dirty\n")
+        out = self.run_round("kickoff", "succeed", "SRV", "--session", "local_b").stdout
+        self.assertIn("local_a -> local_b", out)
+        self.run_round("kickoff", "succeed", "SRV", "--session", "local_c")
+        with open(self.kfile("SRV")) as fh:
+            fm, _ = kickoffs.parse(fh.read())
+        self.assertEqual((fm["status"], fm["session_id"]), ("started", "local_c"))
+        self.assertEqual(fm["previous_sessions"], ["local_a", "local_b"])
+        self.assertTrue(fm["succeeded_at"])
+        self.run_round("board")  # the board still lists it as running, without ids
+        self.assertNotIn("local_c", self.board())
+        self.assertIn("`SRV` since", self.board())
+        self.run_round("kickoff", "done", "SRV")
+        self.assertEqual(self.run_round("kickoff", "succeed", "SRV", "--session", "local_d",
+                                        check=False).returncode, 1)
+
     def test_prompt_with_fences_and_headings(self):
         self.run_round("kickoff", "new", "FNC", "--unit", "docs", "--item", "tricky")
         body = "Title this session `t-docs · FNC · tricky`.\n\n## Not a board section\n\n```bash\nls\n```\n"

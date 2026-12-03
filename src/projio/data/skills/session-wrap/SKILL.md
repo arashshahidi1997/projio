@@ -6,12 +6,16 @@ description: >
   data), run the right verification gates, write a handoff note plus a
   ready-to-paste kickoff prompt, and update cross-session memory so the next
   fresh agent resumes in one paste. Use when finishing a work session or when the
-  user says "wrap up / prepare for next session / commit and hand off".
+  user says "wrap up / prepare for next session / commit and hand off", or says
+  "succeed / start your successor / hand over to a fresh session" (Succeed mode:
+  the session starts its own successor and hands its title over).
 compatibility: >
   Needs git (DataLad only in DataLad datasets). The report to a manager uses
   Claude Code's SendMessage; without it a note in the manager's handoff folder.
+  Succeed mode starts and renames sessions with the Claude desktop app's
+  session tools; without them it ends with the pasted kickoff as before.
 metadata:
-  short-description: Clean session boundary, commit, handoff note, kickoff prompt
+  short-description: Clean session boundary, commit, handoff note, kickoff prompt, succession
   tags: [session, handoff, commit, workflow]
   portable: true
   tooling:
@@ -125,6 +129,11 @@ still in flight (the poll command and how to check).
 - **Commit by explicit path too:** `git commit -m "…" -- <your paths>`, never a
   bare `git commit` of the whole index (sessions share the checkout's index, so a
   peer's staged file would be swept in). Afterwards check `git show --stat HEAD`.
+- **Context check at each commit** (desktop app): call `get_usage()` (deferred
+  tool `mcp__ccd_session_mgmt__get_usage`) once, never in a loop. At or above
+  60% `percentUsed` (or the manager adapter's `Succession: propose_at`), or
+  after an automatic compaction, or when you notice re-reading what you
+  already read, propose Succeed (step 8) by its card, once per signal.
 - Commit on the current branch. **Do not push** unless the user asks. When a
   manager session runs (step 6), pushing is its job: say "committed, push left
   to the manager". If you do push and docs changed, build the site first (CI
@@ -213,6 +222,87 @@ session with no scrolling back to find it. Where a standing manager runs, the
 same snippet can go on its board as a kickoff; the manager then starts the
 session itself on the user's go where the client has `start_session`.
 
+## 8. Succeed (mode)
+
+When the user says "succeed" (also "start your successor", "hand over to a
+fresh session"), or the context check at a commit (step 3) fires, this
+session starts its own successor, hands over its title and retires. The user
+pastes nothing.
+
+**When to propose it yourself:** at a clean boundary (after a commit, between
+kickoff items, never mid-edit), when `get_usage` reports at least 60% (or the
+adapter's `propose_at`), an automatic compaction happened (a summary of
+earlier context sits at the top), you notice re-reading files or re-asking
+settled questions, or, without `get_usage`, the transcript is long by your
+own judgment. One card per signal; a declined card is not offered again until
+the next signal.
+
+**Consent:** proposing on your own is a card, `start_session(initiation=
+"own_initiative", …)`, and the card is the consent. When the user said
+"succeed" (or equivalent) in this turn, `initiation="user_asked"` starts it
+at once. In a turn another session's message or an event opened (a reply, an
+idle notice), only the card, never a start. No file or adapter entry stands
+in for the user's words.
+
+1. **Wrap as usual**, steps 0 to 5: classify the tree, verify, commit by
+   path, write the handoff (status `open`, the unit's series), update memory.
+   The handoff's "Next steps" is what the successor does; it must be complete
+   on its own.
+2. **Build the successor's kickoff from the handoff**, not from memory of the
+   conversation:
+   - first line ``Title this session `<title> · next`.`` (a temporary name;
+     the successor takes this session's exact title in step 5, so the title
+     and its board code carry on unchanged);
+   - "You succeed `<title>`. Your first message goes to it by that name:
+     `ready · <title> · next · read <handoff id>`; then wait for `take the
+     title`.";
+   - read the handoff by id or path, continue from its Next steps;
+   - the original kickoff's `Verify:` line and "report to `<prefix>manager`
+     by name", copied unchanged;
+   - the shared-checkout line ("touch only this task's files, commit by
+     path, switch no branch") when this session had it.
+3. **Start it:** `start_session(initiation=<see Consent>, context="fresh",
+   title="<title> · next", prompt=<kickoff>, background=<one paragraph:
+   project, what led here, decisions made>, use_worktree=false)`.
+   `use_worktree=false` keeps it on the same checkout, or inside this
+   session's worktree (same branch) when it has one. Right after it returns,
+   subscribe: `SendMessage(to=<successor>, notify_when_idle=true)` with no
+   message. Never poll.
+4. **Report to the manager** (step 6), line 1 as `<unit> · <item> → partial
+   · <shas> · succeeded by <successor session id>, same title`. The manager
+   records the swap from this line; the successor's reports need not mention
+   it.
+5. **Title transfer**, in this order, so the exact title stays unique:
+   a. the successor sends `ready`;
+   b. this session, in the same turn: `detach_session(<successor id>)` when
+      the two share a plain checkout (so archiving this one does not take the
+      successor along); **inside a worktree no detach**: the successor shares
+      the worktree and stays nested, and the user archives this session last;
+      then renames itself `<title> · retired YYYY-MM-DD`
+      (`set_session_title(session_id="self", …)`); then sends `take the
+      title` to `<title> · next`;
+   c. the successor renames itself `<title>` and goes on from the handoff's
+      Next steps.
+   This session is then done; say in one line that the user may archive it
+   (last, when the successor is nested).
+
+**Handshake trouble.** If no `ready` arrives by the successor's first idle
+notice (or the subscription expires), check it with `list_sessions` /
+`get_session`, tell the user in one line what you found (not started, waiting
+on an approval, failed) and keep everything: no rename, no detach. If the
+card was declined or not started, nothing changes: carry on and show the
+pasted kickoff (step 7).
+
+**As the successor:** your first message is `ready · <title> · next · read
+<handoff id>` to the predecessor by its title (not listed: reply to the
+starter's session id in your prompt). Wait for `take the title`, then rename
+yourself to the exact title and work from the handoff.
+
+**Without `start_session`** (CLI, other clients): end as step 7 with the
+kickoff snippet titled with this session's exact title, and rename this
+session `<title> · retired YYYY-MM-DD` before you stop (without
+`set_session_title`, ask the user to rename it).
+
 ## Guardrails
 
 - **NEVER `git add -A` / `git add .`** — explicit paths only.
@@ -221,3 +311,6 @@ session itself on the user's go where the client has `start_session`.
 - **Do not push** unless asked; if you push with docs changes, build the site
   first.
 - **Do not touch owner / other-session WIP** — classify it and leave it.
+- **Succeed keeps the title unique:** the successor runs as `<title> · next`
+  and takes the exact title only after this session renamed itself `· retired
+  <date>`; detach only after `ready`, never inside a worktree.
