@@ -42,6 +42,8 @@ PROJIO_DEFAULTS: dict = {
     "units": [],
     "procs": {"protect": []},
     "files_inbox": "inbox",  # downloads dropped into the project; the manager proposes where each goes
+    # what the routines (good-night, good-morning, board-meeting, desk-housekeeping) cover; see boards.py
+    "scope": {"role": "project", "above": "", "below": [], "peers": [], "chair": False, "sections": []},
 }
 
 # any other project: git and a handoff folder are enough

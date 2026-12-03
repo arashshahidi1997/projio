@@ -13,7 +13,7 @@ Which skills:
 - ``skills.disabled`` in the project config applies, as it does for ``projio sync``.
 - Deprecated skills (description starting with ``Deprecated``, or listed in
   ``NEVER_SERVED``) and the questio skills are never served (D4).
-- The six portable skills of the projio-workflow plugin are served too (D2). A
+- The portable skills of the projio-workflow plugin are served too (D2). A
   project that also enables the plugin gets them twice; list them in
   ``skills.disabled`` to keep only the plugin's copy.
 
@@ -51,8 +51,9 @@ NEVER_SERVED: tuple[str, ...] = ("questio-*", "literature-presentation", "progre
 
 # The projio-workflow plugin's skills (.claude-plugin/marketplace.json). Served
 # too (D2); named here for the duplicate warning in the docs and tests.
-PORTABLE: tuple[str, ...] = ("always-complete", "analysis-log", "analysis-orientation",
-                             "manager-setup", "project-manager", "session-wrap")
+PORTABLE: tuple[str, ...] = ("always-complete", "analysis-log", "analysis-orientation", "board-meeting",
+                             "desk-housekeeping", "good-morning", "good-night", "manager-setup",
+                             "project-manager", "session-wrap")
 
 
 def serve_mode(root: str | Path) -> str:

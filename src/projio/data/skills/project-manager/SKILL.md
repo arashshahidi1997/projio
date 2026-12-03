@@ -227,8 +227,8 @@ stay short and point to it. Sections, in order:
    sessions. With kickoff files (Kickoffs as data) the files carry all of
    this and `round.py board` renders Delegate from them.
 3. **Decisions waiting for you:** one top-level item per open question, on
-   one line, in the format of Decisions below (a cross-project hub such as
-   worklog's parses it). Context goes in indented sub-bullets under it.
+   one line, in the format of Decisions below (a cross-project hub may
+   parse it). Context goes in indented sub-bullets under it.
    Settled items go after a plain `Recent answers:` paragraph at the end of
    the section, or are struck through; steps for the user that are not
    questions go in a plain paragraph too.
@@ -310,6 +310,19 @@ python3 .claude/skills/project-manager/round.py kickoff done|retire <CODE>
 When the user asks or the machine is slow:
 `python3 .claude/skills/project-manager/procs.py`.
 
+## Routines
+
+Four skills run on top of this core, in any manager, scoped by `scope` in
+the manager config (`round.py scope` shows it): `good-night` (start the
+overnight kickoffs the user picks), `good-morning` (verify the night, batch
+decisions and pushes, tidy), `board-meeting` (managers' written opinions,
+one batch for the user) and `desk-housekeeping` (tidy the session list).
+`scope.role: project` (the default) runs them inside this project only;
+`scope.role: top` makes this a top manager over the managers in
+`scope.below` (name, root, ssh host). They read other boards with
+`round.py boards recommended|kickoff|forboard|decisions` (boards.py),
+read-only.
+
 ## Session home
 
 Where sessions live decides who can see them: listener sessions (`session_…`
@@ -362,8 +375,8 @@ Default to observer plus dispatcher.
   code, so the session renames itself before anything else and its title
   ties it to the kickoff; a standing manager is titled exactly
   `<prefix>manager`, a setup session `<prefix>manager-setup` (no code).
-  Prefixes are short, end in `-`, and are unique across projects (`pix-`,
-  `lit-`, `inf-`, `infraslow-`, `projio-`), so titles stay addressable from
+  Prefixes are short, end in `-`, and are unique across projects (for
+  example `demo-`, `docs-`, `projio-`), so titles stay addressable from
   any manager. On the board it carries its tag (Board, Delegate).
 
   **Who opens the session.** Where the client can start sessions (the
@@ -488,7 +501,7 @@ from Sync, see Messaging), not through the user.
 
 ## Reporting up
 
-When a cross-project manager runs (worklog-manager), message it only when
+When a top manager runs above this one (`scope.above` in the config), message it only when
 needed: a decision for the user, another project needs something from this
 one, or this project is blocked by another. The first line is `decide`,
 `needs` or `blocked`, then plain words. No registration, no routine digests:
@@ -514,10 +527,9 @@ messages between machines.
   forwards the message once to `<prefix>manager`, and does not act on it.
 - **Fallback, only when an end has Remote Control off, the client has no
   `SendMessage`, or the send fails:**
-  file a note in the target project titled `[from <project>] …`. For a
-  laptop-homed project it queues on the server until the laptop's manager
-  runs `worklog voice deliver`; in a generic project without worklog, write
-  a file in the target's handoff or inbox folder.
+  file a note in the target project titled `[from <project>] …`: through
+  the note route the projects share where they have one, else a file in the
+  target's handoff or inbox folder.
 
 ## Core updates
 
@@ -702,7 +714,7 @@ the exact one only after the predecessor gave it up.
    sessions listed in `take the name` on its board's Sessions table, runs
    Start (Remote
    Control on for its own session, file into `managers`), sends
-   worklog-manager (or the cross-project manager in scope) the one line
+   the top manager in scope (`scope.above`), if one runs, the one line
    `moved · <prefix>manager · <machine>`, sends the predecessor
    (`<prefix>manager · retired YYYY-MM-DD`) `named · <prefix>manager`, then
    runs a round.
@@ -763,7 +775,7 @@ the name over the old way:
    ask the user to rename it.
 2. **The new manager** takes the name `<prefix>manager` in its home client
    (Session home), runs Start, and sends `moved · <prefix>manager ·
-   <machine>` to worklog-manager (or the cross-project manager in scope).
+   <machine>` to the top manager in scope (`scope.above`), if one runs.
    No other registration (Reporting up).
 3. A message that still reaches the retired session is answered and
    forwarded as Messaging says.

@@ -5,6 +5,8 @@
   python3 .claude/skills/project-manager/round.py since --since <sha>
   python3 .claude/skills/project-manager/round.py board               # rewrite the manager board
   python3 .claude/skills/project-manager/round.py config              # which config, layout and paths are used
+  python3 .claude/skills/project-manager/round.py scope               # role and the managers above / below (boards.py)
+  python3 .claude/skills/project-manager/round.py boards recommended  # other boards, for the routines (boards.py)
 
 All sections but `board` are read-only. The config is found as described in _common.py ($MANAGER_CONFIG,
 .projio/manager.yml, .claude/manager.yml); every key has a default and missing folders are skipped.
@@ -30,6 +32,11 @@ Sections:
             kickoff folder has files, `board` renders Delegate from them: "Recommended now" on top and the
             kickoffs after the hand-written text, each between auto markers. Closed kickoffs show as one
             "Closed:" line until the next `series: manager` handoff, which records them.
+  scope     the manager's scope (`scope` in the config): project (inside one project) or top (over the managers
+            listed in `below`), the manager above, peers, chair. Read by good-night, good-morning, board-meeting
+            and desk-housekeeping.
+  boards    other managers' boards, read-only: `round.py boards recommended|kickoff|forboard|decisions …`
+            (see boards.py); local roots or `host:path` over ssh.
 """
 
 from __future__ import annotations
@@ -46,6 +53,7 @@ import sys
 sys.dont_write_bytecode = True  # the synced copy of this folder must stay byte-identical
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _common import age, board_path, existing, files_inbox, front, git, load_adapter, stamp, to_root, unit_of  # noqa: E402
+import boards  # noqa: E402
 import kickoffs  # noqa: E402
 
 
@@ -367,6 +375,8 @@ def main(argv: list[str]) -> int:
         argv = argv[:i] + argv[i + 2:]
     if argv[:1] == ["kickoff"]:
         return kickoffs.cli(argv[1:], cfg)
+    if argv[:1] == ["boards"]:
+        return boards.cli(argv[1:], cfg)
     sections = [a for a in argv if not a.startswith("-")] or ["inbox", "handoffs", "since", "dirty"]
     rows = handoff_rows(cfg)
     for s in sections:
@@ -382,6 +392,8 @@ def main(argv: list[str]) -> int:
             show_board(cfg, rows)
         elif s == "config":
             show_config(cfg)
+        elif s == "scope":
+            boards.show_scope(cfg)
         else:
             print("unknown section: " + s, file=sys.stderr)
             return 2

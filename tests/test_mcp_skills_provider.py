@@ -113,7 +113,7 @@ def test_skill_names_match_folders():
     assert not bad, "\n".join(bad)
 
 
-def test_portable_six_match_the_plugin():
+def test_portable_skills_match_the_plugin():
     root = Path(__file__).resolve().parent.parent
     market = json.loads((root / ".claude-plugin" / "marketplace.json").read_text())
     shipped = {Path(p).name for plugin in market["plugins"] for p in plugin["skills"]}

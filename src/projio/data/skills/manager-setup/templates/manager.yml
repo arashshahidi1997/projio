@@ -27,3 +27,12 @@ files_inbox: inbox                      # downloads dropped into the project (gi
                                         # off when it equals, sits inside or contains an incoming.dirs folder (notes, not downloads): pick another name or false
 procs:
   protect: ["^SCREEN", "^tmux"]         # process groups the housekeeping survey never proposes to kill
+scope:                                  # what the routines cover (good-night, good-morning, board-meeting, desk-housekeeping)
+  role: project                         # project: this project only ("inside one project"); top: a manager above the ones in below
+  above: ""                             # project role: exact name of the top manager above this one, "" when none runs
+  below: []                             # top role: one entry per manager in scope, e.g.
+                                        #   - {name: demo-manager, root: /path/to/demo, host: ""}   # host: an SSH connection name for a remote root
+  peers: []                             # other top managers whose board's "For the board" a board meeting reads: [{name, board, host}]
+  chair: false                          # this manager chairs board meetings in its scope
+  sections: []                          # sidebar sections desk-housekeeping may move sessions into; [] = the ones that exist
+                                        # check with: python3 .claude/skills/project-manager/round.py scope

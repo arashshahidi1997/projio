@@ -206,8 +206,8 @@ unless the user asks. Send by name first. If the name is not listed (this
 session's own Remote Control may be off) and the manager started this
 session (nested `start_session`), reply to the starter's session id given in
 this session's prompt. Only otherwise, file a note in the manager's project
-titled `[from <project>] …` (a file in its handoff or inbox folder when it
-has no worklog). If no manager
+titled `[from <project>] …` (a file in its handoff or inbox folder when the
+projects share no note route). If no manager
 session exists, the handoff is the report: the manager reads handoffs and
 commits every round. It is a report, not a request for approval (the
 `project-manager` skill has the protocol).

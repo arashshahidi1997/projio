@@ -55,8 +55,7 @@ every `{{…}}` placeholder; a placeholder with nothing to say becomes a short
 
 1. **Ask** (one `AskUserQuestion` batch, recommended option first):
    - the **prefix**: short, ends in `-`, unique across projects. List the ones
-     already in use to pick from: the core names `pix-`, `lit-`, `inf-`,
-     `infraslow-`, `projio-`; add titles ending in `manager` from `ListAgents`
+     already in use to avoid: titles ending in `manager` from `ListAgents`
      and the client's session list (`list_sessions`), and the other projects'
      configs if a cross-project registry is at hand. Propose one derived from
      the repo name.
@@ -67,6 +66,12 @@ every `{{…}}` placeholder; a placeholder with nothing to say becomes a short
      there are several, e.g. a shared and a personal one).
    - **push rules**: push only when the user asks (default), or a standing
      approval the user states now (record it dated in the adapter).
+   - **scope** (for the routines `good-night`, `good-morning`,
+     `board-meeting`, `desk-housekeeping`): this project only (default,
+     `scope.role: project`, with the name of a top manager above it if one
+     runs), or a top manager over other projects' managers
+     (`scope.role: top`, each one's exact name, project root and SSH
+     connection if remote, in `scope.below`).
    Then title the session `<prefix>manager-setup` (without
    `set_session_title`, ask the user to rename it).
 
@@ -95,7 +100,8 @@ every `{{…}}` placeholder; a placeholder with nothing to say becomes a short
 
 3. **Write the config** from `templates/manager.yml` to the layout's path.
    Leave out keys that equal the defaults only when the file stays clear;
-   keep `prefix`, `adapter_skill`, `handoffs.dir`, `board.path`, `units`.
+   keep `prefix`, `adapter_skill`, `handoffs.dir`, `board.path`, `units`,
+   and `scope` when it is not the default (project only, no manager above).
    Create the handoff folder if missing (with a `.gitkeep`).
 
 4. **Write the adapter skill** `<prefix>manager` from `templates/adapter.md`,
@@ -125,7 +131,8 @@ every `{{…}}` placeholder; a placeholder with nothing to say becomes a short
      stdlib Python 3.9+; PyYAML is optional.
    - Check: `python3 .claude/skills/project-manager/round.py config` names
      the config, the layout, the folders found (the inbox among them) and
-     "gitignored" for the board.
+     "gitignored" for the board; `round.py scope` names the role and the
+     managers above or below.
 
 6. **Create the board and the first kickoff.**
    `python3 .claude/skills/project-manager/round.py board`, then under

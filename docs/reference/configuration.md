@@ -195,8 +195,9 @@ FastMCP behind the server must be 4.2 or later (projio pins it).
   served skills; `skill_read(name)` still reads any of them.
 - `projio skills usage` counts `projio:<name>` under `<name>` and marks it `served`.
 
-**The portable six twice.** The server also serves the six portable skills
-(`always-complete`, `analysis-log`, `analysis-orientation`, `manager-setup`,
+**The portable skills twice.** The server also serves the ten portable skills
+(`always-complete`, `analysis-log`, `analysis-orientation`, `board-meeting`,
+`desk-housekeeping`, `good-morning`, `good-night`, `manager-setup`,
 `project-manager`, `session-wrap`). A project that also has the
 `projio-workflow` plugin enabled then sees each of them twice, as
 `projio-workflow:<name>` and as `projio:<name>`. To keep only the plugin's
@@ -206,6 +207,7 @@ copy, disable them for projio:
 skills:
   serve: mcp
   disabled: [always-complete, analysis-log, analysis-orientation,
+             board-meeting, desk-housekeeping, good-morning, good-night,
              manager-setup, project-manager, session-wrap]
 ```
 

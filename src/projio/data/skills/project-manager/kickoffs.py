@@ -5,7 +5,7 @@ frontmatter, then the prompt as the body, exactly as it is sent to the new sessi
 
   ---
   code: BASE
-  title: "inf-server · BASE · ASUS server baseline"   # the session title: <prefix><unit> · <CODE> · <item>
+  title: "demo-server · BASE · server baseline"   # the session title: <prefix><unit> · <CODE> · <item>
   unit: server                                       # the collision unit (`units` in the manager config)
   depends_on: [STACK, "user:sudo window"]            # kickoff codes (met when done) or "user:<what>" (never met)
   status: proposed                                   # proposed | started | done | retired
@@ -19,7 +19,7 @@ frontmatter, then the prompt as the body, exactly as it is sent to the new sessi
   why: ""                                            # optional: why now, shown under Recommended now
   note: ""                                           # optional: one line shown under the tag line
   ---
-  Title this session `inf-server · BASE · ASUS server baseline`. …
+  Title this session `demo-server · BASE · server baseline`. …
 
 Commands (through round.py):
 
@@ -63,7 +63,7 @@ from _common import git, kickoffs_dir, read_yaml, unit_of  # noqa: E402
 FIELDS = ["code", "title", "unit", "depends_on", "status", "session_id", "started_at", "previous_sessions",
           "succeeded_at", "rank", "use_worktree", "background", "why", "note"]
 STATUSES = ("proposed", "started", "done", "retired")
-CODE = re.compile(r"^[A-Za-z0-9]{2,5}$")  # what the worklog hub's Launch parser accepts after ###
+CODE = re.compile(r"^[A-Za-z0-9]{2,5}$")  # what a cross-project hub's launch parser accepts after ###
 FRONT = re.compile(r"\A---[ \t]*\n(.*?)\n---[ \t]*\n?(.*)\Z", re.S)
 PLAIN = re.compile(r"^[A-Za-z_][A-Za-z0-9_.\-/]*$")
 RESERVED = {"true", "false", "yes", "no", "on", "off", "null", "none", "~"}
@@ -169,7 +169,7 @@ def save(k: dict) -> None:
 # ---- what the board shows ----
 
 def heading(k: dict) -> str:
-    """`### <CODE> · <title without its CODE part>`: `inf-server · BASE · ASUS…` → `### BASE · inf-server · ASUS…`."""
+    """`### <CODE> · <title without its CODE part>`: `demo-server · BASE · server…` → `### BASE · demo-server · server…`."""
     code, title = str(k["code"]), str(k.get("title") or "")
     parts = title.split(" · ")
     rest = " · ".join(parts[:1] + parts[2:]) if len(parts) >= 3 and parts[1].strip() == code else title
