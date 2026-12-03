@@ -278,13 +278,24 @@ in for the user's words.
       the two share a plain checkout (so archiving this one does not take the
       successor along); **inside a worktree no detach**: the successor shares
       the worktree and stays nested, and the user archives this session last;
-      then renames itself `<title> · retired YYYY-MM-DD`
-      (`set_session_title(session_id="self", …)`); then sends `take the
-      title` to `<title> · next`;
+      then hands over its live side sessions (below); then renames itself
+      `<title> · retired YYYY-MM-DD` (`set_session_title(session_id="self",
+      …)`); then sends `take the title` to `<title> · next`, with the
+      handed-over list;
    c. the successor renames itself `<title>` and goes on from the handoff's
       Next steps.
    This session is then done; say in one line that the user may archive it
    (last, when the successor is nested).
+
+**Side sessions this session started** go with it when it is archived, so in
+5b: `list_sessions(linked=true)`, the rows whose `startedBy` is this session
+(not the successor); `detach_session` each live one (running or waiting;
+when unsure, live); done ones stay nested. One that shares a worktree cannot
+be detached: name it to the user, who archives this session only after it
+finishes. Send the list with `take the title`, one line each: `<title> ·
+<state> · detached|nested (worktree)`. Their completion notes may no longer
+reach the successor; it checks them with `get_session` and records their
+results in its handoff.
 
 **Handshake trouble.** If no `ready` arrives by the successor's first idle
 notice (or the subscription expires), check it with `list_sessions` /
@@ -296,7 +307,8 @@ pasted kickoff (step 7).
 **As the successor:** your first message is `ready · <title> · next · read
 <handoff id>` to the predecessor by its title (not listed: reply to the
 starter's session id in your prompt). Wait for `take the title`, then rename
-yourself to the exact title and work from the handoff.
+yourself to the exact title and work from the handoff; the side sessions
+listed in that message are now yours to track.
 
 **Without `start_session`** (CLI, other clients): end as step 7 with the
 kickoff snippet titled with this session's exact title, and rename this
@@ -313,4 +325,5 @@ session `<title> · retired YYYY-MM-DD` before you stop (without
 - **Do not touch owner / other-session WIP** — classify it and leave it.
 - **Succeed keeps the title unique:** the successor runs as `<title> · next`
   and takes the exact title only after this session renamed itself `· retired
-  <date>`; detach only after `ready`, never inside a worktree.
+  <date>`; detach only after `ready`, never inside a worktree; live side
+  sessions are detached and handed over before the rename.

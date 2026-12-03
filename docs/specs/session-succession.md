@@ -1,9 +1,11 @@
 # Session succession: a session starts its own successor
 
-**Status:** Approved 2026-12-02, pending implementation. The user answered the five open questions
+**Status:** Approved 2026-12-02, implemented in projio-workflow 0.7.0 (SUCI), amended 2026-12-03 (0.7.1). The user answered the five open questions
 (see Decisions at the end): propose at 60%; a work-session successor keeps the same title; no `mode: ask`;
 no detach inside a worktree; the manager records the swap from the report line.
 **Session:** `projio-core · SUCC · spec session succession` (spec only)
+**Amended 2026-12-03:** section 4.1, nested sessions (SUCN): the predecessor detaches its live side
+sessions before it retires and hands their titles to the successor.
 
 ## Summary
 
@@ -85,6 +87,7 @@ message or an automated event opened cannot start a session (it may still show a
       predecessor last; then renames itself `<title> · retired YYYY-MM-DD`; then sends `take the
       title` to `<title> · next`;
    c. the successor renames itself `<title>` and goes on from the handoff's Next steps.
+   In b, before the rename, the predecessor also hands over its live side sessions (section 4.1).
    The predecessor's state becomes `done`; it says in one line that the user may archive it (last,
    when the successor is nested).
 
@@ -104,6 +107,8 @@ under a temporary name and takes the exact one only after the predecessor gave i
       not be filed in `managers` on its own);
    b. renames itself `<prefix>manager · retired YYYY-MM-DD`;
    c. sends `take the name` to `<prefix>manager · next`.
+   Before b, it hands over its live side sessions (section 4.1); the list rides in the `take the name`
+   message.
    The name has no owner between b and the successor's rename. A send in that gap fails and the sender
    falls back to its note (Messaging), which is safer than two sessions sharing the name.
 4. **The successor** renames itself `<prefix>manager`, runs Start (Remote Control on for its own
@@ -116,6 +121,42 @@ under a temporary name and takes the exact one only after the predecessor gave i
 
 Remote Control stays on at the predecessor until step 5, so peers and the phone reach a manager at every
 step except the short gap in 3.
+
+### 4.1 Nested sessions (added 2026-12-03)
+
+**Problem.** Archiving a session archives every session nested under it, and the app cannot move a
+session to another parent; `detach_session` only moves it to the top level. A retired manager holds the
+workers it started, so archiving it took live sessions along (2026-12-02: WEAK and viz-infra were lost
+this way; a retired pix-manager held about ten workers). Raised by worklog-manager, approved by the user
+2026-12-03.
+
+**Rule.** Before the predecessor retires, it hands its live side sessions to the successor:
+
+1. **List** on `ready` (section 4, step 3, before the rename): `list_sessions(linked=true)`, keeping
+   the rows whose `startedBy` is the predecessor itself, without the successor (detached in 3a). Its
+   own starter and siblings are not its to hand over.
+2. **Sort by state.** *Live* is running or waiting, by the board's Sessions table or the row's state;
+   *done* is a session that reported done or whose work is committed and handed off. When unsure,
+   treat it as live. Done sessions stay nested and go with the archive.
+3. **Detach each live one** with `detach_session(<id>)`. Its own nested sessions move with it.
+4. **Worktrees.** `detach_session` refuses a side session that shares another session's worktree. Those
+   stay nested: the predecessor lists them for the user by title, and the user archives the
+   predecessor only after they finish (as for the successor inside a worktree, section 3 step 5 and
+   Decision 4).
+5. **One message to the successor:** the `take the name` message carries the handed-over list, one line
+   per session, `<title> · <state> · detached|nested (worktree)`. The successor puts each on its
+   board's Sessions table (nested ones with the note "nested under the retired predecessor; archive it
+   after this finishes"). The sessions go on reporting to `<prefix>manager` by name, so nothing changes
+   for them; kickoff files keep their session ids.
+6. **On `named`** (step 5), the predecessor's one line to the user says it may be archived now, or,
+   when nested sessions remain, only after those (named) finish.
+
+**Work sessions** (section 3) do the same in session-wrap's Succeed mode at step 5b, before the rename:
+detach their live side sessions, list worktree-bound ones for the user, and send the list with `take
+the title`. A detached side session's completion notes may no longer reach the successor, so the
+successor checks them with `get_session` and records their results in its handoff.
+
+If the handshake fails (section 5), nothing is detached: the predecessor keeps its side sessions.
 
 ## 5. Handshake
 
@@ -156,6 +197,8 @@ trigger.
   line.
 - `round.py`: `kickoff succeed <CODE> --session <id>` records the new session id on a started kickoff
   (today `kickoff start` refuses a non-proposed one).
+
+Nested sessions (section 4.1) ship as **0.7.1** (patch: a gap in the 0.7.0 steps).
 
 **Ships** as projio-workflow **0.7.0** (behavior change, minor bump in `.claude-plugin/marketplace.json`),
 exported with `projio skills export --marketplace <projio-plugins dir>`, committed there by path, pushed

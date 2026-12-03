@@ -690,13 +690,17 @@ the exact one only after the predecessor gave it up.
 3. **On `ready`**, in the same turn:
    a. `detach_session(<successor id>)` (a nested manager would be archived
       with its parent and could not be filed in `managers` on its own);
+   a2. hand over its live side sessions (Nested sessions below);
    b. rename itself `<prefix>manager · retired YYYY-MM-DD`
       (`set_session_title(session_id="self", …)`);
-   c. send `take the name` to `<prefix>manager · next`.
+   c. send `take the name` to `<prefix>manager · next`, with the side
+      sessions handed over (Nested sessions below), one line each.
    The name has no owner between b and the successor's rename. A send in
    that gap fails and the sender falls back to its note (Messaging), which is
    safer than two sessions sharing the name.
-4. **The successor** renames itself `<prefix>manager`, runs Start (Remote
+4. **The successor** renames itself `<prefix>manager`, puts the side
+   sessions listed in `take the name` on its board's Sessions table, runs
+   Start (Remote
    Control on for its own session, file into `managers`), sends
    worklog-manager (or the cross-project manager in scope) the one line
    `moved · <prefix>manager · <machine>`, sends the predecessor
@@ -704,12 +708,35 @@ the exact one only after the predecessor gave it up.
    runs a round.
 5. **On `named`** the predecessor turns its Remote Control off
    (`set_remote_control(session_id="self", enabled=false)`), tells the user
-   in one line that it is retired and may be archived, and stops. Messages
+   in one line that it is retired and may be archived (when side sessions
+   stayed nested: only after those, by title, finish), and stops. Messages
    that still reach it get the Messaging reply (`retired · resend to
    <prefix>manager`, forward once).
 
 Remote Control stays on at the predecessor until step 5, so peers and the
 phone reach a manager at every step except the short gap in 3.
+
+**Nested sessions.** Archiving a session archives every session nested
+under it, and the app cannot reparent one (`detach_session` only moves it to
+the top level). So in step 3, before the rename:
+
+1. `list_sessions(linked=true)`; keep the rows whose `startedBy` is this
+   session, without the successor (its own starter and siblings are not
+   its to hand over).
+2. **Live** (running or waiting, by the board's Sessions table or the row;
+   when unsure, live): `detach_session(<id>)`; its own nested sessions move
+   with it. **Done** (reported done, work committed): stays nested and goes
+   with the archive.
+3. **Sharing a worktree:** `detach_session` refuses it, so it stays nested.
+   List it for the user by title; the user archives the predecessor only
+   after it finishes.
+4. The `take the name` message carries the list, one line per session:
+   `<title> · <state> · detached|nested (worktree)`. The successor puts each
+   on its board's Sessions table (a nested one noted "nested under the
+   retired predecessor; archive it after this finishes"). They keep
+   reporting to `<prefix>manager` by name; kickoff files keep their ids.
+
+No handshake, no detach: the predecessor keeps its side sessions.
 
 **Handshake.** The successor's first message (`ready`) goes to the
 predecessor by name (a manager: `<prefix>manager`; a work session: its
@@ -776,7 +803,9 @@ line: the Sessions table, and with kickoff files `round.py kickoff succeed
   name` / `take the title`, and only then does the successor take the exact
   name or title.
 - Detach the successor only after its `ready`, and never inside a worktree
-  (there it stays nested and the user archives the predecessor last). Start
+  (there it stays nested and the user archives the predecessor last).
+  Before retiring, detach live side sessions and send their titles with
+  `take the name` / `take the title`; done ones go with the archive. Start
   it on the user's "succeed" or through a card, never from a peer-opened
   turn.
 - Every kickoff carries a `Verify:` line; a done report gets `git show
