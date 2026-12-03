@@ -866,10 +866,7 @@ def _render_skill(root: Path, src_md: Path, files: list[Path]) -> dict[str, byte
     first), or at the very top when there is none.
     """
     src_dir = src_md.parent
-    try:
-        shown = src_md.relative_to(root).as_posix()
-    except ValueError:
-        shown = str(src_md)
+    shown = _skill_note_source(root, src_md)
     note = _SKILL_NOTE.format(source=shown)
     out: dict[str, bytes] = {}
     for f in files:
@@ -889,6 +886,36 @@ def _render_skill(root: Path, src_md: Path, files: list[Path]) -> dict[str, byte
             out[rel] = text.encode("utf-8")
         else:
             out[rel] = f.read_bytes()
+    return out
+
+
+def _skill_note_source(root: Path, src_md: Path) -> str:
+    """How the GENERATED note names the source: one form, whatever spelling the paths came in.
+
+    Relative to the (resolved) project root when the source lies inside it,
+    the absolute resolved path otherwise (an installed package, projio's bundle).
+    """
+    root_r, src_r = Path(root).resolve(), Path(src_md).resolve()
+    try:
+        return src_r.relative_to(root_r).as_posix()
+    except ValueError:
+        return src_r.as_posix()
+
+
+_SKILL_NOTE_PREFIX = _SKILL_NOTE.split("{source}")[0].encode("utf-8")
+
+
+def _without_note(files: dict[str, bytes]) -> dict[str, bytes]:
+    """A copy's files with the GENERATED note line dropped from SKILL.md.
+
+    The note only names the source; a copy that differs from its rendering in
+    that line alone (relative vs absolute path) is out of date, not edited by hand.
+    """
+    out = dict(files)
+    md = out.get("SKILL.md")
+    if md is not None:
+        out["SKILL.md"] = b"".join(line for line in md.splitlines(keepends=True)
+                                   if not line.startswith(_SKILL_NOTE_PREFIX))
     return out
 
 
@@ -949,7 +976,7 @@ def _skill_plan(root: Path) -> tuple[Path, list[dict[str, Any]], set[str]]:
         if is_disabled(skill["name"], disabled) or skill["name"] in served:
             continue
         src_md = Path(skill["path"])
-        src_md = src_md if src_md.is_absolute() else root / src_md
+        src_md = (src_md if src_md.is_absolute() else root / src_md).resolve()  # one spelling in stamp and note
         if not src_md.is_file():
             continue
         files = _skill_source_files(src_md.parent)
@@ -998,9 +1025,11 @@ def _sync_claude_skills(root: Path, *, dry_run: bool = False) -> dict[str, Any]:
         except (OSError, ValueError):
             current = None
         if current == stamp:
-            if _read_copy(dest) == rendered:
+            copy = _read_copy(dest)
+            if copy == rendered:
                 continue                          # up to date
-            edited = True                         # same source, different copy: edited by hand
+            # same source, different copy: edited by hand, unless only the note's path differs
+            edited = _without_note(copy) != _without_note(rendered)
         written.append(name)
         if edited:
             restored.append(name)
@@ -1078,7 +1107,7 @@ def check_skills(root: str | Path) -> dict[str, Any]:
             drift.append({"skill": name, "status": "outdated", "detail": "written by an older projio sync"})
         elif current.get("sha") != stamp["sha"] or current.get("source") != stamp["source"]:
             drift.append({"skill": name, "status": "stale", "detail": f"source changed since the last sync: {src}"})
-        elif _read_copy(dest) != _render_skill(root, src, e["files"]):
+        elif _without_note(_read_copy(dest)) != _without_note(_render_skill(root, src, e["files"])):
             drift.append({"skill": name, "status": "edited",
                           "detail": f"the copy was edited by hand; move the edits to {src}"})
     disabled = disabled_skills(root)

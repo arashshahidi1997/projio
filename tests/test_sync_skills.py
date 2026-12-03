@@ -101,6 +101,34 @@ def test_check_reports_drift_and_sync_restores_edited_copy(tmp_path, monkeypatch
     assert [d["status"] for d in sync_mod.check_skills(tmp_path)["drift"]] == ["orphaned"]
 
 
+def test_copy_differing_only_in_the_note_path_is_refreshed_not_backed_up(tmp_path, monkeypatch):
+    """SSTMP: a copy whose GENERATED note names the source absolutely (or relatively) is not an edit."""
+    a, _ = _setup(tmp_path, monkeypatch)
+    rel_note = "from .projio/skills/alpha/SKILL.md;"
+    abs_note = f"from {a.resolve().as_posix()};"
+    copy = tmp_path / ".claude/skills/alpha/SKILL.md"
+    for first, second in ((rel_note, abs_note), (abs_note, rel_note)):
+        sync_mod._sync_claude_skills(tmp_path)
+        assert rel_note in copy.read_text()                   # one form: relative to the project root
+        copy.chmod(stat.S_IWUSR | stat.S_IRUSR)
+        copy.write_text(copy.read_text().replace(rel_note, second))
+        assert sync_mod.check_skills(tmp_path)["drift"] == []
+        res = sync_mod._sync_claude_skills(tmp_path)
+        if second != rel_note:
+            assert res["written"] == ["alpha"] and res["restored"] == []
+        assert rel_note in copy.read_text()
+        assert not list((tmp_path / ".claude/skills").glob("*.edited.md"))
+
+    # the root spelled through a symlink renders the same note, so the copy stays up to date
+    link = tmp_path.parent / f"{tmp_path.name}-link"
+    link.symlink_to(tmp_path)
+    try:
+        assert sync_mod._sync_claude_skills(link)["action"] == "skipped"
+    finally:
+        link.unlink()
+    assert not list((tmp_path / ".claude/skills").glob("*.edited.md"))
+
+
 def test_copies_from_an_older_sync_are_rewritten(tmp_path, monkeypatch):
     _setup(tmp_path, monkeypatch)
     sync_mod._sync_claude_skills(tmp_path)
